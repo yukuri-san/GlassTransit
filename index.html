@@ -305,8 +305,8 @@
   <body>
     <div class="wrap">
       <div class="statusline">
-        <span class="badge">サンプルデータ</span>
-        <span id="dataStatus">内蔵サンプル路線網を読み込み中…</span>
+        <span class="badge green">関東エリア対応</span>
+        <span id="dataStatus">関東エリア路線網を読み込み中…</span>
         <span class="badge blue">独自API・外部通信なし</span>
       </div>
 
@@ -342,6 +342,20 @@
               <button type="button" data-sort="transfer" aria-pressed="false">乗換回数</button>
             </div>
           </div>
+                    <div class="seg-row">
+            <span class="seg-label">運賃種別</span>
+            <div class="seg" role="group" aria-label="運賃種別" id="fareTypeSeg">
+              <button type="button" data-ftype="ic" aria-pressed="true">IC運賃</button>
+              <button type="button" data-ftype="ticket" aria-pressed="false">きっぷ運賃</button>
+            </div>
+          </div>
+          <div class="seg-row">
+            <span class="seg-label">乗車券</span>
+            <div class="seg" role="group" aria-label="大人・小児" id="riderSeg">
+              <button type="button" data-rider="adult" aria-pressed="true">大人</button>
+              <button type="button" data-rider="child" aria-pressed="false">小児</button>
+            </div>
+          </div>
           <button class="primary-btn" id="searchBtn">経路を検索</button>
           <div class="btn-row">
             <button class="ghost-btn" id="favAddBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>この区間をお気に入りに追加</button>
@@ -351,7 +365,7 @@
         </div>
         <div class="glass card">
           <h2>運賃の考え方</h2>
-          <p class="sub" style="margin-bottom:0">運賃は発着間の<strong>最短経路の営業キロ</strong>に運賃表を当てて計算します（大都市近郊区間方式の考え方をサンプルデータに適用）。運賃表そのものもデータとして差し替えできます。表示される金額はサンプルデータに基づく目安で、実際の運賃は各事業者の案内で確認してください。</p>
+          <p class="sub" style="margin-bottom:0">運賃は経路を<strong>事業者（会社）ごとに分割</strong>し、各社の運賃表（距離帯ごとのIC運賃・きっぷ運賃）・特定区間運賃・乗継割引を当てて合算します。JRは大都市近郊区間方式の考え方で、発着間の基準経路の営業キロで計算します。各社の基準（出典・基準日）は「データ」画面の対応路線一覧に表示しています。金額は公表運賃表に基づく近似値で、実際の運賃は各事業者の案内で確認してください。</p>
         </div>
       </section>
 
@@ -396,7 +410,7 @@
             <li><span class="ic ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></span><span><strong>同一駅を二度通らない</strong>ことが条件。同じ駅・同じ区間を重複して通ると、その時点で通常運賃の再計算や無効扱いになる場合があります。</span></li>
             <li><span class="ic ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></span><span>大都市近郊区間内では、重複しない限り<strong>任意の経路を選べて、運賃は最短経路の営業キロで計算</strong>されます。これが最短運賃で遠回りできる根拠です。</span></li>
             <li><span class="ic warn"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v9M12 18.5v.5"/></svg></span><span><strong>途中下車は原則不可</strong>（近距離きっぷ等）。改札を出ると前途無効になるのが基本です。食事や観光は改札内で。</span></li>
-            <li><span class="ic warn"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v9M12 18.5v.5"/></svg></span><span>近郊区間を<strong>はみ出す経路</strong>や、特急・新幹線を含む場合は別ルールになります。本アプリの判定はサンプル路線網の範囲内での目安です。</span></li>
+            <li><span class="ic warn"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v9M12 18.5v.5"/></svg></span><span>近郊区間を<strong>はみ出す経路</strong>や、特急・新幹線を含む場合は別ルールになります。本アプリの判定は収録したJR線内での目安です。</span></li>
           </ul>
         </div>
       </section>
@@ -405,7 +419,7 @@
       <section class="view" id="view-pass" aria-label="定期計算と差し引き">
         <div class="glass card">
           <h2><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#0071e3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10.5h18"/><path d="M7 15.5h4"/></svg>定期代の計算</h2>
-          <p class="sub">区間の最短経路の営業キロから、定期料金表（サンプル）で計算します。</p>
+          <p class="sub">経路を事業者ごとに分割し、各社の定期基準（通勤／通学×1・3・6か月）で計算して合算します。</p>
           <div class="route-form">
             <div class="field">
               <label for="pFromInput">定期の開始駅</label>
@@ -479,7 +493,7 @@
       <section class="view" id="view-data" aria-label="データ管理">
         <div class="glass card">
           <h2><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#0071e3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>路線データ</h2>
-          <p class="sub">駅・路線・区間・運賃表・定期料金表はすべてデータとして保持しています。JSON／CSV／XMLで書き出し・読み込みができ、実データへの差し替えもこの画面から行えます。読み込んだデータはこのブラウザに保存され、次回も復元されます。</p>
+          <p class="sub">駅・路線・区間と、事業者ごとの運賃表・定期基準・乗継割引はすべてデータとして保持しています。JSON／CSV／XMLで書き出し・読み込みができ、実データへの差し替えもこの画面から行えます。読み込んだデータはこのブラウザに保存され、次回も復元されます。</p>
           <div class="stat-grid">
             <div class="stat"><div class="n" id="statStations">–</div><div class="l">駅</div></div>
             <div class="stat"><div class="n" id="statLines">–</div><div class="l">路線</div></div>
@@ -514,9 +528,14 @@
           <textarea class="code-in" id="importText" placeholder="ここにJSON／CSV／XMLを貼り付けても読み込めます" style="margin-top:12px"></textarea>
           <div class="btn-row">
             <button class="ghost-btn" id="importBtn">貼り付け内容を読み込む</button>
-            <button class="ghost-btn danger" id="resetDataBtn">内蔵サンプルに戻す</button>
+            <button class="ghost-btn danger" id="resetDataBtn">内蔵データに戻す</button>
           </div>
           <div id="importMsg"></div>
+        </div>
+        <div class="glass card">
+          <h2>対応路線・事業者</h2>
+          <p class="sub">収録している事業者と路線数・運賃計算の基準（出典・基準日）です。運賃数値は各社の公表運賃表に基づく近似値のため、実際の運賃とは異なる場合があります。未対応の関東路線は次段階で追加予定で、ここに正直に表示しています。</p>
+          <div id="coverageBody"></div>
         </div>
         <div class="glass card">
           <h2>保存されているもの</h2>
@@ -559,157 +578,537 @@
 
     <script>
     "use strict";
+    /*__DATA_START__*/
     /* ================================================================
-       GlassTransit ― データ層
-       駅・路線・区間・運賃表・定期料金表をひとつのデータセットとして保持。
-       JSON / CSV / XML で差し替え可能。数値はサンプル（要確認）。
+       GlassTransit ― データ層（関東エリア版）
+       事業者(operator)ごとに運賃表[上限km, IC運賃, きっぷ運賃]・定期基準・
+       乗継割引・直通時の扱い・大回り条件を持つスキーマ。
+       駅は "id=駅名=かな" の区切り文字列、路線は駅ID列の文字列で
+       コンパクトに保持し、ビルダーが従来形式のデータセットへ展開する。
+       運賃数値は各社の公表運賃表に基づく近似値（要確認）として扱う。
        ================================================================ */
-    const SAMPLE_DATA = {
-      meta: { name: "首都圏サンプル路線網", version: "1.0.0", source: "builtin-sample",
-              note: "実在の路線網を簡略化したサンプルデータ。営業キロ・所要時間・運賃は目安であり、実際とは異なります。" },
-      stations: {
-        tokyo:{name:"東京",kana:"とうきょう"}, kanda:{name:"神田",kana:"かんだ"}, akihabara:{name:"秋葉原",kana:"あきはばら"},
-        okachimachi:{name:"御徒町",kana:"おかちまち"}, ueno:{name:"上野",kana:"うえの"}, uguisudani:{name:"鶯谷",kana:"うぐいすだに"},
-        nippori:{name:"日暮里",kana:"にっぽり"}, "nishi-nippori":{name:"西日暮里",kana:"にしにっぽり"}, tabata:{name:"田端",kana:"たばた"},
-        komagome:{name:"駒込",kana:"こまごめ"}, sugamo:{name:"巣鴨",kana:"すがも"}, otsuka:{name:"大塚",kana:"おおつか"},
-        ikebukuro:{name:"池袋",kana:"いけぶくろ"}, mejiro:{name:"目白",kana:"めじろ"}, takadanobaba:{name:"高田馬場",kana:"たかだのばば"},
-        "shin-okubo":{name:"新大久保",kana:"しんおおくぼ"}, shinjuku:{name:"新宿",kana:"しんじゅく"}, yoyogi:{name:"代々木",kana:"よよぎ"},
-        harajuku:{name:"原宿",kana:"はらじゅく"}, shibuya:{name:"渋谷",kana:"しぶや"}, ebisu:{name:"恵比寿",kana:"えびす"},
-        meguro:{name:"目黒",kana:"めぐろ"}, gotanda:{name:"五反田",kana:"ごたんだ"}, osaki:{name:"大崎",kana:"おおさき"},
-        shinagawa:{name:"品川",kana:"しながわ"}, tamachi:{name:"田町",kana:"たまち"}, hamamatsucho:{name:"浜松町",kana:"はままつちょう"},
-        shimbashi:{name:"新橋",kana:"しんばし"}, yurakucho:{name:"有楽町",kana:"ゆうらくちょう"}, ochanomizu:{name:"御茶ノ水",kana:"おちゃのみず"},
-        yotsuya:{name:"四ツ谷",kana:"よつや"}, nakano:{name:"中野",kana:"なかの"}, koenji:{name:"高円寺",kana:"こうえんじ"},
-        asagaya:{name:"阿佐ヶ谷",kana:"あさがや"}, ogikubo:{name:"荻窪",kana:"おぎくぼ"}, "nishi-ogikubo":{name:"西荻窪",kana:"にしおぎくぼ"},
-        kichijoji:{name:"吉祥寺",kana:"きちじょうじ"}, mitaka:{name:"三鷹",kana:"みたか"}, musashisakai:{name:"武蔵境",kana:"むさしさかい"},
-        "higashi-koganei":{name:"東小金井",kana:"ひがしこがねい"}, "musashi-koganei":{name:"武蔵小金井",kana:"むさしこがねい"},
-        kokubunji:{name:"国分寺",kana:"こくぶんじ"}, "nishi-kokubunji":{name:"西国分寺",kana:"にしこくぶんじ"}, kunitachi:{name:"国立",kana:"くにたち"},
-        tachikawa:{name:"立川",kana:"たちかわ"}, itabashi:{name:"板橋",kana:"いたばし"}, jujo:{name:"十条",kana:"じゅうじょう"},
-        akabane:{name:"赤羽",kana:"あかばね"}, "kita-akabane":{name:"北赤羽",kana:"きたあかばね"}, "ukima-funado":{name:"浮間舟渡",kana:"うきまふなど"},
-        "toda-koen":{name:"戸田公園",kana:"とだこうえん"}, toda:{name:"戸田",kana:"とだ"}, "kita-toda":{name:"北戸田",kana:"きたとだ"},
-        "musashi-urawa":{name:"武蔵浦和",kana:"むさしうらわ"}, "naka-urawa":{name:"中浦和",kana:"なかうらわ"}, "minami-yono":{name:"南与野",kana:"みなみよの"},
-        yonohommachi:{name:"与野本町",kana:"よのほんまち"}, "kita-yono":{name:"北与野",kana:"きたよの"}, omiya:{name:"大宮",kana:"おおみや"},
-        "saitama-shintoshin":{name:"さいたま新都心",kana:"さいたましんとしん"}, yono:{name:"与野",kana:"よの"}, "kita-urawa":{name:"北浦和",kana:"きたうらわ"},
-        urawa:{name:"浦和",kana:"うらわ"}, "minami-urawa":{name:"南浦和",kana:"みなみうらわ"}, warabi:{name:"蕨",kana:"わらび"},
-        "nishi-kawaguchi":{name:"西川口",kana:"にしかわぐち"}, kawaguchi:{name:"川口",kana:"かわぐち"}, "higashi-jujo":{name:"東十条",kana:"ひがしじゅうじょう"},
-        oji:{name:"王子",kana:"おうじ"}, "kami-nakazato":{name:"上中里",kana:"かみなかざと"}, oimachi:{name:"大井町",kana:"おおいまち"},
-        omori:{name:"大森",kana:"おおもり"}, kamata:{name:"蒲田",kana:"かまた"}, kawasaki:{name:"川崎",kana:"かわさき"},
-        tsurumi:{name:"鶴見",kana:"つるみ"}, "shin-koyasu":{name:"新子安",kana:"しんこやす"}, "higashi-kanagawa":{name:"東神奈川",kana:"ひがしかながわ"},
-        yokohama:{name:"横浜",kana:"よこはま"}, sakuragicho:{name:"桜木町",kana:"さくらぎちょう"}, kannai:{name:"関内",kana:"かんない"},
-        ishikawacho:{name:"石川町",kana:"いしかわちょう"}, yamate:{name:"山手",kana:"やまて"}, negishi:{name:"根岸",kana:"ねぎし"},
-        isogo:{name:"磯子",kana:"いそご"}, "shin-sugita":{name:"新杉田",kana:"しんすぎた"}, yokodai:{name:"洋光台",kana:"ようこうだい"},
-        konandai:{name:"港南台",kana:"こうなんだい"}, ofuna:{name:"大船",kana:"おおふな"}, "shin-nihombashi":{name:"新日本橋",kana:"しんにほんばし"},
-        bakurocho:{name:"馬喰町",kana:"ばくろちょう"}, kinshicho:{name:"錦糸町",kana:"きんしちょう"}, "shin-koiwa":{name:"新小岩",kana:"しんこいわ"},
-        ichikawa:{name:"市川",kana:"いちかわ"}, funabashi:{name:"船橋",kana:"ふなばし"}, tsudanuma:{name:"津田沼",kana:"つだぬま"},
-        inage:{name:"稲毛",kana:"いなげ"}, chiba:{name:"千葉",kana:"ちば"}, "nishi-oi":{name:"西大井",kana:"にしおおい"},
-        "musashi-kosugi":{name:"武蔵小杉",kana:"むさしこすぎ"}, "shin-kawasaki":{name:"新川崎",kana:"しんかわさき"}, hodogaya:{name:"保土ヶ谷",kana:"ほどがや"},
-        "higashi-totsuka":{name:"東戸塚",kana:"ひがしとつか"}, totsuka:{name:"戸塚",kana:"とつか"}, "kita-kamakura":{name:"北鎌倉",kana:"きたかまくら"},
-        kamakura:{name:"鎌倉",kana:"かまくら"}, mikawashima:{name:"三河島",kana:"みかわしま"}, "minami-senju":{name:"南千住",kana:"みなみせんじゅ"},
-        "kita-senju":{name:"北千住",kana:"きたせんじゅ"}, ayase:{name:"綾瀬",kana:"あやせ"}, kameari:{name:"亀有",kana:"かめあり"},
-        kanamachi:{name:"金町",kana:"かなまち"}, matsudo:{name:"松戸",kana:"まつど"}, kashiwa:{name:"柏",kana:"かしわ"},
-        abiko:{name:"我孫子",kana:"あびこ"}, tennodai:{name:"天王台",kana:"てんのうだい"}, toride:{name:"取手",kana:"とりで"},
-        oku:{name:"尾久",kana:"おく"}, miyahara:{name:"宮原",kana:"みやはら"}, ageo:{name:"上尾",kana:"あげお"},
-        kitamoto:{name:"北本",kana:"きたもと"}, okegawa:{name:"桶川",kana:"おけがわ"}, kumagaya:{name:"熊谷",kana:"くまがや"},
-        fujisawa:{name:"藤沢",kana:"ふじさわ"}, tsujido:{name:"辻堂",kana:"つじどう"}, chigasaki:{name:"茅ヶ崎",kana:"ちがさき"},
-        hiratsuka:{name:"平塚",kana:"ひらつか"}, "musashi-nakahara":{name:"武蔵中原",kana:"むさしなかはら"}, "musashi-shinjo":{name:"武蔵新城",kana:"むさししんじょう"},
-        "musashi-mizonokuchi":{name:"武蔵溝ノ口",kana:"むさしみぞのくち"}, noborito:{name:"登戸",kana:"のぼりと"}, "fuchu-hommachi":{name:"府中本町",kana:"ふちゅうほんまち"},
-        bubaigawara:{name:"分倍河原",kana:"ぶばいがわら"}
-      },
-      /* stops の km / minutes は「次の駅まで」の値。末尾は 0。loop:true は末尾→先頭も接続 */
-      lines: [
-        { id:"yamanote", name:"山手線", color:"#7DBB00", loop:true, stops:[
-          ["tokyo",1.3,2],["kanda",0.7,2],["akihabara",1.0,2],["okachimachi",0.6,2],["ueno",1.1,2],["uguisudani",1.1,2],
-          ["nippori",0.9,1],["nishi-nippori",0.8,2],["tabata",1.6,2],["komagome",0.7,2],["sugamo",1.1,2],["otsuka",1.8,3],
-          ["ikebukuro",1.2,2],["mejiro",0.9,2],["takadanobaba",1.4,2],["shin-okubo",1.3,3],["shinjuku",0.7,1],["yoyogi",1.5,2],
-          ["harajuku",1.2,2],["shibuya",1.6,3],["ebisu",1.5,2],["meguro",1.2,2],["gotanda",0.9,2],["osaki",2.0,3],
-          ["shinagawa",2.2,3],["tamachi",1.5,2],["hamamatsucho",1.9,3],["shimbashi",1.1,2],["yurakucho",0.8,2] ]},
-        { id:"chuo", name:"中央線快速", color:"#F15A22", loop:false, stops:[
-          ["tokyo",1.3,2],["kanda",1.3,3],["ochanomizu",3.7,5],["yotsuya",3.7,5],["shinjuku",4.4,5],["nakano",3.8,4],
-          ["koenji",1.2,2],["asagaya",1.4,2],["ogikubo",1.9,3],["nishi-ogikubo",1.9,3],["kichijoji",1.6,3],["mitaka",1.6,3],
-          ["musashisakai",1.7,2],["higashi-koganei",1.7,3],["musashi-koganei",2.3,3],["kokubunji",1.4,2],["nishi-kokubunji",1.7,2],
-          ["kunitachi",3.0,4],["tachikawa",0,0] ]},
-        { id:"saikyo", name:"埼京線", color:"#00AC9B", loop:false, stops:[
-          ["ikebukuro",1.8,2],["itabashi",1.7,2],["jujo",1.5,2],["akabane",1.5,2],["kita-akabane",1.6,2],["ukima-funado",1.3,2],
-          ["toda-koen",1.4,2],["toda",1.3,2],["kita-toda",2.4,3],["musashi-urawa",1.2,2],["naka-urawa",1.7,2],["minami-yono",1.6,2],
-          ["yonohommachi",1.1,2],["kita-yono",1.6,3],["omiya",0,0] ]},
-        { id:"keihintohoku", name:"京浜東北・根岸線", color:"#00B2E5", loop:false, stops:[
-          ["omiya",1.6,2],["saitama-shintoshin",1.6,2],["yono",1.8,2],["kita-urawa",1.3,2],["urawa",1.7,2],["minami-urawa",2.5,3],
-          ["warabi",2.0,2],["nishi-kawaguchi",1.9,3],["kawaguchi",2.6,3],["akabane",1.5,2],["higashi-jujo",1.6,2],["oji",1.1,2],
-          ["kami-nakazato",1.7,2],["tabata",0.8,1],["nishi-nippori",0.5,1],["nippori",1.1,2],["uguisudani",1.1,2],["ueno",0.6,1],
-          ["okachimachi",1.0,2],["akihabara",0.7,1],["kanda",1.3,2],["tokyo",0.8,1],["yurakucho",1.1,2],["shimbashi",1.2,2],
-          ["hamamatsucho",1.5,2],["tamachi",2.2,3],["shinagawa",2.4,3],["oimachi",2.2,3],["omori",3.0,4],["kamata",4.1,5],
-          ["kawasaki",3.1,4],["tsurumi",2.4,3],["shin-koyasu",2.2,3],["higashi-kanagawa",1.8,2],["yokohama",2.0,3],["sakuragicho",1.0,2],
-          ["kannai",0.8,1],["ishikawacho",0.9,2],["yamate",2.1,3],["negishi",3.6,4],["isogo",3.3,4],["shin-sugita",1.2,2],
-          ["yokodai",1.9,2],["konandai",2.3,3],["ofuna",0,0] ]},
-        { id:"sobu", name:"総武線快速", color:"#0075C2", loop:false, stops:[
-          ["tokyo",1.2,2],["shin-nihombashi",1.1,2],["bakurocho",2.5,3],["kinshicho",5.2,6],["shin-koiwa",5.4,6],["ichikawa",7.8,8],
-          ["funabashi",3.5,4],["tsudanuma",9.2,9],["inage",6.1,6],["chiba",0,0] ]},
-        { id:"yokosuka", name:"横須賀線", color:"#005BAC", loop:false, stops:[
-          ["tokyo",1.9,3],["shimbashi",4.9,6],["shinagawa",3.6,4],["nishi-oi",6.4,7],["musashi-kosugi",2.7,3],["shin-kawasaki",9.8,10],
-          ["yokohama",3.0,3],["hodogaya",2.9,3],["higashi-totsuka",2.2,2],["totsuka",5.6,6],["ofuna",2.3,3],["kita-kamakura",2.2,3],["kamakura",0,0] ]},
-        { id:"joban", name:"常磐線快速", color:"#00B261", loop:false, stops:[
-          ["ueno",2.2,3],["nippori",1.2,2],["mikawashima",2.2,3],["minami-senju",1.8,2],["kita-senju",2.5,3],["ayase",2.2,3],
-          ["kameari",1.9,2],["kanamachi",3.9,5],["matsudo",7.4,8],["kashiwa",4.4,5],["abiko",1.7,2],["tennodai",3.4,4],["toride",0,0] ]},
-        { id:"takasaki", name:"高崎線", color:"#D93A2B", loop:false, stops:[
-          ["ueno",4.8,5],["oku",5.0,5],["akabane",11.0,11],["urawa",4.5,5],["saitama-shintoshin",1.6,2],["omiya",4.0,4],
-          ["miyahara",4.5,5],["ageo",6.3,6],["kitamoto",3.4,4],["okegawa",10.2,10],["kumagaya",0,0] ]},
-        { id:"tokaido", name:"東海道線", color:"#F0862B", loop:false, stops:[
-          ["tokyo",1.9,3],["shimbashi",4.9,6],["shinagawa",8.9,9],["kawasaki",10.6,11],["yokohama",8.4,9],["totsuka",5.6,5],
-          ["ofuna",4.6,5],["fujisawa",3.7,4],["tsujido",5.2,5],["chigasaki",5.2,6],["hiratsuka",0,0] ]},
-        { id:"shonan", name:"湘南新宿ライン", color:"#27408B", loop:false, stops:[
-          ["omiya",6.1,6],["urawa",11.0,10],["akabane",9.0,9],["ikebukuro",4.8,6],["shinjuku",8.7,10],["osaki",3.6,4],
-          ["nishi-oi",6.4,7],["musashi-kosugi",12.5,12],["yokohama",8.4,8],["totsuka",5.6,6],["ofuna",0,0] ]},
-        { id:"nanbu", name:"南武線", color:"#C7A900", loop:false, stops:[
-          ["kawasaki",3.8,5],["musashi-kosugi",1.7,2],["musashi-nakahara",2.6,3],["musashi-shinjo",2.0,3],["musashi-mizonokuchi",5.5,6],
-          ["noborito",12.0,13],["fuchu-hommachi",1.0,2],["bubaigawara",8.6,9],["tachikawa",0,0] ]}
-      ],
-      fareTable: [
-        {maxKm:3,fare:150},{maxKm:6,fare:170},{maxKm:10,fare:200},{maxKm:15,fare:240},{maxKm:20,fare:270},
-        {maxKm:25,fare:320},{maxKm:30,fare:370},{maxKm:35,fare:420},{maxKm:40,fare:470},{maxKm:45,fare:510},
-        {maxKm:50,fare:550},{maxKm:60,fare:650},{maxKm:70,fare:760},{maxKm:80,fare:860},{maxKm:90,fare:970},
-        {maxKm:100,fare:1080},{maxKm:120,fare:1280},{maxKm:140,fare:1490},{maxKm:160,fare:1700},{maxKm:180,fare:1890},{maxKm:9999,fare:2090}
-      ],
-      passTable: [
-        {maxKm:3,commuter:5040,student:2140},{maxKm:6,commuter:5940,student:2500},{maxKm:10,commuter:7110,student:2990},
-        {maxKm:15,commuter:8180,student:3430},{maxKm:20,commuter:9530,student:3990},{maxKm:25,commuter:10490,student:4400},
-        {maxKm:30,commuter:11730,student:4920},{maxKm:35,commuter:12890,student:5410},{maxKm:40,commuter:14190,student:5950},
-        {maxKm:45,commuter:15010,student:6300},{maxKm:50,commuter:15840,student:6640},{maxKm:60,commuter:17790,student:7460},
-        {maxKm:70,commuter:19530,student:8190},{maxKm:80,commuter:21270,student:8920},{maxKm:90,commuter:23010,student:9650},
-        {maxKm:100,commuter:24750,student:10380},{maxKm:9999,commuter:26500,student:11110}
-      ],
-      passRules: { monthsFactor: { "1":1, "3":2.85, "6":5.42 } }
+    const OPS = {
+      jr:{ name:"JR東日本", color:"#80C241", date:"2025-04-01",
+        src:"JR東日本 電車特定区間運賃表（2023年3月改定・鉄道駅バリアフリー料金込み）に基づく近似値",
+        table:[[3,150,160],[6,170,180],[10,200,210],[15,240,240],[20,270,280],[25,320,320],[30,370,370],[35,420,420],[40,470,470],[45,510,510],[50,550,550],[60,650,650],[70,760,760],[80,860,860],[90,970,970],[100,1080,1080],[120,1280,1280],[140,1490,1490],[160,1700,1700],[180,1890,1890],[200,2090,2090],[9999,2310,2310]],
+        pass:{ table:[[3,5040,2140],[6,5940,2500],[10,7110,2990],[15,8180,3430],[20,9530,3990],[25,10490,4400],[30,11730,4920],[35,12890,5410],[40,14190,5950],[45,15010,6300],[50,15840,6640],[60,17790,7460],[70,19530,8190],[80,21270,8920],[90,23010,9650],[100,24750,10380],[9999,26500,11110]] },
+        months:[1,2.85,5.42],
+        detour:"大都市近郊区間内は最短経路の営業キロで運賃を計算し、同一駅を二度通らなければ任意の経路を選べる（大回り乗車可）",
+        through:"自社線内は通算。自社線を挟む他社線とは原則合算" },
+      metro:{ name:"東京メトロ", color:"#00418E", date:"2025-04-01",
+        src:"東京メトロ運賃表（2023年3月改定・バリアフリー料金込み）に基づく近似値",
+        table:[[6,180,180],[11,210,210],[19,260,260],[27,300,300],[40,330,330],[9999,330,330]],
+        pass:{ table:[[6,7410,2660],[11,8480,3050],[19,10170,3660],[27,11590,4170],[9999,13100,4710]] },
+        months:[1,2.85,5.42], detour:"自社線内のみ有効。近郊区間方式の大回りは対象外",
+        through:"直通先（東武・西武・東急・相鉄・都営等）とは各社分を合算。都営地下鉄との乗継割引あり" },
+      toei:{ name:"都営地下鉄", color:"#D4005B", date:"2025-04-01",
+        src:"東京都交通局 地下鉄運賃表に基づく近似値",
+        table:[[4,180,180],[9,220,220],[15,270,270],[21,320,320],[27,370,370],[35,420,420],[43,470,470],[9999,520,520]],
+        pass:{ c:38, s:14 }, months:[1,2.85,5.42], detour:"自社線内のみ有効",
+        through:"直通先（京成・京急・北総・東急・京王等）とは各社分を合算。東京メトロとの乗継割引あり" },
+      "toei-toden":{ name:"都電荒川線", color:"#8F7A4F", date:"2025-04-01",
+        src:"東京都交通局 都電運賃（均一制）に基づく近似値",
+        table:[[9999,170,170]], pass:{ c:30, s:12 }, months:[1,2.85,5.42], detour:"均一制のため対象外", through:"他社とは合算" },
+      "nippori-toneri":{ name:"日暮里・舎人ライナー", color:"#00418E", date:"2025-04-01",
+        src:"東京都交通局 日暮里・舎人ライナー運賃表に基づく近似値",
+        table:[[2,180,180],[4,230,230],[6,280,280],[8,330,330],[9999,380,380]],
+        pass:{ c:30, s:12 }, months:[1,2.85,5.42], detour:"自社線内のみ有効", through:"他社とは合算" },
+      tokyu:{ name:"東急電鉄", color:"#EE0011", date:"2025-04-01",
+        src:"東急電鉄運賃表（2023年3月改定）に基づく近似値",
+        table:[[3,150,150],[6,170,170],[9,200,200],[13,230,230],[17,260,260],[22,290,290],[28,320,320],[35,360,360],[42,400,400],[50,440,440],[9999,480,480]],
+        pass:{ c:28, s:11 }, months:[1,2.85,5.42], detour:"自社線内のみ有効",
+        through:"直通先（東京メトロ・都営・横浜市営・みなとみらい線・相鉄等）とは各社分を合算" },
+      "tokyu-setagaya":{ name:"東急世田谷線", color:"#EE0011", date:"2025-04-01",
+        src:"東急 世田谷線運賃（均一制）に基づく近似値",
+        table:[[9999,160,160]], pass:{ c:30, s:12 }, months:[1,2.85,5.42], detour:"均一制のため対象外", through:"他社とは合算" },
+      kodomo:{ name:"こどもの国線", color:"#7AB648", date:"2025-04-01",
+        src:"こどもの国線運賃（均一制）に基づく近似値・要確認",
+        table:[[9999,60,60]], pass:{ c:30, s:12 }, months:[1,2.85,5.42], detour:"均一制のため対象外", through:"他社とは合算" },
+      odakyu:{ name:"小田急電鉄", color:"#0065B5", date:"2025-04-01",
+        src:"小田急電鉄運賃表に基づく近似値",
+        table:[[3,130,130],[6,160,160],[9,190,190],[13,220,220],[17,250,250],[22,280,280],[28,320,320],[34,360,360],[41,400,400],[48,440,440],[56,480,480],[65,520,520],[75,570,570],[85,620,620],[95,670,670],[106,720,720],[9999,770,770]],
+        pass:{ c:27, s:11 }, months:[1,2.85,5.42], detour:"自社線内のみ有効",
+        through:"直通先（東京メトロ千代田線・JR常磐線・箱根登山鉄道等）とは各社分を合算" },
+      keio:{ name:"京王電鉄", color:"#C8006B", date:"2025-04-01",
+        src:"京王電鉄運賃表（2023年10月改定）に基づく近似値",
+        table:[[4,140,140],[6,160,160],[9,190,190],[13,220,220],[17,250,250],[22,280,280],[28,310,310],[35,340,340],[43,380,380],[52,420,420],[9999,460,460]],
+        pass:{ c:27, s:11 }, months:[1,2.85,5.42], detour:"自社線内のみ有効",
+        through:"都営新宿線とは各社分を合算（新宿駅での連絡扱い）" },
+      seibu:{ name:"西武鉄道", color:"#009AD6", date:"2025-04-01",
+        src:"西武鉄道運賃表に基づく近似値",
+        table:[[4,160,160],[6,180,180],[10,210,210],[14,250,250],[19,280,280],[25,320,320],[32,360,360],[40,410,410],[49,460,460],[59,510,510],[70,570,570],[81,620,620],[9999,680,680]],
+        pass:{ c:27, s:11 }, months:[1,2.85,5.42], detour:"自社線内のみ有効",
+        through:"直通先（東京メトロ有楽町線・副都心線・東急等）とは各社分を合算" },
+      tobu:{ name:"東武鉄道", color:"#005BAC", date:"2025-04-01",
+        src:"東武鉄道運賃表に基づく近似値",
+        table:[[3,150,150],[6,170,170],[9,200,200],[13,240,240],[18,280,280],[24,320,320],[31,360,360],[39,410,410],[48,460,460],[58,510,510],[69,570,570],[81,620,620],[94,680,680],[108,740,740],[9999,810,810]],
+        pass:{ c:27, s:11 }, months:[1,2.85,5.42], detour:"自社線内のみ有効",
+        through:"直通先（東京メトロ・東急等）とは各社分を合算" },
+      keikyu:{ name:"京浜急行電鉄", color:"#E60012", date:"2025-04-01",
+        src:"京急電鉄運賃表（2023年10月改定）に基づく近似値",
+        table:[[3,150,150],[5,170,170],[8,200,200],[12,240,240],[17,280,280],[23,320,320],[30,360,360],[38,410,410],[47,460,460],[57,510,510],[68,570,570],[80,620,620],[9999,680,680]],
+        pass:{ c:27, s:11 }, months:[1,2.85,5.42], detour:"自社線内のみ有効",
+        through:"直通先（都営浅草線・京成等）とは各社分を合算" },
+      keisei:{ name:"京成電鉄", color:"#E60012", date:"2025-04-01",
+        src:"京成電鉄運賃表に基づく近似値（成田スカイアクセス線は加算運賃を含む高い水準）",
+        table:[[3,150,150],[6,170,170],[9,200,200],[12,230,230],[16,270,270],[21,310,310],[27,350,350],[34,400,400],[42,450,450],[51,500,500],[61,560,560],[72,620,620],[84,680,680],[97,740,740],[111,800,800],[9999,860,860]],
+        pass:{ c:26, s:10 }, months:[1,2.85,5.42], detour:"自社線内のみ有効",
+        through:"直通先（都営浅草線・北総線等）とは各社分を合算。スカイアクセス線内は北総線と通算扱いの区間あり（本データでは合算で近似）" },
+      sotetsu:{ name:"相模鉄道", color:"#00418E", date:"2025-04-01",
+        src:"相模鉄道運賃表に基づく近似値",
+        table:[[3,160,160],[5,190,190],[8,220,220],[11,260,260],[15,300,300],[20,340,340],[26,380,380],[33,430,430],[9999,480,480]],
+        pass:{ c:27, s:11 }, months:[1,2.85,5.42], detour:"自社線内のみ有効",
+        through:"直通先（JR埼京線・東急・東京メトロ等）とは各社分を合算" },
+      "yokohama-subway":{ name:"横浜市営地下鉄", color:"#00418E", date:"2025-04-01",
+        src:"横浜市交通局 地下鉄運賃表に基づく近似値",
+        table:[[2,210,210],[4,240,240],[7,270,270],[11,300,300],[16,330,330],[22,360,360],[29,390,390],[9999,420,420]],
+        pass:{ c:26, s:10 }, months:[1,2.85,5.42], detour:"自社線内のみ有効", through:"他社とは合算" },
+      minatomirai:{ name:"みなとみらい線", color:"#09357F", date:"2025-04-01",
+        src:"横浜高速鉄道 みなとみらい線運賃表に基づく近似値",
+        table:[[1,190,190],[2,200,200],[3,210,210],[4,220,220],[9999,230,230]],
+        pass:{ c:26, s:10 }, months:[1,2.85,5.42], detour:"自社線内のみ有効",
+        through:"直通先（東急東横線・東京メトロ・東武・西武・相鉄）とは各社分を合算" },
+      rinkai:{ name:"りんかい線", color:"#00418E", date:"2025-04-01",
+        src:"東京臨海高速鉄道 りんかい線運賃表に基づく近似値",
+        table:[[2,210,210],[4,280,280],[7,340,340],[10,390,390],[9999,440,440]],
+        pass:{ c:26, s:10 }, months:[1,2.85,5.42], detour:"自社線内のみ有効",
+        through:"JR埼京線と直通するが運賃は各社分を合算" },
+      yurikamome:{ name:"ゆりかもめ", color:"#E60012", date:"2025-04-01",
+        src:"ゆりかもめ運賃表に基づく近似値",
+        table:[[2,190,190],[4,260,260],[7,330,330],[11,390,390],[9999,440,440]],
+        pass:{ c:26, s:10 }, months:[1,2.85,5.42], detour:"自社線内のみ有効", through:"他社とは合算" },
+      tx:{ name:"つくばエクスプレス", color:"#00418E", date:"2025-04-01",
+        src:"首都圏新都市鉄道 つくばエクスプレス運賃表に基づく近似値",
+        table:[[4,210,210],[7,260,260],[10,310,310],[14,370,370],[19,430,430],[25,490,490],[32,560,560],[40,640,640],[48,720,720],[58,810,810],[9999,890,890]],
+        pass:{ c:25, s:10 }, months:[1,2.85,5.42], detour:"自社線内のみ有効", through:"他社とは合算" },
+      hokuso:{ name:"北総鉄道", color:"#00418E", date:"2025-04-01",
+        src:"北総鉄道運賃表に基づく近似値",
+        table:[[3,230,230],[6,310,310],[9,390,390],[13,470,470],[18,550,550],[24,630,630],[31,710,710],[9999,790,790]],
+        pass:{ c:25, s:10 }, months:[1,2.85,5.42], detour:"自社線内のみ有効",
+        through:"京成・都営・京急とは各社分を合算（スカイアクセス区間は通算扱いあり・本データでは合算で近似）" },
+      toyo:{ name:"東葉高速鉄道", color:"#009944", date:"2025-04-01",
+        src:"東葉高速鉄道運賃表に基づく近似値",
+        table:[[3,230,230],[6,340,340],[9,450,450],[12,540,540],[9999,630,630]],
+        pass:{ c:25, s:10 }, months:[1,2.85,5.42], detour:"自社線内のみ有効",
+        through:"東京メトロ東西線と直通するが運賃は各社分を合算" },
+      "saitama-rapid":{ name:"埼玉高速鉄道", color:"#00418E", date:"2025-04-01",
+        src:"埼玉高速鉄道運賃表に基づく近似値",
+        table:[[3,210,210],[5,260,260],[8,310,310],[11,360,360],[15,410,410],[9999,460,460]],
+        pass:{ c:26, s:10 }, months:[1,2.85,5.42], detour:"自社線内のみ有効",
+        through:"東京メトロ南北線・東急目黒線と直通するが運賃は各社分を合算" },
+      "tama-mono":{ name:"多摩都市モノレール", color:"#E60012", date:"2025-04-01",
+        src:"多摩都市モノレール運賃表に基づく近似値",
+        table:[[2,180,180],[4,220,220],[6,260,260],[9,300,300],[12,340,340],[9999,380,380]],
+        pass:{ c:26, s:10 }, months:[1,2.85,5.42], detour:"自社線内のみ有効", through:"他社とは合算" },
+      "chiba-mono":{ name:"千葉都市モノレール", color:"#00418E", date:"2025-04-01",
+        src:"千葉都市モノレール運賃表に基づく近似値",
+        table:[[2,180,180],[4,220,220],[6,260,260],[9,300,300],[12,340,340],[15,380,380],[9999,420,420]],
+        pass:{ c:26, s:10 }, months:[1,2.85,5.42], detour:"自社線内のみ有効", through:"他社とは合算" },
+      "shonan-mono":{ name:"湘南モノレール", color:"#E60012", date:"2025-04-01",
+        src:"湘南モノレール運賃表に基づく近似値",
+        table:[[2,190,190],[4,230,230],[9999,270,270]],
+        pass:{ c:26, s:10 }, months:[1,2.85,5.42], detour:"自社線内のみ有効", through:"他社とは合算" },
+      seaside:{ name:"横浜シーサイドライン", color:"#00418E", date:"2025-04-01",
+        src:"横浜シーサイドライン 金沢シーサイドライン運賃表に基づく近似値",
+        table:[[2,270,270],[5,290,290],[8,310,310],[11,330,330],[9999,350,350]],
+        pass:{ c:26, s:10 }, months:[1,2.85,5.42], detour:"自社線内のみ有効", through:"他社とは合算" },
+      enoden:{ name:"江ノ島電鉄", color:"#009944", date:"2025-04-01",
+        src:"江ノ島電鉄運賃表に基づく近似値",
+        table:[[2,200,200],[4,220,220],[6,260,260],[8,300,300],[9999,340,340]],
+        pass:{ c:26, s:10 }, months:[1,2.85,5.42], detour:"自社線内のみ有効", through:"他社とは合算" },
+      hakone:{ name:"箱根登山鉄道", color:"#E60012", date:"2025-04-01",
+        src:"箱根登山鉄道 鉄道線運賃表に基づく近似値",
+        table:[[2,160,160],[4,210,210],[6,260,260],[9,320,320],[12,380,380],[9999,440,440]],
+        pass:{ c:26, s:10 }, months:[1,2.85,5.42], detour:"自社線内のみ有効",
+        through:"小田急線とは各社分を合算" },
+      newshuttle:{ name:"埼玉新都市交通", color:"#00418E", date:"2025-04-01",
+        src:"埼玉新都市交通 ニューシャトル運賃表に基づく近似値",
+        table:[[2,180,180],[4,220,220],[6,260,260],[9,300,300],[9999,340,340]],
+        pass:{ c:26, s:10 }, months:[1,2.85,5.42], detour:"自社線内のみ有効", through:"他社とは合算" },
+      "tokyo-mono":{ name:"東京モノレール", color:"#00418E", date:"2025-04-01",
+        src:"東京モノレール運賃表に基づく近似値",
+        table:[[2,220,220],[5,320,320],[8,420,420],[9999,500,500]],
+        pass:{ c:26, s:10 }, months:[1,2.85,5.42], detour:"自社線内のみ有効", through:"他社とは合算" },
+      chichibu:{ name:"秩父鉄道", color:"#00418E", date:"2025-04-01",
+        src:"秩父鉄道運賃表に基づく近似値",
+        table:[[3,180,180],[6,240,240],[10,320,320],[15,400,400],[20,480,480],[30,640,640],[40,800,800],[9999,960,960]],
+        pass:{ c:24, s:9 }, months:[1,2.85,5.42], detour:"自社線内のみ有効", through:"他社とは合算" },
+      joshin:{ name:"上信電鉄", color:"#F8B500", date:"2025-04-01",
+        src:"上信電鉄運賃表に基づく近似値",
+        table:[[3,180,180],[6,250,250],[10,340,340],[15,440,440],[20,540,540],[9999,660,660]],
+        pass:{ c:24, s:9 }, months:[1,2.85,5.42], detour:"自社線内のみ有効", through:"他社とは合算" },
+      jomo:{ name:"上毛電気鉄道", color:"#E60012", date:"2025-04-01",
+        src:"上毛電気鉄道運賃表に基づく近似値",
+        table:[[3,170,170],[6,230,230],[10,310,310],[15,390,390],[9999,480,480]],
+        pass:{ c:24, s:9 }, months:[1,2.85,5.42], detour:"自社線内のみ有効", through:"他社とは合算" },
+      watarase:{ name:"わたらせ渓谷鐵道", color:"#009944", date:"2025-04-01",
+        src:"わたらせ渓谷鐵道運賃表に基づく近似値",
+        table:[[3,190,190],[6,270,270],[10,390,390],[16,550,550],[9999,720,720]],
+        pass:{ c:24, s:9 }, months:[1,2.85,5.42], detour:"自社線内のみ有効", through:"他社とは合算" },
+      mooka:{ name:"真岡鐵道", color:"#E60012", date:"2025-04-01",
+        src:"真岡鐵道運賃表に基づく近似値",
+        table:[[3,180,180],[7,270,270],[13,410,410],[20,560,560],[9999,710,710]],
+        pass:{ c:24, s:9 }, months:[1,2.85,5.42], detour:"自社線内のみ有効", through:"他社とは合算" },
+      kanto:{ name:"関東鉄道", color:"#00418E", date:"2025-04-01",
+        src:"関東鉄道 常総線・竜ヶ崎線運賃表に基づく近似値",
+        table:[[3,180,180],[6,250,250],[10,350,350],[16,480,480],[24,630,630],[36,840,840],[9999,1000,1000]],
+        pass:{ c:25, s:10 }, months:[1,2.85,5.42], detour:"自社線内のみ有効", through:"他社とは合算" },
+      "kashima-rinkai":{ name:"鹿島臨海鉄道", color:"#00418E", date:"2025-04-01",
+        src:"鹿島臨海鉄道 大洗鹿島線運賃表に基づく近似値",
+        table:[[4,250,250],[9,370,370],[16,550,550],[25,770,770],[35,1020,1020],[9999,1250,1250]],
+        pass:{ c:25, s:10 }, months:[1,2.85,5.42], detour:"自社線内のみ有効", through:"他社とは合算" },
+      hitachinaka:{ name:"ひたちなか海浜鉄道", color:"#009AD6", date:"2025-04-01",
+        src:"ひたちなか海浜鉄道 湊線運賃表に基づく近似値",
+        table:[[3,200,200],[6,280,280],[10,370,370],[9999,450,450]],
+        pass:{ c:25, s:10 }, months:[1,2.85,5.42], detour:"自社線内のみ有効", through:"他社とは合算" },
+      choshi:{ name:"銚子電気鉄道", color:"#E60012", date:"2025-04-01",
+        src:"銚子電気鉄道運賃表に基づく近似値",
+        table:[[3,250,250],[6,310,310],[9999,370,370]],
+        pass:{ c:25, s:10 }, months:[1,2.85,5.42], detour:"自社線内のみ有効", through:"他社とは合算" },
+      isumi:{ name:"いすみ鉄道", color:"#F8B500", date:"2025-04-01",
+        src:"いすみ鉄道運賃表に基づく近似値",
+        table:[[3,210,210],[6,290,290],[10,390,390],[9999,510,510]],
+        pass:{ c:24, s:9 }, months:[1,2.85,5.42], detour:"自社線内のみ有効", through:"他社とは合算" },
+      kominato:{ name:"小湊鐵道", color:"#009944", date:"2025-04-01",
+        src:"小湊鐵道運賃表に基づく近似値",
+        table:[[3,200,200],[7,310,310],[13,470,470],[20,650,650],[9999,830,830]],
+        pass:{ c:24, s:9 }, months:[1,2.85,5.42], detour:"自社線内のみ有効", through:"他社とは合算" },
+      ryutetsu:{ name:"流鉄", color:"#00418E", date:"2025-04-01",
+        src:"流鉄 流山線運賃（均一制）に基づく近似値",
+        table:[[9999,200,200]],
+        pass:{ c:30, s:12 }, months:[1,2.85,5.42], detour:"均一制のため対象外", through:"他社とは合算" },
+      yaman:{ name:"山万（ユーカリが丘線）", color:"#009944", date:"2025-04-01",
+        src:"山万 ユーカリが丘線運賃（均一制）に基づく近似値・要確認",
+        table:[[9999,200,200]],
+        pass:{ c:30, s:12 }, months:[1,2.85,5.42], detour:"均一制のため対象外", through:"他社とは合算" },
+      shibayama:{ name:"芝山鉄道", color:"#009944", date:"2025-04-01",
+        src:"芝山鉄道運賃に基づく近似値",
+        table:[[9999,230,230]],
+        pass:{ c:26, s:10 }, months:[1,2.85,5.42], detour:"自社線内のみ有効", through:"他社とは合算" }
     };
+    /* 乗継割引：隣接する2事業者をまたぐときに適用（大人額・小児額） */
+    const DISCOUNTS = [
+      { a:"metro", b:"toei", amt:70, child:40, note:"東京メトロ⇔都営地下鉄 乗継割引" }
+    ];
+    /* 特定区間運賃：[事業者, 駅A, 駅B, IC, きっぷ, 備考]（運賃表より優先） */
+    const SPECIAL_FARES = [
+      ["jr","tokyo","shinagawa",150,160,"電車特定区間の初乗り区間として運賃表と同額を確認用に登録"]
+    ];
+    const NOT_COVERED = [
+      "ディズニーリゾートライン",
+      "東武伊勢崎線（館林以北：足利市・伊勢崎方面）・野岩鉄道・会津鉄道方面",
+      "JR東日本：上越線（水上以北）・信越本線（横川以西）・常磐線（大津港以北）・中央本線（藤野以西）・水郡線（下野宮以北）",
+      "小田急箱根（鋼索線・ロープウェイ等）","横浜市営バス等のバス・路面電車（都電を除く）"
+    ];
+    /* 駅辞書その1（JR東日本）： "id=駅名=かな" を ; 連結 */
+    const STN1 = [
+      "tokyo=東京=とうきょう;kanda=神田=かんだ;akihabara=秋葉原=あきはばら;okachimachi=御徒町=おかちまち;ueno=上野=うえの;uguisudani=鶯谷=うぐいすだに;nippori=日暮里=にっぽり;nishi-nippori=西日暮里=にしにっぽり;tabata=田端=たばた;komagome=駒込=こまごめ;sugamo=巣鴨=すがも;otsuka=大塚=おおつか;ikebukuro=池袋=いけぶくろ;mejiro=目白=めじろ;takadanobaba=高田馬場=たかだのばば;shin-okubo=新大久保=しんおおくぼ;shinjuku=新宿=しんじゅく;yoyogi=代々木=よよぎ;harajuku=原宿=はらじゅく;shibuya=渋谷=しぶや;ebisu=恵比寿=えびす;meguro=目黒=めぐろ;gotanda=五反田=ごたんだ;osaki=大崎=おおさき;shinagawa=品川=しながわ;tamachi=田町=たまち;hamamatsucho=浜松町=はままつちょう;shimbashi=新橋=しんばし;yurakucho=有楽町=ゆうらくちょう;ochanomizu=御茶ノ水=おちゃのみず;yotsuya=四ツ谷=よつや;nakano=中野=なかの;koenji=高円寺=こうえんじ;asagaya=阿佐ヶ谷=あさがや;ogikubo=荻窪=おぎくぼ;nishi-ogikubo=西荻窪=にしおぎくぼ;kichijoji=吉祥寺=きちじょうじ;mitaka=三鷹=みたか;musashisakai=武蔵境=むさしさかい;higashi-koganei=東小金井=ひがしこがねい;musashi-koganei=武蔵小金井=むさしこがねい;kokubunji=国分寺=こくぶんじ;nishi-kokubunji=西国分寺=にしこくぶんじ;kunitachi=国立=くにたち;tachikawa=立川=たちかわ",
+      "itabashi=板橋=いたばし;jujo=十条=じゅうじょう;akabane=赤羽=あかばね;kita-akabane=北赤羽=きたあかばね;ukima-funado=浮間舟渡=うきまふなど;toda-koen=戸田公園=とだこうえん;toda=戸田=とだ;kita-toda=北戸田=きたとだ;musashi-urawa=武蔵浦和=むさしうらわ;naka-urawa=中浦和=なかうらわ;minami-yono=南与野=みなみよの;yonohommachi=与野本町=よのほんまち;kita-yono=北与野=きたよの;omiya=大宮=おおみや;saitama-shintoshin=さいたま新都心=さいたましんとしん;yono=与野=よの;kita-urawa=北浦和=きたうらわ;urawa=浦和=うらわ;minami-urawa=南浦和=みなみうらわ;warabi=蕨=わらび;nishi-kawaguchi=西川口=にしかわぐち;kawaguchi=川口=かわぐち;higashi-jujo=東十条=ひがしじゅうじょう;oji=王子=おうじ;kami-nakazato=上中里=かみなかざと;oimachi=大井町=おおいまち;omori=大森=おおもり;kamata=蒲田=かまた;kawasaki=川崎=かわさき;tsurumi=鶴見=つるみ;shin-koyasu=新子安=しんこやす;higashi-kanagawa=東神奈川=ひがしかながわ;yokohama=横浜=よこはま;sakuragicho=桜木町=さくらぎちょう;kannai=関内=かんない;ishikawacho=石川町=いしかわちょう;yamate=山手=やまて;negishi=根岸=ねぎし;isogo=磯子=いそご;shin-sugita=新杉田=しんすぎた;yokodai=洋光台=ようこうだい;konandai=港南台=こうなんだい;ofuna=大船=おおふな",
+      "shin-nihombashi=新日本橋=しんにほんばし;bakurocho=馬喰町=ばくろちょう;kinshicho=錦糸町=きんしちょう;shin-koiwa=新小岩=しんこいわ;ichikawa=市川=いちかわ;funabashi=船橋=ふなばし;tsudanuma=津田沼=つだぬま;inage=稲毛=いなげ;chiba=千葉=ちば;nishi-oi=西大井=にしおおい;musashi-kosugi=武蔵小杉=むさしこすぎ;shin-kawasaki=新川崎=しんかわさき;hodogaya=保土ヶ谷=ほどがや;higashi-totsuka=東戸塚=ひがしとつか;totsuka=戸塚=とつか;kita-kamakura=北鎌倉=きたかまくら;kamakura=鎌倉=かまくら;mikawashima=三河島=みかわしま;minami-senju=南千住=みなみせんじゅ;kita-senju=北千住=きたせんじゅ;ayase=綾瀬=あやせ;kameari=亀有=かめあり;kanamachi=金町=かなまち;matsudo=松戸=まつど;kashiwa=柏=かしわ;abiko=我孫子=あびこ;tennodai=天王台=てんのうだい;toride=取手=とりで;oku=尾久=おく;miyahara=宮原=みやはら;ageo=上尾=あげお;kitamoto=北本=きたもと;okegawa=桶川=おけがわ;kumagaya=熊谷=くまがや;fujisawa=藤沢=ふじさわ;tsujido=辻堂=つじどう;chigasaki=茅ヶ崎=ちがさき;hiratsuka=平塚=ひらつか;musashi-nakahara=武蔵中原=むさしなかはら;musashi-shinjo=武蔵新城=むさししんじょう;musashi-mizonokuchi=武蔵溝ノ口=むさしみぞのくち;noborito=登戸=のぼりと;fuchu-hommachi=府中本町=ふちゅうほんまち;bubaigawara=分倍河原=ぶばいがわら",
+      "hino=日野=ひの;toyoda=豊田=とよだ;hachioji=八王子=はちおうじ;nishi-hachioji=西八王子=にしはちおうじ;takao=高尾=たかお;nishi-chiba=西千葉=にしちば;shinkemigawa=新検見川=しんけみがわ;makuhari=幕張=まくはり;makuharihongo=幕張本郷=まくはりほんごう;higashi-funabashi=東船橋=ひがしふなばし;nishi-funabashi=西船橋=にしふなばし;shimosa-nakayama=下総中山=しもさなかやま;moto-yawata=本八幡=もとやわた;koiwa=小岩=こいわ;hirai=平井=ひらい;kameido=亀戸=かめいど;ryogoku=両国=りょうごく;asakusabashi=浅草橋=あさくさばし;suidobashi=水道橋=すいどうばし;iidabashi=飯田橋=いいだばし;ichigaya=市ケ谷=いちがや;shinanomachi=信濃町=しなのまち;sendagaya=千駄ケ谷=せんだがや;okubo=大久保=おおくぼ;higashi-nakano=東中野=ひがしなかの;zushi=逗子=ずし;higashi-zushi=東逗子=ひがしずし;taura=田浦=たうら;yokosuka=横須賀=よこすか;kinugasa=衣笠=きぬがさ;kurihama=久里浜=くりはま;kita-matsudo=北松戸=きたまつど;mabashi=馬橋=まばし;shin-matsudo=新松戸=しんまつど;kita-kogane=北小金=きたこがね;kita-kashiwa=北柏=きたかしわ;fukaya=深谷=ふかや;okabe=岡部=おかべ;honjo=本庄=ほんじょう;shinmachi=新町=しんまち;kuragano=倉賀野=くらがの;takasaki=高崎=たかさき",
+      "toro=土呂=とろ;higashi-omiya=東大宮=ひがしおおみや;hasuda=蓮田=はすだ;shiraoka=白岡=しらおか;shin-shiraoka=新白岡=しんしらおか;kuki=久喜=くき;higashi-washinomiya=東鷲宮=ひがしわしのみや;kurihashi=栗橋=くりはし;koga=古河=こが;nogi=野木=のぎ;mamada=間々田=ままだ;oyama=小山=おやま;ninomiya=二宮=にのみや;oiso=大磯=おおいそ;kozu=国府津=こうづ;kamonomiya=鴨宮=かものみや;odawara=小田原=おだわら;nishi-omiya=西大宮=にしおおみや;sashioogi=指扇=さしおうぎ;minami-furuya=南古谷=みなみふるや;kawagoe=川越=かわごえ;nishi-kawagoe=西川越=にしかわごえ;matoba=的場=まとば;kasahata=笠幡=かさはた;musashi-takahagi=武蔵高萩=むさしたかはぎ;komagawa=高麗川=こまがわ;kita-fuchu=北府中=きたふちゅう;shin-kodaira=新小平=しんこだいら;shin-akitsu=新秋津=しんあきつ;higashi-tokorozawa=東所沢=ひがしところざわ;niiza=新座=にいざ;kita-asaka=北朝霞=きたあさか;nishi-urawa=西浦和=にしうらわ;higashi-urawa=東浦和=ひがしうらわ;higashi-kawaguchi=東川口=ひがしかわぐち;minami-koshigaya=南越谷=みなみこしがや;koshigaya-laketown=越谷レイクタウン=こしがやれいくたうん;kichikawa=吉川=よしかわ;kichikawa-minami=吉川美南=よしかわみなみ;shin-misato=新三郷=しんみさと;misato=三郷=みさと;minami-nagareyama=南流山=みなみながれやま;shin-yahashira=新八柱=しんやはしら;higashi-matsudo=東松戸=ひがしまつど;ichikawa-ono=市川大野=いちかわおおの;funabashi-hoten=船橋法典=ふなばしほうてん",
+      "oguchi=大口=おおぐち;kikuna=菊名=きくな;shin-yokohama=新横浜=しんよこはま;kozukue=小机=こづくえ;kamoi=鴨居=かもい;nakayama=中山=なかやま;tokaichiba=十日市場=とおかいちば;nagatsuta=長津田=ながつた;naruse=成瀬=なるせ;machida=町田=まちだ;sagamihara=相模原=さがみはら;yabe=矢部=やべ;fuchinobe=淵野辺=ふちのべ;kobuchi=古淵=こぶち;hashimoto=橋本=はしもと;aihara=相原=あいはら;hachioji-minamino=八王子みなみ野=はちおうじみなみの;katakura=片倉=かたくら;hatchobori=八丁堀=はっちょうぼり;etchujima=越中島=えっちゅうじま;shiomi=潮見=しおみ;shinkiba=新木場=しんきば;kasai-rinkai=葛西臨海公園=かさいりんかいこうえん;maihama=舞浜=まいはま;shin-urayasu=新浦安=しんうらやす;ichikawa-shiohama=市川塩浜=いちかわしおはま;minami-funabashi=南船橋=みなみふなばし;shin-narashino=新習志野=しんならしの;kaihin-makuhari=海浜幕張=かいひんまくはり;kemigawahama=検見川浜=けみがわはま;inage-kaigan=稲毛海岸=いなげかいがん;chiba-minato=千葉みなと=ちばみなと;soga=蘇我=そが;kita-chigasaki=北茅ヶ崎=きたちがさき;kagawa=香川=かがわ;samukawa=寒川=さむかわ;miyayama=宮山=みややま;kurami=倉見=くらみ;kadosawabashi=門沢橋=かどさわばし;shake=社家=しゃけ;atsugi=厚木=あつぎ;ebina=海老名=えびな;iriya-sagami=入谷=いりや;sobudai-shita=相武台下=そうぶだいした;shimomizo=下溝=しもみぞ;harataima=原当麻=はらたいま;banda=番田=ばんだ;kamimizo=上溝=かみみぞ;minami-hashimoto=南橋本=みなみはしもと;kokudo=国道=こくどう;tsurumi-ono=鶴見小野=つるみおの;bentembashi=弁天橋=べんてんばし;asano=浅野=あさの;anzen=安善=あんぜん;musashi-shiraishi=武蔵白石=むさししらいし;hamakawasaki=浜川崎=はまかわさき;showa=昭和=しょうわ;ogimachi=扇町=おうぎまち;shin-shibaura=新芝浦=しんしばうら;umishibaura=海芝浦=うみしばうら;okawa=大川=おおかわ",
+      "nishi-tachikawa=西立川=にしたちかわ;higashi-nakagami=東中神=ひがしなかがみ;nakagami=中神=なかがみ;akishima=昭島=あきしま;haijima=拝島=はいじま;ushihama=牛浜=うしはま;fussa=福生=ふっさ;hamura=羽村=はむら;ozaku=小作=おざく;kabe=河辺=かべ;higashi-ome=東青梅=ひがしおうめ;ome=青梅=おうめ;miyanohira=宮ノ平=みやのひら;hinatawada=日向和田=ひなたわだ;ishigamimae=石神前=いしがみまえ;futamatao=二俣尾=ふたまたお;ikusabata=軍畑=いくさばた;sawai=沢井=さわい;mitake=御嶽=みたけ;kawai=川井=かわい;kori=古里=こり;hatonosu=鳩ノ巣=はとのす;shiromaru=白丸=しろまる;okutama=奥多摩=おくたま;kumagawa=熊川=くまがわ;higashi-akiru=東秋留=ひがしあきる;akigawa=秋川=あきがわ;musashi-hikida=武蔵引田=むさしひきだ;musashi-masudo=武蔵増戸=むさしますど;musashi-itsukaichi=武蔵五日市=むさしいつかいち;kita-hachioji=北八王子=きたはちおうじ;komiya=小宮=こみや;higashi-fussa=東福生=ひがしふっさ;hakonegasaki=箱根ケ崎=はこねがさき;kaneko=金子=かねこ;higashi-hanno=東飯能=ひがしはんのう;sakura=佐倉=さくら;shisui=酒々井=しすい;narita=成田=なりた;airport-t2=空港第2ビル=くうこうだいにびる;narita-airport=成田空港=なりたくうこう;higashi-abiko=東我孫子=ひがしあびこ;kohoku=湖北=こほく;araki=新木=あらき;fusa=布佐=ふさ;kioroshi=木下=きおろし;kobayashi=小林=こばやし;ajiki=安食=あじき;shimosa-manzaki=下総松崎=しもさまんざき;hon-chiba=本千葉=ほんちば;kamatori=鎌取=かまとり;honda=誉田=ほんだ;toki=土気=とけ;oami=大網=おおあみ;nagata=永田=ながた;honno=本納=ほんのう;shin-mobara=新茂原=しんもばら;mobara=茂原=もばら;yatsumi=八積=やつみ;kazusa-ichinomiya=上総一ノ宮=かずさいちのみや;hamano=浜野=はまの;yawatajuku=八幡宿=やわたじゅく;goi=五井=ごい;anegasaki=姉ヶ崎=あねがさき;nagaura=長浦=ながうら;sodegaura=袖ケ浦=そでがうら;iwane=巌根=いわね;kisarazu=木更津=きさらづ;fukutawara=福俵=ふくたわら;togane=東金=とうがね;gumyo=求名=ぐみょう;naruto=成東=なるとう;katori=香取=かとり;juniikyo=十二橋=じゅうにきょう;itako=潮来=いたこ;nobukata=延方=のぶかた;kashimajingu=鹿島神宮=かしまじんぐう;kashima-stadium=鹿島サッカースタジアム=かしまさっかーすたじあむ;fujishiro=藤代=ふじしろ;ryugasaki=龍ケ崎市=りゅうがさき;ushiku=牛久=うしく;hitachino-ushiku=ひたち野うしく=ひたちのうしく;arakawaoki=荒川沖=あらかわおき;tsuchiura=土浦=つちうら;shirite=尻手=しって;hatchonawate=八丁畷=はっちょうなわて;kawasaki-shimmachi=川崎新町=かわさきしんまち;odasa=小田栄=おださかえ",
+      "azamino=あざみ野=あざみの;yamato=大和=やまと;futamatagawa=二俣川=ふたまたがわ;higashi-chiba=東千葉=ひがしちば;yotsukaido=四街道=よつかいどう;monoi=物井=ものい;ogawamachi-tj=小川町=おがわまち"
+    ].join(";");
+    /* 駅辞書その2（東京メトロ・都営地下鉄・都電・日暮里舎人） */
+    const STN2 = [
+      "omotesando=表参道=おもてさんどう;aoyama-itchome=青山一丁目=あおやまいっちょうめ;akasaka-mitsuke=赤坂見附=あかさかみつけ;tameike-sanno=溜池山王=ためいけさんのう;toranomon=虎ノ門=とらのもん;ginza=銀座=ぎんざ;kyobashi=京橋=きょうばし;nihombashi=日本橋=にほんばし;mitsukoshimae=三越前=みつこしまえ;suehirocho=末広町=すえひろちょう;ueno-hirokoji=上野広小路=うえのひろこうじ;inaricho=稲荷町=いなりちょう;tawaramachi=田原町=たわらまち;asakusa=浅草=あさくさ;minami-asagaya=南阿佐ケ谷=みなみあさがや;shin-koenji=新高円寺=しんこうえんじ;higashi-koenji=東高円寺=ひがしこうえんじ;shin-nakano=新中野=しんなかの;nakano-sakaue=中野坂上=なかのさかうえ;nishi-shinjuku=西新宿=にししんじゅく;shinjuku-sanchome=新宿三丁目=しんじゅくさんちょうめ;shinjuku-gyoemmae=新宿御苑前=しんじゅくぎょえんまえ;yotsuya-sanchome=四谷三丁目=よつやさんちょうめ;kokkai-gijidomae=国会議事堂前=こっかいぎじどうまえ;kasumigaseki=霞ケ関=かすみがせき;otemachi=大手町=おおてまち;awajicho=淡路町=あわじちょう;hongo-sanchome=本郷三丁目=ほんごうさんちょうめ;korakuen=後楽園=こうらくえん;myogadani=茗荷谷=みょうがだに;shin-otsuka=新大塚=しんおおつか;nakano-shimbashi=中野新橋=なかのしんばし;nakano-fujimicho=中野富士見町=なかのふじみちょう;honancho=方南町=ほうなんちょう;nakameguro=中目黒=なかめぐろ;hiroo=広尾=ひろお;roppongi=六本木=ろっぽんぎ;kamiyacho=神谷町=かみやちょう;toranomon-hills=虎ノ門ヒルズ=とらのもんひるず;hibiya=日比谷=ひびや;higashi-ginza=東銀座=ひがしぎんざ;tsukiji=築地=つきじ;kayabacho=茅場町=かやばちょう;ningyocho=人形町=にんぎょうちょう;kodenmacho=小伝馬町=こでんまちょう;iriya=入谷=いりや;minowa=三ノ輪=みのわ",
+      "ochiai=落合=おちあい;waseda=早稲田=わせだ;kagurazaka=神楽坂=かぐらざか;kudanshita=九段下=くだんした;takebashi=竹橋=たけばし;monzen-nakacho=門前仲町=もんぜんなかちょう;kiba=木場=きば;toyocho=東陽町=とうようちょう;minami-sunamachi=南砂町=みなみすなちょう;nishi-kasai=西葛西=にしかさい;kasai=葛西=かさい;urayasu=浦安=うらやす;minami-gyotoku=南行徳=みなみぎょうとく;gyotoku=行徳=ぎょうとく;myoden=妙典=みょうでん;baraki-nakayama=原木中山=ばらきなかやま;yoyogi-uehara=代々木上原=よよぎうえはら;yoyogi-koen=代々木公園=よよぎこうえん;meiji-jingumae=明治神宮前=めいじじんぐうまえ;nogizaka=乃木坂=のぎざか;akasaka=赤坂=あかさか;nijubashimae=二重橋前=にじゅうばしまえ;shin-ochanomizu=新御茶ノ水=しんおちゃのみず;yushima=湯島=ゆしま;nezu=根津=ねづ;sendagi=千駄木=せんだぎ;machiya=町屋=まちや;kita-ayase=北綾瀬=きたあやせ;wakoshi=和光市=わこうし;chikatetsu-narimasu=地下鉄成増=ちかてつなります;chikatetsu-akatsuka=地下鉄赤塚=ちかてつあかつか;heiwadai=平和台=へいわだい;hikawadai=氷川台=ひかわだい;kotake-mukaihara=小竹向原=こたけむかいはら;senkawa=千川=せんかわ;kanamecho=要町=かなめちょう;higashi-ikebukuro=東池袋=ひがしいけぶくろ;gokokuji=護国寺=ごこくじ;edogawabashi=江戸川橋=えどがわばし;kojimachi=麹町=こうじまち;nagatacho=永田町=ながたちょう;sakuradamon=桜田門=さくらだもん;ginza-itchome=銀座一丁目=ぎんざいっちょうめ;shintomicho=新富町=しんとみちょう;tsukishima=月島=つきしま;toyosu=豊洲=とよす;tatsumi=辰巳=たつみ;hanzomon=半蔵門=はんぞうもん;jimbocho=神保町=じんぼうちょう;suitengumae=水天宮前=すいてんぐうまえ;kiyosumi-shirakawa=清澄白河=きよすみしらかわ;sumiyoshi=住吉=すみよし;oshiage=押上=おしあげ;shirokanedai=白金台=しろかねだい;shirokane-takanawa=白金高輪=しろかねたかなわ;azabu-juban=麻布十番=あざぶじゅうばん;roppongi-itchome=六本木一丁目=ろっぽんぎいっちょうめ;todaimae=東大前=とうだいまえ;hon-komagome=本駒込=ほんこまごめ;oji-kamiya=王子神谷=おうじかみや;shimo=志茂=しも;akabane-iwabuchi=赤羽岩淵=あかばねいわぶち;zoshigaya=雑司が谷=ぞうしがや;nishi-waseda=西早稲田=にしわせだ;higashi-shinjuku=東新宿=ひがししんじゅく;kita-sando=北参道=きたさんどう",
+      "nishi-magome=西馬込=にしばこめ;magome=馬込=まごめ;nakanobu=中延=なかのぶ;togishi=戸越=とごし;sengakuji=泉岳寺=せんがくじ;mita=三田=みた;daimon=大門=だいもん;takaracho=宝町=たからちょう;higashi-nihombashi=東日本橋=ひがしにほんばし;kuramae=蔵前=くらまえ;honjo-azumabashi=本所吾妻橋=ほんじょあづまばし;shiba-koen=芝公園=しばこうえん;onarimon=御成門=おなりもん;uchisaiwaicho=内幸町=うちさいわいちょう;ogawamachi=小川町=おがわまち;kasuga=春日=かすが;hakusan=白山=はくさん;sengoku=千石=せんごく;nishi-sugamo=西巣鴨=にしすがも;shin-itabashi=新板橋=しんいたばし;itabashi-kuyakusho=板橋区役所前=いたばしくやくしょまえ;itabashi-honcho=板橋本町=いたばしほんちょう;motohasunuma=本蓮沼=もとはすぬま;shimura-sakaue=志村坂上=しむらさかうえ;shimura-sanchome=志村三丁目=しむらさんちょうめ;hasune=蓮根=はすね;nishidai=西台=にしだい;takashimadaira=高島平=たかしまだいら;shin-takashimadaira=新高島平=しんたかしまだいら;nishi-takashimadaira=西高島平=にしたかしまだいら;akebonobashi=曙橋=あけぼのばし;iwamotocho=岩本町=いわもとちょう;bakuro-yokoyama=馬喰横山=ばくろよこやま;hamacho=浜町=はまちょう;morishita=森下=もりした;kikukawa=菊川=きくかわ;nishi-ojima=西大島=にしおおじま;ojima=大島=おおじま;higashi-ojima=東大島=ひがしおおじま;funabori=船堀=ふなぼり;ichinoe=一之江=いちのえ;mizue=瑞江=みずえ;shinozaki=篠崎=しのざき;tochomae=都庁前=とちょうまえ;nishi-shinjuku-gochome=西新宿五丁目=にししんじゅくごちょうめ;nakai=中井=なかい;ochiai-minami-nagasaki=落合南長崎=おちあいみなみながさき;shin-egota=新江古田=しんえごた;nerima=練馬=ねりま;toshimaen=豊島園=としまえん;nerima-kasugacho=練馬春日町=ねりまかすがちょう;hikarigaoka=光が丘=ひかりがおか;shinjuku-nishiguchi=新宿西口=しんじゅくにしぐち;wakamatsu-kawada=若松河田=わかまつかわだ;ushigome-yanagicho=牛込柳町=うしごめやなぎちょう;ushigome-kagurazaka=牛込神楽坂=うしごめかぐらざか;ueno-okachimachi=上野御徒町=うえのおかちまち;shin-okachimachi=新御徒町=しんおかちまち;kachidoki=勝どき=かちどき;tsukijishijo=築地市場=つきじしじょう;shiodome=汐留=しおどめ;akabanebashi=赤羽橋=あかばねばし;kokuritsu-kyogijo=国立競技場=こくりつきょうぎじょう",
+      "minowa-bashi=三ノ輪橋=みのわばし;arakawa-kuyakusho=荒川区役所前=あらかわくやくしょまえ;arakawa-itchome=荒川一丁目=あらかわいっちょうめ;arakawa-nichome=荒川二丁目=あらかわにちょうめ;arakawa-nanachome=荒川七丁目=あらかわななちょうめ;machiya-ekimae=町屋駅前=まちやえきまえ;machiya-nichome=町屋二丁目=まちやにちょうめ;higashi-ogu-sanchome=東尾久三丁目=ひがしおぐさんちょうめ;kumanomae=熊野前=くまのまえ;miyano-mae=宮ノ前=みやのまえ;odai=小台=おだい;arakawa-yuenchimae=荒川遊園地前=あらかわゆうえんちまえ;arakawa-shakomae=荒川車庫前=あらかわしゃこまえ;kajiwara=梶原=かじわら;sakaecho=栄町=さかえちょう;oji-ekimae=王子駅前=おうじえきまえ;asukayama=飛鳥山=あすかやま;takinogawa-itchome=滝野川一丁目=たきのがわいっちょうめ;nishigahara-yonchome=西ヶ原四丁目=にしがはらよんちょうめ;shin-koshinzuka=新庚申塚=しんこうしんづか;koshinzuka=庚申塚=こうしんづか;sugamo-shinden=巣鴨新田=すがもしんでん;otsuka-ekimae=大塚駅前=おおつかえきまえ;mukohara=向原=むこうはら;higashi-ikebukuro-yonchome=東池袋四丁目=ひがしいけぶくろよんちょうめ;toden-zoshigaya=都電雑司ヶ谷=とでんぞうしがや;kishibojinmae=鬼子母神前=きしぼじんまえ;gakushuinshita=学習院下=がくしゅういんした;omokagebashi=面影橋=おもかげばし;akado-shogakko=赤土小学校前=あかどしょうがっこうまえ;adachi-odai=足立小台=あだちおだい;ogi-ohashi=扇大橋=おうぎおおはし;koya-toneri=高野=こうや;kohoku-nt=江北=こうほく;nishiaraidaishi-nishi=西新井大師西=にしあらいだいしにし;yazaike=谷在家=やざいけ;toneri-koen=舎人公園=とねりこうえん;toneri=舎人=とねり;minuma-dai-shinsui-koen=見沼代親水公園=みぬまだいしんすいこうえん"
+    ].join(";");
+    /* 駅辞書その3（東急・小田急・京王・相鉄・横浜市営・みなとみらい） */
+    const STN3 = [
+      "daikanyama=代官山=だいかんやま;yutenji=祐天寺=ゆうてんじ;gakugei-daigaku=学芸大学=がくげいだいがく;toritsu-daigaku=都立大学=とりつだいがく;jiyugaoka=自由が丘=じゆうがおか;den-en-chofu=田園調布=でんえんちょうふ;tamagawa=多摩川=たまがわ;shin-maruko=新丸子=しんまるこ;motosumiyoshi=元住吉=もとすみよし;hiyoshi=日吉=ひよし;tsunashima=綱島=つなしま;okurayama=大倉山=おおくらやま;myorenji=妙蓮寺=みょうれんじ;hakuraku=白楽=はくらく;higashi-hakuraku=東白楽=ひがしはくらく;tanmachi=反町=たんまち;fudo-mae=不動前=ふどうまえ;musashi-koyama=武蔵小山=むさしこやま;nishi-koyama=西小山=にしこやま;senzoku=洗足=せんぞく;ookayama=大岡山=おおおかやま;okusawa=奥沢=おくさわ;ikejiri-ohashi=池尻大橋=いけじりおおはし;sangenjaya=三軒茶屋=さんげんぢゃや;komazawa-daigaku=駒沢大学=こまざわだいがく;sakura-shimmachi=桜新町=さくらしんまち;yoga=用賀=ようが;futako-tamagawa=二子玉川=ふたこたまがわ;futako-shinchi=二子新地=ふたこしんち;takatsu=高津=たかつ;kajigaya=梶が谷=かじがや;miyazakidai=宮崎台=みやざきだい;miyamaedaira=宮前平=みやまえだいら;saginuma=鷺沼=さぎぬま;tama-plaza=たまプラーザ=たまぷらーざ;eda=江田=えだ;ichigao=市が尾=いちがお;fujigaoka=藤が丘=ふじがおか;aobadai=青葉台=あおばだい;tana=田奈=たな;tsukushino=つくし野=つくしの;suzukakedai=すずかけ台=すずかけだい;minami-machida=南町田グランベリーパーク=みなみまちだぐらんべりーぱーく;tsukimino=つきみ野=つきみの;chuo-rinkan=中央林間=ちゅうおうりんかん;shimo-shimmei=下神明=しもしんめい;togishi-koen=戸越公園=とごしこうえん;ebaramachi=荏原町=えばらまち;hatanodai=旗の台=はたのだい;kita-senzoku=北千束=きたせんぞく;midorigaoka=緑が丘=みどりがおか;kuhombutsu=九品仏=くほんぶつ;oyamadai=尾山台=おやまだい;todoroki=等々力=とどろき;kaminoge=上野毛=かみのげ;osaki-hirokoji=大崎広小路=おおさきひろこうじ;togishi-ginza=戸越銀座=とごしぎんざ;ebara-nakanobu=荏原中延=えばらなかのぶ;nagahara=長原=ながはら;senzoku-ike=洗足池=せんぞくいけ;ishikawadai=石川台=いしかわだい;yukigaya-otsuka=雪が谷大塚=ゆきがやおおつか;ontakesan=御嶽山=おんたけさん;kugahara=久が原=くがはら;chidoricho=千鳥町=ちどりちょう;ikegami=池上=いけがみ;hasunuma=蓮沼=はすぬま;numabe=沼部=ぬまべ;unoki=鵜の木=うのき;shimo-maruko=下丸子=しもまるこ;musashi-nitta=武蔵新田=むさしにった;yaguchi-no-watashi=矢口渡=やぐちのわたし;nishi-taishido=西太子堂=にしたいしどう;wakabayashi=若林=わかばやし;shoin-jinja-mae=松陰神社前=しょういんじんじゃまえ;setagaya=世田谷=せたがや;kamimachi=上町=かみまち;miyanosaka=宮の坂=みやのさか;yamashita=山下=やました;matsubara=松原=まつばら;higashi-matsubara=東松原=ひがしまつばら;shimo-takaido=下高井戸=しもたかいど;onda=恩田=おんだ;kodomonokuni=こどもの国=こどものくに",
+      "minami-shinjuku=南新宿=みなみしんじゅく;sangubashi=参宮橋=さんぐうばし;yoyogi-hachiman=代々木八幡=よよぎはちまん;higashi-kitazawa=東北沢=ひがしきたざわ;shimo-kitazawa=下北沢=しもきたざわ;setagaya-daita=世田谷代田=せたがやだいた;umegaoka=梅ヶ丘=うめがおか;gotokuji=豪徳寺=ごうとくじ;kyodo=経堂=きょうどう;chitose-funabashi=千歳船橋=ちとせふなばし;soshigaya-okura=祖師ヶ谷大蔵=そしがやおおくら;seijo-gakuenmae=成城学園前=せいじょうがくえんまえ;kitami=喜多見=きたみ;komae=狛江=こまえ;izumi-tamagawa=和泉多摩川=いずみたまがわ;mukogaoka-yuen=向ヶ丘遊園=むこうがおかゆうえん;ikuta=生田=いくた;yomiuri-land=読売ランド前=よみうりらんどまえ;yurigaoka=百合ヶ丘=ゆりがおか;shin-yurigaoka=新百合ヶ丘=しんゆりがおか;kakio=柿生=かきお;tsurukawa=鶴川=つるかわ;tamagawagakuen-mae=玉川学園前=たまがわがくえんまえ;sagami-ono=相模大野=さがみおおの;odakyu-sagamihara=小田急相模原=おだきゅうさがみはら;sobudai-mae=相武台前=そうぶだいまえ;zama=座間=ざま;hon-atsugi=本厚木=ほんあつぎ;aiko-ishida=愛甲石田=あいこういしだ;isehara=伊勢原=いせはら;tsurumaki-onsen=鶴巻温泉=つるまきおんせん;tokaidaigaku-mae=東海大学前=とうかいだいがくまえ;hadano=秦野=はだの;shibusawa=渋沢=しぶさわ;shin-matsuda=新松田=しんまつだ;kaisei=開成=かいせい;kayama=栢山=かやま;tomizu=富水=とみず;hotaruda=螢田=ほたるだ;ashigara=足柄=あしがら;higashi-rinkan=東林間=ひがしりんかん;minami-rinkan=南林間=みなみりんかん;tsuruma=鶴間=つるま;sakuragaoka=桜ヶ丘=さくらがおか;koza-shibuya=高座渋谷=こうざしぶや;chogo=長後=ちょうご;shonandai=湘南台=しょうなんだい;mutsuai-nichidaimae=六会日大前=むつあいにちだいまえ;zengyo=善行=ぜんぎょう;fujisawa-hommachi=藤沢本町=ふじさわほんまち;satsukidai=五月台=さつきだい;kurihira=栗平=くりひら;kurokawa=黒川=くろかわ;haruhino=はるひ野=はるひの;odakyu-nagayama=小田急永山=おだきゅうながやま;odakyu-tama-center=小田急多摩センター=おだきゅうたまセンター;karakida=唐木田=からきだ",
+      "sasazuka=笹塚=ささづか;daitabashi=代田橋=だいたばし;meidaimae=明大前=めいだいまえ;sakurajosui=桜上水=さくらじょうすい;kami-kitazawa=上北沢=かみきたざわ;hachimanyama=八幡山=はちまんやま;roka-koen=芦花公園=ろかこうえん;chitose-karasuyama=千歳烏山=ちとせからすやま;sengawa=仙川=せんがわ;tsutsujigaoka=つつじヶ丘=つつじがおか;shibasaki=柴崎=しばさき;kokuryo=国領=こくりょう;fuda=布田=ふだ;chofu=調布=ちょうふ;nishi-chofu=西調布=にしちょうふ;tobitakyu=飛田給=とびたきゅう;musashi-nodai=武蔵野台=むさしののだい;tamareien=多磨霊園=たまれいえん;higashi-fuchu=東府中=ひがしふちゅう;fuchu=府中=ふちゅう;nakagawara=中河原=なかがわら;seiseki-sakuragaoka=聖蹟桜ヶ丘=せいせきさくらがおか;mogusaen=百草園=もぐさえん;takahatafudo=高幡不動=たかはたふどう;minamidaira=南平=みなみだいら;hirayama-joshi-koen=平山城址公園=ひらやまじょうしこうえん;naganuma=長沼=ながぬま;kitano=北野=きたの;keio-hachioji=京王八王子=けいおうはちおうじ;hatsudai=初台=はつだい;hatagaya=幡ヶ谷=はたがや;keio-tamagawa=京王多摩川=けいおうたまがわ;keio-inadazutsumi=京王稲田堤=けいおういなだづつみ;keio-yomiuri-land=京王よみうりランド=けいおうよみうりらんど;inagi=稲城=いなぎ;wakabadai=若葉台=わかばだい;keio-nagayama=京王永山=けいおうながやま;keio-tama-center=京王多摩センター=けいおうたまセンター;keio-horinouchi=京王堀之内=けいおうほりのうち;minami-osawa=南大沢=みなみおおさわ;tamasakai=多摩境=たまさかい;keio-katakura=京王片倉=けいおうかたくら;yamada=山田=やまだ;mejirodai=めじろ台=めじろだい;hazama=狭間=はざま;takaosanguchi=高尾山口=たかおさんぐち;fuchu-keiba-seimon-mae=府中競馬正門前=ふちゅうけいばせいもんまえ;tama-dobutsukoen=多摩動物公園=たまどうぶつこうえん;shinsen=神泉=しんせん;komaba-todaimae=駒場東大前=こまばとうだいまえ;ikenoue=池ノ上=いけのうえ;shin-daita=新代田=しんだいた;eifukucho=永福町=えいふくちょう;nishi-eifuku=西永福=にしえいふく;hamadayama=浜田山=はまだやま;takaido=高井戸=たかいど;fujimigaoka=富士見ヶ丘=ふじみがおか;kugayama=久我山=くがやま;mitakadai=三鷹台=みたかだい;inokashira-koen=井の頭公園=いのかしらこうえん",
+      "hiranumabashi=平沼橋=ひらぬまばし;nishi-yokohama=西横浜=にしよこはま;tennocho=天王町=てんのうちょう;hoshikawa=星川=ほしかわ;wadamachi=和田町=わだまち;kamihoshikawa=上星川=かみほしかわ;nishiya=西谷=にしや;tsurugamine=鶴ヶ峰=つるがみね;kibogaoka=希望ヶ丘=きぼうがおか;mitsukyo=三ツ境=みつきょう;seya=瀬谷=せや;sagami-otsuka=相模大塚=さがみおおつか;sagamino=さがみ野=さがみの;kashiwadai=かしわ台=かしわだい;minami-makigahara=南万騎が原=みなみまきがはら;ryokuentoshi=緑園都市=りょくえんとし;yayoidai=弥生台=やよいだい;izumino=いずみ野=いずみの;izumi-chuo=いずみ中央=いずみちゅうおう;yumegaoka=ゆめが丘=ゆめがおか;hazawa-yokohama-kokudai=羽沢横浜国大=はざわよこはまこくだい;shimo-iida=下飯田=しもいいだ;tateba=立場=たてば;nakada=中田=なかだ;odokura=踊場=おどりば;maioka=舞岡=まいおか;shimonagaya=下永谷=しもながや;kaminagaya=上永谷=かみながや;konan-chuo=港南中央=こうなんちゅうおう;makita=蒔田=まいた;yoshinocho=吉野町=よしのちょう;bandobashi=阪東橋=ばんどうばし;isesaki-chojamachi=伊勢佐木長者町=いせざきちょうじゃまち;takashimacho=高島町=たかしまちょう;mitsuzawa-shimocho=三ツ沢下町=みつざわしもちょう;mitsuzawa-kamicho=三ツ沢上町=みつざわかみちょう;katakuracho=片倉町=かたくらちょう;kishine-koen=岸根公園=きしねこうえん;kita-shin-yokohama=北新横浜=きたしんよこはま;nippa=新羽=にっぱ;nakamachidai=仲町台=なかまちだい;center-minami=センター南=センターみなみ;center-kita=センター北=センターきた;nakagawa=中川=なかがわ;kawawacho=川和町=かわわちょう;tsuzuki-fureai=都筑ふれあいの丘=つづきふれあいのおか;kita-yamata=北山田=きたやまた;higashi-yamata=東山田=ひがしやまた;takata=高田=たかた;hiyoshi-honcho=日吉本町=ひよしほんちょう;shin-takashima=新高島=しんたかしま;minatomirai=みなとみらい=みなとみらい;bashamichi=馬車道=ばしゃみち;nihon-odori=日本大通り=にほんおおどおり;motomachi-chukagai=元町・中華街=もとまちちゅうかがい"
+    ].join(";");
+    /* 駅辞書その4（西武・東武・京急・京成・その他） */
+    const STN4 = [
+      "shiinamachi=椎名町=しいなまち;higashi-nagasaki=東長崎=ひがしながさき;ekoda=江古田=えこだ;sakuradai=桜台=さくらだい;nakamurabashi=中村橋=なかむらばし;fujimidai=富士見台=ふじみだい;nerima-takanodai=練馬高野台=ねりまたかのだい;shakujii-koen=石神井公園=しゃくじいこうえん;oizumi-gakuen=大泉学園=おおいずみがくえん;hoya=保谷=ほうや;hibarigaoka=ひばりヶ丘=ひばりがおか;higashi-kurume=東久留米=ひがしくるめ;kiyose=清瀬=きよせ;akitsu=秋津=あきつ;tokorozawa=所沢=ところざわ;nishi-tokorozawa=西所沢=にしところざわ;kotesashi=小手指=こてさし;sayamagaoka=狭山ヶ丘=さやまがおか;musashi-fujisawa=武蔵藤沢=むさしふじさわ;inariyama-koen=稲荷山公園=いなりやまこうえん;irumashi=入間市=いるまし;bushi=仏子=ぶし;motokaji=元加治=もとかじ;hanno=飯能=はんのう;koma=高麗=こま;musashi-yokote=武蔵横手=むさしよこて;higashi-agano=東吾野=ひがしあごの;agano=吾野=あごの;shomaru=正丸=しょうまる;ashigakubo=芦ヶ久保=あしがくぼ;yokoze=横瀬=よこぜ;seibu-chichibu=西武秩父=せいぶちちぶ;seibu-shinjuku=西武新宿=せいぶしんじゅく;shimo-ochiai=下落合=しもおちあい;araiyakushi-mae=新井薬師前=あらいやくしまえ;numabukuro=沼袋=ぬまぶくろ;nogata=野方=のがた;toritsu-kasei=都立家政=とりつかせい;saginomiya=鷺ノ宮=さぎのみや;shimo-igusa=下井草=しもいぐさ;iogi=井荻=いおぎ;kami-igusa=上井草=かみいぐさ;kami-shakujii=上石神井=かみしゃくじい;musashiseki=武蔵関=むさしせき;higashi-fushimi=東伏見=ひがしふしみ;seibu-yagisawa=西武柳沢=せいぶやぎさわ;tanashi=田無=たなし;hanakoganei=花小金井=はなこがねい;kodaira=小平=こだいら;kumegawa=久米川=くめがわ;higashi-murayama=東村山=ひがしむらやま;koku-koen=航空公園=こうくうこうえん;shin-tokorozawa=新所沢=しんところざわ;iriso=入曽=いりそ;sayamashi=狭山市=さやまし;shin-sayama=新狭山=しんさやま;minami-otsuka=南大塚=みなみおおつか;hon-kawagoe=本川越=ほんかわごえ;hagiyama=萩山=はぎやま;ogawa=小川=おがわ;higashi-yamatoshi=東大和市=ひがしやまとし;tamagawa-josui=玉川上水=たまがわじょうすい;musashi-sunagawa=武蔵砂川=むさしすながわ;seibu-tachikawa=西武立川=せいぶたちかわ;hitotsubashi-gakuen=一橋学園=ひとつばしがくえん;omekaido=青梅街道=おうめかいどう;yasaka=八坂=やさか;musashi-yamato=武蔵大和=むさしやまと;tamako=多摩湖=たまこ;koigakubo=恋ヶ窪=こいがくぼ;takanodai=鷹の台=たかのだい;seibuen=西武園=せいぶえん;shin-sakuradai=新桜台=しんさくらだい;seibu-kyujo-mae=西武球場前=せいぶきゅうじょうまえ;yuenchi-nishi=遊園地西=ゆうえんちにし",
+      "tokyo-skytree=とうきょうスカイツリー=とうきょうスカイツリー;hikifune=曳舟=ひきふね;higashi-mukojima=東向島=ひがしむこうじま;kanegafuchi=鐘ヶ淵=かねがふち;horikiri=堀切=ほりきり;ushida=牛田=うしだ;kosuge=小菅=こすげ;gotanno=五反野=ごたんの;umejima=梅島=うめじま;nishi-arai=西新井=にしあらい;takenotsuka=竹ノ塚=たけのつか;yanizuka=谷塚=やにづか;soka=草加=そうか;dokkyodaigaku-mae=獨協大学前=どっきょうだいがくまえ;shinden=新田=しんでん;gamou=蒲生=がもう;shin-koshigaya=新越谷=しんこしがや;koshigaya=越谷=こしがや;kita-koshigaya=北越谷=きたこしがや;obukuro=大袋=おおぶくろ;sengendai=せんげん台=せんげんだい;takesato=武里=たけさと;ichinowari=一ノ割=いちのわり;kasukabe=春日部=かすかべ;kita-kasukabe=北春日部=きたかすかべ;himemiya=姫宮=ひめみや;tobu-dobutsu-koen=東武動物公園=とうぶどうぶつこうえん;wado=和戸=わど;washinomiya=鷲宮=わしのみや;hanasaki=花崎=はなさき;kasu=加須=かぞ;minami-hanyu=南羽生=みなみはにゅう;hanyu=羽生=はにゅう;kawamata=川俣=かわまた;morinji-mae=茂林寺前=もりんじまえ;tatebayashi=館林=たてばやし;sugito-takanodai=杉戸高野台=すぎとたかのだい;satte=幸手=さって;minami-kurihashi=南栗橋=みなみくりはし;shin-koga=新古河=しんこが;yagyu=柳生=やぎゅう;itakura-toyo-dai-mae=板倉東洋大前=いたくらとうようだいまえ;fujioka=藤岡=ふじおか;shizuwa=静和=しずわ;shin-ohira-shita=新大平下=しんおおひらした;tochigi=栃木=とちぎ;shin-tochigi=新栃木=しんとちぎ;kassenba=合戦場=かっせんば;ienaka=家中=いえなか;tobu-kanasaki=東武金崎=とうぶかなさき;niregi=楡木=にれぎ;momiyama=樅山=もみやま;shin-kanuma=新鹿沼=しんかぬま;kita-kanuma=北鹿沼=きたかぬま;itaga=板荷=いたが;shimo-koshiro=下小代=しもこしろ;myojin=明神=みょうじん;shimo-imachi=下今市=しもいまいち;kami-imachi=上今市=かみいまいち;tobu-nikko=東武日光=とうぶにっこう;daiyamuko=大谷向=だいやむこう;okuwa=大桑=おおくわ;shin-takatoku=新高徳=しんたかとく;kosagoe=小佐越=こさごえ;kinugawa-onsen=鬼怒川温泉=きぬがわおんせん;kinugawa-koen=鬼怒川公園=きぬがわこうえん;tobu-world-square=東武ワールドスクウェア=とうぶワールドスクウェア;shin-fujiwara=新藤原=しんふじわら;yoshu-hirakawa=野州平川=やしゅうひらかわ;yoshu-otsuka=野州大塚=やしゅうおおつか;mibu=壬生=みぶ;kuniya=国谷=くにや;omocha-no-machi=おもちゃのまち=おもちゃのまち;yasuzuka=安塚=やすづか;nishikata=西方=にしかた;esojima=江曽島=えそじま;minami-utsunomiya=南宇都宮=みなみうつのみや;tobu-utsunomiya=東武宇都宮=とうぶうつのみや",
+      "kita-omiya=北大宮=きたおおみや;omiya-koen=大宮公園=おおみやこうえん;owada=大和田=おおわだ;nana-sato=七里=ななさと;iwatsuki=岩槻=いわつき;higashi-iwatsuki=東岩槻=ひがしいわつき;toyoharu=豊春=とよはる;yagigasaki=八木崎=やぎがさき;fujino-ushijima=藤の牛島=ふじのうしじま;minami-sakurai=南桜井=みなみさくらい;kawama=川間=かわま;nanakodai=七光台=ななこうだい;shimizu-koen=清水公園=しみずこうえん;atago=愛宕=あたご;nodashi=野田市=のだし;umesato=梅郷=うめさと;unga=運河=うんが;edogawadai=江戸川台=えどがわだい;hatsuishi=初石=はついし;nagareyama-otakanomori=流山おおたかの森=ながれやまおおたかのもり;toyoshiki=豊四季=とよしき;shin-kashiwa=新柏=しんかしわ;masuo=増尾=ますお;sakasai=逆井=さかさい;takayanagi=高柳=たかやなぎ;mutsumi=六実=むつみ;shin-kamagaya=新鎌ヶ谷=しんかまがや;kamagaya=鎌ヶ谷=かまがや;magomezawa=馬込沢=まごめざわ;tsukada=塚田=つかだ;shin-funabashi=新船橋=しんふなばし;kita-ikebukuro=北池袋=きたいけぶくろ;shimo-itabashi=下板橋=しもいたばし;oyama-tj=大山=おおやま;naka-itabashi=中板橋=なかいたばし;tokiwadai=ときわ台=ときわだい;kami-itabashi=上板橋=かみいたばし;tobu-shimo-akatsuka=東武下赤塚=とうぶしもあかつか;narimasu=成増=なります;asaka=朝霞=あさか;asakadai=朝霞台=あさかだい;shiki=志木=しき;yanasegawa=柳瀬川=やなせがわ;mizuhodai=みずほ台=みずほだい;tsuruse=鶴瀬=つるせ;fujimino=ふじみ野=ふじみの;kami-fukuoka=上福岡=かみふくおか;shingashi=新河岸=しんがし;kawagoeshi=川越市=かわごえし;kasumigaseki-tj=霞ヶ関=かすみがせき;tsurugashima=鶴ヶ島=つるがしま;wakaba=若葉=わかば;sakado=坂戸=さかど;kita-sakado=北坂戸=きたさかど;takasaka=高坂=たかさか;higashi-matsuyama=東松山=ひがしまつやま;shinrin-koen=森林公園=しんりんこうえん;tsukinowa=つきのわ=つきのわ;musashi-ranzan=武蔵嵐山=むさしらんざん;ogawamachi-tj=小川町=おがわまち;tobu-takezawa=東武竹沢=とうぶたけざわ;minami-yorii=みなみ寄居=みなみよりい;obusuma=男衾=おぶすま;hachigata=鉢形=はちがた;tamayodo=玉淀=たまよど;yorii=寄居=よりい;ipponmatsu=一本松=いっぽんまつ;nishi-oya=西大家=にしおおや;kawakado=川角=かわかど;bushu-nagase=武州長瀬=ぶしゅうながせ;higashi-moro=東毛呂=ひがしもろ;bushu-karasawa=武州唐沢=ぶしゅうからさわ;ogose=越生=おごせ;watarase=渡瀬=わたらせ;tajima=田島=たじま;sano-shi=佐野市=さのし;sano=佐野=さの;horigome=堀米=ほりごめ;yoshimizu=吉水=よしみず;tanuma=田沼=たぬま;tada=多田=ただ;kuzuu=葛生=くずう;ota=太田=おおた;sammaibashi=三枚橋=さんまいばし;jiroembashi=治良門橋=じろうえんばし;yabuzuka=藪塚=やぶづか;azami=阿左美=あざみ;shin-kiryu=新桐生=しんきりゅう;aioi=相老=あいおい;akagi=赤城=あかぎ;narushima=成島=なるしま;hon-nakano=本中野=ほんなかの;shinozuka=篠塚=しのづか;higashi-koizumi=東小泉=ひがしこいずみ;koizumimachi=小泉町=こいずみまち;nishi-koizumi=西小泉=にしこいずみ;ryumai=龍舞=りゅうまい;omurai=小村井=おむらい;higashi-azuma=東あずま=ひがしあずま;kameido-suijin=亀戸水神=かめいどすいじん;daishimae=大師前=だいしまえ",
+      "kita-shinagawa=北品川=きたしながわ;shin-bamba=新馬場=しんばんば;aomono-yokocho=青物横丁=あおものよこちょう;samezu=鮫洲=さめず;tachiaigawa=立会川=たちあいがわ;omori-kaigan=大森海岸=おおもりかいがん;heiwajima=平和島=へいわじま;omorimachi=大森町=おおもりまち;umeyashiki=梅屋敷=うめやしき;keikyu-kamata=京急蒲田=けいきゅうかまた;zoshiki=雑色=ぞうしき;rokugo-dote=六郷土手=ろくごうどて;keikyu-kawasaki=京急川崎=けいきゅうかわさき;keikyu-tsurumi=京急鶴見=けいきゅうつるみ;kagetsu-sojiji=花月総持寺=かげつそうじじ;namamugi=生麦=なまむぎ;koyasu=子安=こやす;kanagawa-shimmachi=神奈川新町=かながわしんまち;kanagawa=神奈川=かながわ;tobe=戸部=とべ;hinodecho=日ノ出町=ひのでちょう;ogoncho=黄金町=おうごんちょう;minami-ota=南太田=みなみおおた;idogaya=井土ヶ谷=いどがや;gumyoji=弘明寺=ぐみょうじ;kami-ooka=上大岡=かみおおか;byobugaura=屏風浦=びょうぶがうら;sugita=杉田=すぎた;keikyu-tomioka=京急富岡=けいきゅうとみおか;nokendai=能見台=のうけんだい;kanazawa-bunko=金沢文庫=かなざわぶんこ;kanazawa-hakkei=金沢八景=かなざわはっけい;oppama=追浜=おっぱま;keikyu-taura=京急田浦=けいきゅうたうら;anjinzuka=安針塚=あんじんづか;hemi=逸見=へみ;shioiri=汐入=しおいり;yokosuka-chuo=横須賀中央=よこすかちゅうおう;kenritsu-daigaku=県立大学=けんりつだいがく;horinouchi=堀ノ内=ほりのうち;keikyu-otsu=京急大津=けいきゅうおおつ;maborikaigan=馬堀海岸=まぼりかいがん;uraga=浦賀=うらが;kojiya=糀谷=こうじや;ootorii=大鳥居=おおとりい;anamori-inari=穴守稲荷=あなもりいなり;tenku-bashi=天空橋=てんくうばし;haneda-t3=羽田空港第3ターミナル=はねだくうこうだいさんターミナル;haneda-t1t2=羽田空港第1・第2ターミナル=はねだくうこうだいいちだいにターミナル;mutaura=六浦=むつうら;zushi-hayama=逗子・葉山=ずしはやま;minatamachi=港町=みなとまち;suzuki-cho=鈴木町=すずきちょう;kawasaki-daishi=川崎大師=かわさきだいし;higashimonzen=東門前=ひがしもんぜん;daishibashi=大師橋=だいしばし;kojima-shinden=小島新田=こじましんでん;shin-otsu=新大津=しんおおつ;kita-kurihama=北久里浜=きたくりはま;keikyu-kurihama=京急久里浜=けいきゅうくりはま;yrp-nobi=YRP野比=わいあーるぴーのび;nobi=野比=のび;keikyu-nagasawa=京急長沢=けいきゅうながさわ;tsukuihama=津久井浜=つくいはま;miura-kaigan=三浦海岸=みうらかいがん;misakiguchi=三崎口=みさきぐち",
+      "keisei-ueno=京成上野=けいせいうえの;shin-mikawashima=新三河島=しんみかわしま;senju-ohashi=千住大橋=せんじゅおおはし;keisei-sekiya=京成関屋=けいせいせきや;horikiri-shobuen=堀切菖蒲園=ほりきりしょうぶえん;ohanajaya=お花茶屋=おはなぢゃや;aoto=青砥=あおと;keisei-takasago=京成高砂=けいせいたかさご;keisei-koiwa=京成小岩=けいせいこいわ;edogawa=江戸川=えどがわ;konodai=国府台=こうのだい;ichikawa-mama=市川真間=いちかわまま;sugano=菅野=すがの;keisei-yawata=京成八幡=けいせいやわた;onigoe=鬼越=おにごえ;keisei-nakayama=京成中山=けいせいなかやま;higashi-nakayama=東中山=ひがしなかやま;keisei-nishifuna=京成西船=けいせいにしふな;kaijin=海神=かいじん;keisei-funabashi=京成船橋=けいせいふなばし;daijingushita=大神宮下=だいじんぐうした;funabashi-keibajo=船橋競馬場=ふなばしけいばじょう;yatsu=谷津=やつ;keisei-tsudanuma=京成津田沼=けいせいつだぬま;keisei-okubo=京成大久保=けいせいおおくぼ;mimomi=実籾=みもみ;yachiyodai=八千代台=やちよだい;katsutadai=勝田台=かつただい;shizu=志津=しづ;yukarigaoka=ユーカリが丘=ゆーかりがおか;usui=臼井=うすい;keisei-sakura=京成佐倉=けいせいさくら;osakura=大佐倉=おおさくら;keisei-shisui=京成酒々井=けいせいしすい;sogosando=宗吾参道=そうごさんどう;kozu-no-mori=公津の杜=こうづのもり;keisei-narita=京成成田=けいせいなりた;keisei-hikifune=京成曳舟=けいせいひきふね;yahiro=八広=やひろ;yotsugi=四ツ木=よつぎ;keisei-tateishi=京成立石=けいせいたていし;keisei-makuharihongo=京成幕張本郷=けいせいまくはりほんごう;keisei-makuhari=京成幕張=けいせいまくはり;kemigawa=検見川=けみがわ;keisei-inage=京成稲毛=けいせいいなげ;midoridai=緑台=みどりだい;nishi-nobuto=西登戸=にしのぶと;shin-chiba=新千葉=しんちば;keisei-chiba=京成千葉=けいせいちば;chiba-chuo=千葉中央=ちばちゅうおう;chibadera=千葉寺=ちばでら;omoridai=大森台=おおもりだい;gakuenmae=学園前=がくえんまえ;oyumino=おゆみ野=おゆみの;chiharadai=ちはら台=ちはらだい;shibamata=柴又=しばまた;keisei-kanamachi=京成金町=けいせいかなまち;shin-shibamata=新柴又=しんしばまた;kita-kokubun=北国分=きたこくぶん;yagiri=矢切=やぎり;akiyama=秋山=あきやま;matsuhidai=松飛台=まつひだい;omachi=大町=おおまち;nishi-shirai=西白井=にししらい;shirai=白井=しらい;komuro=小室=こむろ;chiba-newtown-chuo=千葉ニュータウン中央=ちばニュータウンちゅうおう;inzai-makinohara=印西牧の原=いんざいまきのはら;imba-nihon-idai=印旛日本医大=いんばにほんいだい;narita-yukawa=成田湯川=なりたゆかわ;higashi-narita=東成田=ひがしなりた",
+      "tennozu-isle=天王洲アイル=てんのうずあいる;shinagawa-seaside=品川シーサイド=しながわしーさいど;oi-keibajo-mae=大井競馬場前=おおいけいばじょうまえ;tokyo-teleport=東京テレポート=とうきょうてれぽーと;kokusai-tenjijo=国際展示場=こくさいてんじじょう;shinonome=東雲=しののめ;takeshiba=竹芝=たけしば;hinode=日の出=ひので;shibaura-futo=芝浦ふ頭=しばうらふとう;odaiba-kaihinkoen=お台場海浜公園=おだいばかいひんこうえん;daiba=台場=だいば;tokyo-international-cruise-terminal=東京国際クルーズターミナル=とうきょうこくさいくるーずたーみなる;telecom-center=テレコムセンター=てれこむせんたー;aomi=青海=あおみ;tokyo-bigsight=東京ビッグサイト=とうきょうびっぐさいと;ariake=有明=ありあけ;ariake-tennis-no-mori=有明テニスの森=ありあけてにすのもり;shijo-mae=市場前=しじょうまえ;shin-toyosu=新豊洲=しんとよす;aoi=青井=あおい;rokucho=六町=ろくちょう;yashio=八潮=やしお;misato-chuo=三郷中央=みさとちゅうおう;nagareyama-centralpark=流山セントラルパーク=ながれやまセントラルパーク;kashiwa-no-ha-campus=柏の葉キャンパス=かしわのはキャンパス;kashiwa-tanaka=柏たなか=かしわたなか;moriya=守谷=もりや;miraidaira=みらい平=みらいだいら;midorino=みどりの=みどりの;bampaku-kinen-koen=万博記念公園=ばんぱくきねんこうえん;kenkyu-gakuen=研究学園=けんきゅうがくえん;tsukuba=つくば=つくば;higashi-kaijin=東海神=とうかいじん;hasama=飯山満=はさま;kita-narashino=北習志野=きたならしの;funabashi-nichidaimae=船橋日大前=ふなばしにちだいまえ;yachiyo-midorigaoka=八千代緑が丘=やちよみどりがおか;yachiyo-chuo=八千代中央=やちよちゅうおう;murakami=村上=むらかみ;toyo-katsutadai=東葉勝田台=とうようかつただい;kawaguchi-motogo=川口元郷=かわぐちもとごう;minami-hatogaya=南鳩ヶ谷=みなみはとがや;hatogaya=鳩ヶ谷=はとがや;araijuku=新井宿=あらいじゅく;tozuka-angyo=戸塚安行=とづかあんぎょう;urawa-misono=浦和美園=うらわみその;tama=多摩=たま;matsugaya=松が谷=まつがや;otsuka-teikyo-daigaku=大塚・帝京大学=おおつかていきょうだいがく;chuo-daigaku-meisei-daigaku=中央大学・明星大学=ちゅうおうだいがくめいせいだいがく;hodokubo=程久保=ほどくぼ;tama-center=多摩センター=たまセンター;koshu-kaido=甲州街道=こうしゅうかいどう;manganji=万願寺=まんがんじ;shibasaki-taiikukan=柴崎体育館=しばさきたいいくかん;tachikawa-minami=立川南=たちかわみなみ;tachikawa-kita=立川北=たちかわきた;takamatsu=高松=たかまつ;tachihi=立飛=たちひ;izumi-taiikukan=泉体育館=いずみたいいくかん;sunagawa-nanaban=砂川七番=すながわななばん;sakura-kaido=桜街道=さくらかいどう;kamikitadai=上北台=かみきただい",
+      "shiyakusho-mae=市役所前=しやくしょまえ;chiba-koen=千葉公園=ちばこうえん;sakusabe=作草部=さくさべ;tendo=天台=てんだい;anagawa=穴川=あながわ;sports-center=スポーツセンター=すぽーつせんたー;dobutsu-koen=動物公園=どうぶつこうえん;mitsuwadai=みつわ台=みつわだい;tsuga=都賀=つが;sakuragi=桜木=さくらぎ;oguradai=小倉台=おぐらだい;chishirodai-kita=千城台北=ちしろだいきた;chishirodai=千城台=ちしろだい;sakaecho=栄町=さかえちょう;yoshikawa-koen=葭川公園=よしかわこうえん;kencho-mae=県庁前=けんちょうまえ;fujimicho=富士見町=ふじみちょう;shonan-machiya=湘南町屋=しょうなんまちや;shonan-fukasawa=湘南深沢=しょうなんふかさわ;nishi-kamakura=西鎌倉=にしかまくら;kataseyama=片瀬山=かたせやま;mejiro-yamashita=目白山下=めじろやました;shonan-enoshima=湘南江の島=しょうなんえのしま;nambu-shijo=南部市場=なんぶしじょう;torihama=鳥浜=とりはま;namiki-kita=並木北=なみききた;namiki-chuo=並木中央=なみきちゅうおう;sachigaura=幸浦=さちがうら;sangyo-shinko-center=産業振興センター=さんぎょうしんこうせんたー;fukuura=福浦=ふくうら;shidai-igakubu=市大医学部=しだいいがくぶ;hakkeijima=八景島=はっけいじま;umino-koen-shibaguchi=海の公園柴口=うみのこうえんしばぐち;umino-koen-minamiguchi=海の公園南口=うみのこうえんみなみぐち;nojima-koen=野島公園=のじまこうえん;ishigami=石上=いしがみ;yanagikoji=柳小路=やなぎこうじ;kujinuma=鵠沼=くげぬま;shonan-kaigan-koen=湘南海岸公園=しょうなんかいがんこうえん;enoshima=江ノ島=えのしま;koshigoe=腰越=こしごえ;kamakura-koko-mae=鎌倉高校前=かまくらこうこうまえ;shichirigahama=七里ヶ浜=しちりがはま;inamuragasaki=稲村ヶ崎=いなむらがさき;gokurakuji=極楽寺=ごくらくじ;hase=長谷=はせ;yuigahama=由比ヶ浜=ゆいがはま;wadazuka=和田塚=わだづか;hakone-itabashi=箱根板橋=はこねいたばし;kazamatsuri=風祭=かざまつり;iruda=入生田=いりゅうだ;hakone-yumoto=箱根湯本=はこねゆもと;tonosawa=塔ノ沢=とうのさわ;ohiradai=大平台=おおひらだい;miyanoshita=宮ノ下=みやのした;kowakudani=小涌谷=こわくだに;chokoku-no-mori=彫刻の森=ちょうこくのもり;gora=強羅=ごうら;tetsudo-hakubutsukan=鉄道博物館=てつどうはくぶつかん;kamomiya=加茂宮=かもみや;higashi-miyahara=東宮原=ひがしみやはら;konba=今羽=こんば;yoshinohara=吉野原=よしのはら;shonan-ns=沼南=しょうなん;haraichi=原市=はらいち;maruyama=丸山=まるやま;shiku=志久=しく;ina-chuo=伊奈中央=いなちゅうおう;hanuki=羽貫=はぬき;uchijuku=内宿=うちじゅく"
+    ].join(";");
+    /* 路線データ： [id, 事業者, 路線名, 色, ループ, "駅ID,次駅までのkm,分 ..."] */
+    const LINES_JR = [
+      ["yamanote","jr","山手線","#7DBB00",1,"tokyo,1.3,2 kanda,0.7,2 akihabara,1.0,2 okachimachi,0.6,2 ueno,1.1,2 uguisudani,1.1,2 nippori,0.9,1 nishi-nippori,0.8,2 tabata,1.6,2 komagome,0.7,2 sugamo,1.1,2 otsuka,1.8,3 ikebukuro,1.2,2 mejiro,0.9,2 takadanobaba,1.4,2 shin-okubo,1.3,3 shinjuku,0.7,1 yoyogi,1.5,2 harajuku,1.2,2 shibuya,1.6,3 ebisu,1.5,2 meguro,1.2,2 gotanda,0.9,2 osaki,2.0,3 shinagawa,2.2,3 tamachi,1.5,2 hamamatsucho,1.9,3 shimbashi,1.1,2 yurakucho,0.8,2"],
+      ["keihintohoku","jr","京浜東北・根岸線","#00B2E5",0,"omiya,1.6,2 saitama-shintoshin,1.6,2 yono,1.8,2 kita-urawa,1.3,2 urawa,1.7,2 minami-urawa,2.5,3 warabi,2.0,2 nishi-kawaguchi,1.9,3 kawaguchi,2.6,3 akabane,1.5,2 higashi-jujo,1.6,2 oji,1.1,2 kami-nakazato,1.7,2 tabata,0.8,1 nishi-nippori,0.5,1 nippori,1.1,2 uguisudani,1.1,2 ueno,0.6,1 okachimachi,1.0,2 akihabara,0.7,1 kanda,1.3,2 tokyo,0.8,1 yurakucho,1.1,2 shimbashi,1.2,2 hamamatsucho,1.5,2 tamachi,2.2,3 shinagawa,2.4,3 oimachi,2.2,3 omori,3.0,4 kamata,4.1,5 kawasaki,3.1,4 tsurumi,2.4,3 shin-koyasu,2.2,3 higashi-kanagawa,1.8,2 yokohama,2.0,3 sakuragicho,1.0,2 kannai,0.8,1 ishikawacho,0.9,2 yamate,2.1,3 negishi,3.6,4 isogo,3.3,4 shin-sugita,1.2,2 yokodai,1.9,2 konandai,2.3,3 ofuna,0,0"],
+      ["chuo","jr","中央線快速","#F15A22",0,"tokyo,1.3,2 kanda,1.3,3 ochanomizu,3.7,5 yotsuya,3.7,5 shinjuku,4.4,5 nakano,3.8,4 koenji,1.2,2 asagaya,1.4,2 ogikubo,1.9,3 nishi-ogikubo,1.9,3 kichijoji,1.6,3 mitaka,1.6,3 musashisakai,1.7,2 higashi-koganei,1.7,3 musashi-koganei,2.3,3 kokubunji,1.4,2 nishi-kokubunji,1.7,2 kunitachi,3.0,4 tachikawa,3.3,4 hino,2.3,3 toyoda,4.3,5 hachioji,2.4,3 nishi-hachioji,3.3,4 takao,2.9,3 sagamiko,2.9,3 fujino,0,0"],
+      ["chuo-sobu","jr","中央・総武線各駅停車","#FFD400",0,"chiba,1.4,2 nishi-chiba,1.9,3 inage,1.9,2 shinkemigawa,1.6,2 makuhari,1.6,2 makuharihongo,2.0,3 tsudanuma,1.7,2 higashi-funabashi,1.5,2 funabashi,1.4,2 nishi-funabashi,1.5,2 shimosa-nakayama,1.8,3 moto-yawata,1.6,2 ichikawa,2.0,3 koiwa,2.8,3 shin-koiwa,1.9,2 hirai,2.3,3 kameido,1.5,2 kinshicho,1.5,2 ryogoku,1.6,2 asakusabashi,1.1,2 akihabara,1.9,3 ochanomizu,0.9,1 suidobashi,1.1,2 iidabashi,1.5,2 ichigaya,1.4,2 yotsuya,1.3,2 shinanomachi,1.0,2 sendagaya,1.4,2 yoyogi,1.5,2 shinjuku,1.6,2 okubo,1.4,2 higashi-nakano,3.2,4 nakano,1.2,2 koenji,1.4,2 asagaya,1.2,2 ogikubo,1.9,2 nishi-ogikubo,1.9,3 kichijoji,1.6,2 mitaka,0,0"],
+      ["sobu","jr","総武線快速","#0075C2",0,"tokyo,1.2,2 shin-nihombashi,1.1,2 bakurocho,2.5,3 kinshicho,5.2,6 shin-koiwa,5.4,6 ichikawa,7.8,8 funabashi,3.5,4 tsudanuma,9.2,9 inage,6.1,6 chiba,0,0"],
+      ["yokosuka","jr","横須賀線","#005BAC",0,"tokyo,1.9,3 shimbashi,4.9,6 shinagawa,3.6,4 nishi-oi,6.4,7 musashi-kosugi,2.7,3 shin-kawasaki,9.8,10 yokohama,3.0,3 hodogaya,2.9,3 higashi-totsuka,2.2,2 totsuka,5.6,6 ofuna,2.3,3 kita-kamakura,2.2,3 kamakura,2.1,3 zushi,1.9,2 higashi-zushi,1.6,2 taura,3.4,4 yokosuka,1.2,2 kinugasa,3.4,4 kurihama,0,0"],
+      ["joban","jr","常磐線快速","#00B261",0,"ueno,2.2,3 nippori,1.2,2 mikawashima,2.2,3 minami-senju,1.8,2 kita-senju,2.5,3 ayase,2.2,3 kameari,1.9,2 kanamachi,3.9,5 matsudo,7.4,8 kashiwa,4.4,5 abiko,1.7,2 tennodai,3.4,4 toride,2.2,2 fujishiro,3.6,4 ryugasaki,3.4,4 ushiku,2.9,3 hitachino-ushiku,2.5,3 arakawaoki,3.8,4 tsuchiura,6.0,6 kandatsu,5.1,5 takahama-ib,6.5,6 ishioka,5.3,5 hatori,4.6,5 iwama,5.4,5 tomobe,4.3,4 uchihara,4.9,5 akatsuka-jr,3.9,4 kairakuen,1.5,2 mito,6.3,6 katsuta,2.9,3 sawa,2.7,3 tokai-mura,4.0,4 omika,4.4,5 hitachi-taga,3.4,4 hitachi,4.2,4 ogitsu,2.9,3 juo,4.3,4 takahagi,4.6,5 minami-nakago,3.9,4 isohara,3.7,4 otsuko,0,0"],
+      ["joban-local","jr","常磐線各駅停車","#00B261",0,"ayase,2.2,3 kameari,1.9,2 kanamachi,3.9,4 matsudo,1.6,2 kita-matsudo,1.9,2 mabashi,1.4,2 shin-matsudo,2.0,3 kita-kogane,2.9,3 kashiwa,2.5,3 kita-kashiwa,1.8,2 abiko,1.7,2 tennodai,3.4,4 toride,0,0"],
+      ["takasaki","jr","高崎線","#D93A2B",0,"ueno,4.8,5 oku,5.0,5 akabane,11.0,11 urawa,4.5,5 saitama-shintoshin,1.6,2 omiya,4.0,4 miyahara,4.5,5 ageo,6.3,6 kitamoto,3.4,4 okegawa,10.2,10 kumagaya,6.6,7 fukaya,4.4,5 okabe,3.6,4 honjo,5.9,6 shinmachi,3.4,4 kuragano,3.0,3 takasaki,0,0"],
+      ["utsunomiya","jr","宇都宮線","#F0862B",0,"ueno,4.8,5 oku,5.0,5 akabane,11.0,11 urawa,4.5,5 saitama-shintoshin,1.6,2 omiya,3.1,4 toro,1.9,2 higashi-omiya,2.8,3 hasuda,3.0,3 shiraoka,2.4,3 shin-shiraoka,2.5,3 kuki,2.3,3 higashi-washinomiya,3.0,3 kurihashi,3.5,4 koga,4.6,5 nogi,2.2,2 mamada,2.2,3 oyama,4.2,4 koganei-jr,2.6,3 jichi-idai,2.2,2 ishibashi,3.2,3 suzumenomiya,3.0,3 utsunomiya,2.6,3 okamoto,3.5,4 hoshakuji,3.2,3 ujiie,2.4,3 kamasusaka,2.2,2 kataoka-jr,2.6,3 yaita,3.5,4 nozaki,3.3,3 nishi-nasushiobara,2.9,3 nasushiobara,0,0"],
+      ["tokaido","jr","東海道線","#F0862B",0,"tokyo,1.9,3 shimbashi,4.9,6 shinagawa,8.9,9 kawasaki,10.6,11 yokohama,8.4,9 totsuka,5.6,5 ofuna,4.6,5 fujisawa,3.7,4 tsujido,5.2,5 chigasaki,5.2,6 hiratsuka,5.0,5 ninomiya,2.6,3 oiso,1.8,2 kozu,3.6,4 kamonomiya,2.0,2 odawara,0,0"],
+      ["shonan","jr","湘南新宿ライン","#27408B",0,"omiya,6.1,6 urawa,11.0,10 akabane,9.0,9 ikebukuro,4.8,6 shinjuku,8.7,10 osaki,3.6,4 nishi-oi,6.4,7 musashi-kosugi,12.5,12 yokohama,8.4,8 totsuka,5.6,6 ofuna,0,0"],
+      ["saikyo","jr","埼京線","#00AC9B",0,"osaki,3.2,4 ebisu,1.6,2 shibuya,3.4,4 shinjuku,4.8,5 ikebukuro,1.8,2 itabashi,1.7,2 jujo,1.5,2 akabane,1.5,2 kita-akabane,1.6,2 ukima-funado,1.3,2 toda-koen,1.4,2 toda,1.3,2 kita-toda,2.4,3 musashi-urawa,1.2,2 naka-urawa,1.7,2 minami-yono,1.6,2 yonohommachi,1.1,2 kita-yono,1.6,3 omiya,0,0"],
+      ["kawagoe","jr","川越線","#00AC9B",0,"omiya,2.2,3 nishi-omiya,2.3,3 sashioogi,3.4,4 minami-furuya,3.7,4 kawagoe,4.5,5 nishi-kawagoe,1.5,2 matoba,2.0,2 kasahata,2.5,3 musashi-takahagi,3.6,4 komagawa,0,0"],
+      ["musashino","jr","武蔵野線","#F15A22",0,"fuchu-hommachi,1.2,2 kita-fuchu,1.5,2 nishi-kokubunji,2.0,3 shin-kodaira,2.5,3 shin-akitsu,2.7,3 higashi-tokorozawa,3.1,3 niiza,2.4,3 kita-asaka,3.1,3 nishi-urawa,2.0,2 musashi-urawa,1.9,2 minami-urawa,2.4,3 higashi-urawa,3.0,3 higashi-kawaguchi,2.8,3 minami-koshigaya,2.1,2 koshigaya-laketown,1.9,2 kichikawa,1.8,2 kichikawa-minami,1.7,2 shin-misato,2.4,3 misato,2.2,2 minami-nagareyama,3.4,4 shin-matsudo,1.6,2 shin-yahashira,2.4,3 higashi-matsudo,2.9,3 ichikawa-ono,2.6,3 funabashi-hoten,3.2,3 nishi-funabashi,2.7,3 minami-funabashi,0,0"],
+      ["nanbu","jr","南武線","#C7A900",0,"kawasaki,0.9,1 shirite,1.1,2 yako,1.0,1 kashimada,1.4,2 hirama,1.2,2 mukaigawara,0.9,1 musashi-kosugi,1.7,2 musashi-nakahara,1.3,2 musashi-shinjo,2.0,2 musashi-mizonokuchi,0.9,1 tsudayama,0.8,1 kuji,1.1,2 shukugawara,1.0,1 noborito,1.1,2 nakanoshima,1.3,2 inagi-naganuma,1.4,2 minami-tama,1.9,2 fuchu-hommachi,1.0,1 bubaigawara,1.3,2 nishifu,1.3,2 yaho,1.2,2 yagawa,1.4,2 nishi-kunitachi,1.1,2 tachikawa,0,0"],
+      ["nanbu-branch","jr","南武支線","#C7A900",0,"shirite,0.9,1 hatchonawate,1.1,2 kawasaki-shimmachi,1.2,2 odasa,1.1,2 hamakawasaki,0,0"],
+      ["yokohama-line","jr","横浜線","#7DBB00",0,"higashi-kanagawa,1.5,2 oguchi,1.6,2 kikuna,1.3,2 shin-yokohama,2.3,3 kozukue,1.7,2 kamoi,2.0,2 nakayama,1.9,2 tokaichiba,1.8,2 nagatsuta,2.1,3 naruse,2.3,3 machida,2.4,3 sagamihara,1.8,2 yabe,1.5,2 fuchinobe,1.7,2 kobuchi,3.7,4 hashimoto,1.9,2 aihara,2.3,3 hachioji-minamino,2.1,2 katakura,1.3,2 hachioji,0,0"],
+      ["keiyo","jr","京葉線","#C8006B",0,"tokyo,1.2,2 hatchobori,1.1,2 etchujima,1.6,2 shiomi,2.0,3 shinkiba,2.4,3 kasai-rinkai,1.9,2 maihama,2.4,3 shin-urayasu,3.0,3 ichikawa-shiohama,3.6,4 minami-funabashi,1.4,2 shin-narashino,2.4,3 kaihin-makuhari,1.7,2 kemigawahama,1.4,2 inage-kaigan,1.6,2 chiba-minato,3.2,3 soga,0,0"],
+      ["sagami","jr","相模線","#009944",0,"chigasaki,1.3,2 kita-chigasaki,1.4,2 kagawa,2.1,2 samukawa,1.7,2 miyayama,1.4,2 kurami,1.8,2 kadosawabashi,1.9,2 shake,2.2,3 atsugi,1.6,2 ebina,1.8,2 iriya-sagami,1.7,2 sobudai-shita,1.4,2 shimomizo,1.5,2 harataima,1.7,2 banda,1.6,2 kamimizo,2.1,3 minami-hashimoto,1.4,2 hashimoto,0,0"],
+      ["tsurumi","jr","鶴見線","#C7A900",0,"tsurumi,0.8,1 kokudo,0.6,1 tsurumi-ono,0.9,2 bentembashi,0.9,1 asano,0.8,1 anzen,0.7,1 musashi-shiraishi,1.2,2 hamakawasaki,1.0,2 showa,0.7,1 ogimachi,0,0"],
+      ["tsurumi-umi","jr","鶴見線（海芝浦支線）","#C7A900",0,"asano,1.4,2 shin-shibaura,0.9,2 umishibaura,0,0"],
+      ["tsurumi-okawa","jr","鶴見線（大川支線）","#C7A900",0,"anzen,1.6,2 okawa,0,0"],
+      ["ome","jr","青梅線","#0075C2",0,"tachikawa,1.2,2 nishi-tachikawa,1.3,2 higashi-nakagami,0.8,1 nakagami,1.1,2 akishima,1.4,2 haijima,2.0,3 ushihama,1.2,2 fussa,1.7,2 hamura,1.9,2 ozaku,2.4,3 kabe,1.9,2 higashi-ome,0.8,1 ome,2.1,3 miyanohira,1.6,2 hinatawada,1.4,2 ishigamimae,1.3,2 futamatao,1.5,2 ikusabata,1.4,2 sawai,1.4,2 mitake,2.6,3 kawai,2.3,3 kori,1.6,2 hatonosu,1.9,2 shiromaru,1.4,2 okutama,0,0"],
+      ["itsukaichi","jr","五日市線","#F0862B",0,"haijima,1.5,2 kumagawa,1.9,2 higashi-akiru,1.6,2 akigawa,2.2,3 musashi-hikida,1.5,2 musashi-masudo,1.7,2 musashi-itsukaichi,0,0"],
+      ["hachiko","jr","八高線","#8F7A4F",0,"hachioji,2.1,3 kita-hachioji,1.8,2 komiya,3.4,4 haijima,2.0,2 higashi-fussa,1.9,2 hakonegasaki,2.2,3 kaneko,2.4,3 higashi-hanno,3.8,4 komagawa,0,0"],
+      ["narita","jr","成田線","#00B261",0,"sakura,3.9,4 shisui,6.6,7 narita,9.2,10 airport-t2,1.0,2 narita-airport,0,0"],
+      ["narita-abiko","jr","成田線（我孫子支線）","#00B261",0,"abiko,1.7,2 higashi-abiko,2.6,3 kohoku,2.5,3 araki,1.9,2 fusa,2.4,3 kioroshi,2.3,3 kobayashi,2.8,3 ajiki,3.1,3 shimosa-manzaki,3.9,4 narita,0,0"],
+      ["sotobo","jr","外房線","#D93A2B",0,"chiba,1.4,2 hon-chiba,1.7,2 soga,3.4,4 kamatori,2.0,2 honda,1.7,2 toki,3.5,4 oami,2.4,3 nagata,2.4,3 honno,2.4,3 shin-mobara,2.0,2 mobara,2.4,3 yatsumi,3.9,4 kazusa-ichinomiya,3.1,3 chojamachi,1.9,2 mikado,2.6,3 ohara,1.7,2 naniwa,2.7,3 onjuku,2.4,3 katsuura,2.3,3 ubara,1.7,2 kazusa-okitsu,2.0,2 namegawa-island,1.9,2 awa-kominato,1.9,2 awa-amatsu,2.2,2 awa-kamogawa,0,0"],
+      ["uchibo","jr","内房線","#0075C2",0,"soga,1.8,2 hamano,1.7,2 yawatajuku,2.2,3 goi,3.7,4 anegasaki,3.7,4 nagaura,3.1,3 sodegaura,2.3,3 iwane,2.8,3 kisarazu,3.7,4 kimitsu,3.1,3 aohori,2.7,3 onuki,2.9,3 sanukimachi,2.5,3 kazusa-minato,2.4,3 takeoka,2.6,3 hamakanaya,2.0,2 hota,2.6,3 awa-katsuyama,2.3,3 iwai,2.6,3 tomiura,2.5,3 nako-funagata,2.1,2 tateyama,3.4,4 kokonoe,2.5,3 chikura,1.9,2 chitose,2.0,2 minamihara,3.2,3 wadaura,2.6,3 emi,3.4,4 futomi,3.6,4 awa-kamogawa,0,0"],
+      ["togane","jr","東金線","#F0862B",0,"oami,2.5,3 fukutawara,2.9,3 togane,2.7,3 gumyo,3.4,4 naruto,0,0"],
+      ["kashima","jr","鹿島線","#27408B",0,"katori,3.0,4 juniikyo,3.4,4 itako,3.6,4 nobukata,3.3,4 kashimajingu,3.6,5 kashima-stadium,0,0"],
+      ["sobu-main","jr","総武本線","#FFD400",0,"chiba,1.4,2 higashi-chiba,2.9,3 tsuga,3.0,3 yotsukaido,2.6,3 monoi,3.8,4 sakura,3.0,3 enokido,2.9,3 yachimata,3.5,4 hyuga,2.9,3 naruto,2.8,3 matsuo,2.7,3 yokoshiba,2.9,3 iikura,3.2,3 yokaichiba,3.0,3 higata,3.2,3 asahi,3.3,3 iioka,2.8,3 kurahashi,2.8,3 saruda,3.1,3 shimosa-toyosato,3.3,3 matsugishi,1.8,2 choshi,0,0"]
+    ];
+    const LINES_METRO = [
+      ["ginza","metro","銀座線","#FF9500",0,"shibuya,1.3,2 omotesando,1.2,2 aoyama-itchome,0.9,1 akasaka-mitsuke,1.3,2 tameike-sanno,0.9,1 toranomon,0.8,1 shimbashi,1.1,2 ginza,0.9,1 kyobashi,0.7,1 nihombashi,0.9,1 mitsukoshimae,0.6,1 kanda,0.7,1 suehirocho,1.1,2 ueno-hirokoji,0.5,1 ueno,1.2,2 inaricho,0.7,1 tawaramachi,0.8,1 asakusa,0,0"],
+      ["marunouchi","metro","丸ノ内線","#E60012",0,"ogikubo,1.4,2 minami-asagaya,1.2,2 shin-koenji,1.0,1 higashi-koenji,1.1,2 shin-nakano,1.3,2 nakano-sakaue,1.1,2 nishi-shinjuku,1.0,1 shinjuku,0.8,1 shinjuku-sanchome,0.9,1 shinjuku-gyoemmae,0.8,1 yotsuya-sanchome,1.0,2 yotsuya,1.0,2 akasaka-mitsuke,1.1,2 kokkai-gijidomae,0.9,1 kasumigaseki,1.1,2 ginza,1.0,2 tokyo,1.1,2 otemachi,0.9,1 ogawamachi,0.8,1 ochanomizu,1.1,2 hongo-sanchome,1.0,2 korakuen,1.2,2 myogadani,1.3,2 shin-otsuka,1.2,2 ikebukuro,0,0"],
+      ["marunouchi-branch","metro","丸ノ内線（方南町支線）","#E60012",0,"nakano-sakaue,0.9,1 nakano-shimbashi,1.0,1 nakano-fujimicho,1.3,2 honancho,0,0"],
+      ["hibiya","metro","日比谷線","#B5B5AC",0,"nakameguro,1.0,2 ebisu,1.5,2 hiroo,1.7,2 roppongi,1.5,2 kamiyacho,1.3,2 toranomon,0.8,1 kasumigaseki,1.3,2 hibiya,1.2,2 ginza,0.6,1 higashi-ginza,0.6,1 tsukiji,1.0,2 hatchobori,1.0,2 kayabacho,0.9,1 ningyocho,1.2,2 kodenmacho,0.8,1 akihabara,1.2,2 okachimachi,0.5,1 ueno,1.4,2 iriya,1.2,2 minowa,1.2,2 minami-senju,1.5,2 kita-senju,0,0"],
+      ["tozai","metro","東西線","#009AD6",0,"nakano,2.0,3 ochiai,1.3,2 takadanobaba,1.7,2 waseda,1.2,2 kagurazaka,1.2,2 iidabashi,1.2,2 kudanshita,0.8,1 takebashi,1.0,2 otemachi,0.8,1 nihombashi,0.9,1 kayabacho,1.1,2 monzen-nakacho,1.8,2 kiba,1.1,2 toyocho,1.2,2 minami-sunamachi,2.2,3 nishi-kasai,1.9,2 kasai,1.4,2 urayasu,2.4,3 minami-gyotoku,1.5,2 gyotoku,1.3,2 myoden,1.9,2 baraki-nakayama,1.9,2 nishi-funabashi,0,0"],
+      ["chiyoda","metro","千代田線","#009944",0,"yoyogi-uehara,1.0,2 yoyogi-koen,1.1,2 meiji-jingumae,1.2,2 omotesando,0.9,1 nogizaka,1.4,2 akasaka,1.1,2 kokkai-gijidomae,0.8,1 kasumigaseki,0.8,1 hibiya,1.2,2 nijubashimae,0.7,1 otemachi,0.9,1 shin-ochanomizu,1.3,2 yushima,1.2,2 nezu,1.0,2 sendagi,0.9,1 nishi-nippori,1.4,2 machiya,1.1,2 kita-senju,2.6,3 ayase,2.1,3 kita-ayase,0,0"],
+      ["yurakucho","metro","有楽町線","#C1A470",0,"wakoshi,1.5,2 chikatetsu-narimasu,1.4,2 chikatetsu-akatsuka,1.5,2 heiwadai,1.8,2 hikawadai,1.4,2 kotake-mukaihara,1.5,2 senkawa,1.0,1 kanamecho,1.1,2 ikebukuro,1.7,2 higashi-ikebukuro,1.1,2 gokokuji,1.3,2 edogawabashi,1.3,2 iidabashi,1.6,2 ichigaya,1.1,2 kojimachi,0.9,1 nagatacho,0.9,1 sakuradamon,0.9,1 yurakucho,1.1,2 ginza-itchome,0.7,1 shintomicho,0.9,1 tsukishima,1.6,2 toyosu,1.4,2 tatsumi,1.3,2 shinkiba,0,0"],
+      ["hanzomon","metro","半蔵門線","#8F76D6",0,"shibuya,1.3,2 omotesando,1.4,2 aoyama-itchome,1.4,2 nagatacho,1.3,2 hanzomon,1.6,2 kudanshita,1.3,2 jimbocho,1.4,2 otemachi,1.0,2 mitsukoshimae,1.3,2 suitengumae,1.3,2 kiyosumi-shirakawa,1.7,2 sumiyoshi,1.9,2 kinshicho,1.0,2 oshiage,0,0"],
+      ["namboku","metro","南北線","#00AC9B",0,"meguro,1.3,2 shirokanedai,1.0,1 shirokane-takanawa,0.9,1 azabu-juban,1.3,2 roppongi-itchome,1.2,2 tameike-sanno,1.1,2 nagatacho,1.3,2 yotsuya,1.0,2 ichigaya,1.1,2 iidabashi,1.4,2 korakuen,1.3,2 todaimae,1.3,2 hon-komagome,0.9,1 komagome,1.4,2 oji,1.6,2 oji-kamiya,1.2,2 shimo,1.6,2 akabane-iwabuchi,0,0"],
+      ["fukutoshin","metro","副都心線","#9C5E31",0,"wakoshi,1.5,2 chikatetsu-narimasu,1.4,2 chikatetsu-akatsuka,1.5,2 heiwadai,1.8,2 hikawadai,1.4,2 kotake-mukaihara,1.5,2 senkawa,1.0,1 kanamecho,1.1,2 ikebukuro,1.8,2 zoshigaya,1.8,2 nishi-waseda,1.5,2 higashi-shinjuku,1.5,2 shinjuku-sanchome,1.2,2 kita-sando,1.4,2 meiji-jingumae,1.2,2 shibuya,0,0"],
+      ["asakusa","toei","都営浅草線","#E85298",0,"nishi-magome,1.2,2 magome,1.1,2 nakanobu,1.0,1 togishi,1.1,2 gotanda,1.1,2 sengakuji,1.8,2 mita,1.5,2 daimon,1.5,2 shimbashi,1.0,2 higashi-ginza,1.0,2 takaracho,0.8,1 nihombashi,0.8,1 ningyocho,0.9,1 higashi-nihombashi,0.6,1 asakusabashi,0.7,1 kuramae,1.2,2 asakusa,1.9,2 honjo-azumabashi,0.9,1 oshiage,0,0"],
+      ["mita","toei","都営三田線","#00418E",0,"meguro,1.3,2 shirokanedai,1.0,1 shirokane-takanawa,1.1,2 mita,1.7,2 shiba-koen,0.9,1 onarimon,0.9,1 uchisaiwaicho,1.1,2 hibiya,0.9,1 otemachi,0.9,1 jimbocho,1.4,2 suidobashi,1.0,1 korakuen,1.1,2 hakusan,1.2,2 sengoku,0.9,1 sugamo,1.2,2 nishi-sugamo,1.1,2 shin-itabashi,1.2,2 itabashi-kuyakusho,0.9,1 itabashi-honcho,1.2,2 motohasunuma,1.1,2 shimura-sakaue,0.9,1 shimura-sanchome,1.0,1 hasune,1.2,2 nishidai,0.9,1 takashimadaira,1.1,2 shin-takashimadaira,0.7,1 nishi-takashimadaira,0,0"],
+      ["shinjuku-toei","toei","都営新宿線","#80C241",0,"shinjuku,0.8,1 shinjuku-sanchome,0.8,1 akebonobashi,1.5,2 ichigaya,1.4,2 kudanshita,1.3,2 jimbocho,0.9,1 ogawamachi,0.8,1 iwamotocho,0.8,1 bakurocho,0.6,1 hamacho,0.8,1 morishita,1.1,2 kikukawa,0.9,1 sumiyoshi,1.6,2 nishi-ojima,1.2,2 ojima,0.9,1 higashi-ojima,1.4,2 funabori,1.7,2 ichinoe,1.6,2 mizue,1.6,2 shinozaki,2.1,3 moto-yawata,0,0"],
+      ["oedo","toei","都営大江戸線","#B6007A",0,"hikarigaoka,1.4,2 nerima-kasugacho,1.1,2 nerima,1.2,2 toshimaen,0.7,1 shin-egota,1.6,2 ochiai-minami-nagasaki,1.3,2 nakai,1.1,2 higashi-nakano,1.0,1 nakano-sakaue,1.2,2 nishi-shinjuku-gochome,1.2,2 tochomae,0.8,1 shinjuku,0.7,1 shinjuku-nishiguchi,0.9,1 higashi-shinjuku,1.4,2 wakamatsu-kawada,1.0,1 ushigome-yanagicho,0.8,1 ushigome-kagurazaka,1.0,2 iidabashi,1.2,2 korakuen,1.0,1 hongo-sanchome,1.0,2 okachimachi,1.8,2 kuramae,1.2,2 ryogoku,1.2,2 morishita,0.7,1 kiyosumi-shirakawa,1.0,2 monzen-nakacho,1.4,2 tsukishima,1.4,2 kachidoki,0.8,1 tsukijishijo,1.5,2 shiodome,0.9,1 daimon,1.5,2 akabanebashi,1.1,2 azabu-juban,1.3,2 roppongi,1.2,2 aoyama-itchome,1.3,2 kokuritsu-kyogijo,1.2,2 yoyogi,1.5,2 shinjuku,0.8,1 tochomae,0,0"],
+      ["toden","toei-toden","都電荒川線","#8F7A4F",0,"minowa-bashi,0.5,1 arakawa-kuyakusho,0.4,1 arakawa-itchome,0.4,1 arakawa-nichome,0.4,1 arakawa-nanachome,0.6,2 machiya-ekimae,0.5,1 machiya-nichome,0.4,1 higashi-ogu-sanchome,0.5,1 kumanomae,0.6,2 miyano-mae,0.4,1 odai,0.5,1 arakawa-yuenchimae,0.5,1 arakawa-shakomae,0.4,1 kajiwara,0.5,1 sakaecho,0.5,1 oji-ekimae,0.6,2 asukayama,0.5,1 takinogawa-itchome,0.5,1 nishigahara-yonchome,0.4,1 shin-koshinzuka,0.4,1 koshinzuka,0.4,1 sugamo-shinden,0.5,1 otsuka-ekimae,0.4,1 mukohara,0.5,1 higashi-ikebukuro-yonchome,0.6,2 toden-zoshigaya,0.5,1 kishibojinmae,0.5,1 gakushuinshita,0.5,1 omokagebashi,0.6,2 waseda,0,0"],
+      ["nippori-toneri","nippori-toneri","日暮里・舎人ライナー","#00418E",0,"nippori,0.7,1 nishi-nippori,0.6,1 akado-shogakko,0.8,2 kumanomae,0.9,2 adachi-odai,0.8,2 ogi-ohashi,0.9,2 koya-toneri,0.8,2 kohoku-nt,0.9,2 nishiaraidaishi-nishi,0.8,2 yazaike,0.9,2 toneri-koen,1.0,2 toneri,0.8,2 minuma-dai-shinsui-koen,0,0"]
+    ];
+    const LINES_TOKYU = [
+      ["toyoko","tokyu","東横線","#EE0011",0,"shibuya,0.9,1 daikanyama,1.5,2 nakameguro,1.0,1 yutenji,1.2,2 gakugei-daigaku,1.1,2 toritsu-daigaku,1.3,2 jiyugaoka,1.4,2 den-en-chofu,1.2,2 tamagawa,1.3,2 shin-maruko,0.8,1 musashi-kosugi,1.3,2 motosumiyoshi,1.6,2 hiyoshi,2.4,3 tsunashima,1.9,2 okurayama,1.3,2 kikuna,1.4,2 myorenji,1.3,2 hakuraku,1.2,2 higashi-hakuraku,0.9,1 tanmachi,1.4,2 yokohama,0,0"],
+      ["meguro-line","tokyu","目黒線","#009AD6",0,"meguro,1.0,1 fudo-mae,1.0,1 musashi-koyama,0.9,1 nishi-koyama,0.8,1 senzoku,1.0,1 ookayama,1.2,2 okusawa,1.2,2 den-en-chofu,1.3,2 tamagawa,1.3,2 shin-maruko,0.8,1 musashi-kosugi,1.3,2 motosumiyoshi,1.6,2 hiyoshi,0,0"],
+      ["denentoshi","tokyu","田園都市線","#20A288",0,"shibuya,1.9,3 ikejiri-ohashi,1.9,2 sangenjaya,1.4,2 komazawa-daigaku,1.5,2 sakura-shimmachi,1.3,2 yoga,1.2,2 futako-tamagawa,1.5,2 futako-shinchi,0.7,1 takatsu,0.9,1 musashi-mizonokuchi,1.3,2 kajigaya,1.3,2 miyazakidai,1.2,2 miyamaedaira,1.1,2 saginuma,1.4,2 tama-plaza,1.5,2 azamino,1.3,2 eda,1.4,2 ichigao,1.3,2 fujigaoka,1.3,2 aobadai,1.8,2 tana,1.3,2 nagatsuta,2.2,3 tsukushino,1.2,2 suzukakedai,1.2,2 minami-machida,1.9,2 tsukimino,2.2,3 chuo-rinkan,0,0"],
+      ["oimachi","tokyu","大井町線","#EE0011",0,"oimachi,0.8,1 shimo-shimmei,0.9,1 togishi-koen,0.9,1 nakanobu,0.7,1 ebaramachi,0.7,1 hatanodai,1.1,2 kita-senzoku,1.0,1 ookayama,1.1,2 midorigaoka,0.8,1 jiyugaoka,1.3,2 kuhombutsu,0.8,1 oyamadai,0.7,1 todoroki,1.1,2 kaminoge,1.1,2 futako-tamagawa,1.5,2 futako-shinchi,0.7,1 takatsu,0.9,1 musashi-mizonokuchi,0,0"],
+      ["ikegami","tokyu","池上線","#EE0011",0,"gotanda,0.7,1 osaki-hirokoji,1.1,2 togishi-ginza,0.8,1 ebara-nakanobu,0.9,1 hatanodai,1.2,2 nagahara,0.7,1 senzoku-ike,0.9,1 ishikawadai,0.8,1 yukigaya-otsuka,1.0,1 ontakesan,0.9,1 kugahara,1.0,1 chidoricho,0.8,1 ikegami,1.1,2 hasunuma,1.2,2 kamata,0,0"],
+      ["tamagawa-line","tokyu","多摩川線","#EE0011",0,"tamagawa,1.1,2 numabe,0.9,1 unoki,0.9,1 shimo-maruko,0.9,1 musashi-nitta,0.8,1 yaguchi-no-watashi,1.1,2 kamata,0,0"],
+      ["setagaya","tokyu-setagaya","世田谷線","#F8B500",0,"sangenjaya,0.3,1 nishi-taishido,0.5,1 wakabayashi,0.7,2 shoin-jinja-mae,0.5,1 setagaya,0.5,1 kamimachi,0.5,1 miyanosaka,0.6,2 yamashita,0.5,1 matsubara,0.6,2 higashi-matsubara,0.5,1 shimo-takaido,0,0"],
+      ["kodomonokuni","kodomo","こどもの国線","#7AB648",0,"nagatsuta,1.8,2 onda,1.6,2 kodomonokuni,0,0"]
+    ];
+    const LINES_ODAKYU_KEIO = [
+      ["odawara","odakyu","小田原線","#0065B5",0,"shinjuku,0.8,1 minami-shinjuku,1.0,1 sangubashi,0.7,1 yoyogi-hachiman,0.8,1 yoyogi-uehara,1.1,2 higashi-kitazawa,0.7,1 shimo-kitazawa,0.8,1 setagaya-daita,0.7,1 umegaoka,0.8,1 gotokuji,0.7,1 kyodo,1.3,2 chitose-funabashi,1.2,2 soshigaya-okura,1.2,2 seijo-gakuenmae,1.3,2 kitami,1.1,2 komae,1.2,2 izumi-tamagawa,1.3,2 noborito,1.3,2 mukogaoka-yuen,1.3,2 ikuta,1.7,2 yomiuri-land,1.7,2 yurigaoka,1.5,2 shin-yurigaoka,2.7,3 kakio,1.8,2 tsurukawa,3.3,4 tamagawagakuen-mae,2.9,3 machida,2.4,3 sagami-ono,1.9,2 odakyu-sagamihara,1.7,2 sobudai-mae,2.4,3 zama,2.5,3 ebina,3.2,3 atsugi,1.4,2 hon-atsugi,1.3,2 aiko-ishida,3.5,4 isehara,3.6,4 tsurumaki-onsen,2.5,3 tokaidaigaku-mae,1.8,2 hadano,3.5,4 shibusawa,3.9,4 shin-matsuda,4.4,5 kaisei,1.9,2 kayama,1.3,2 tomizu,1.2,2 hotaruda,1.4,2 ashigara,1.6,2 odawara,0,0"],
+      ["enoshima","odakyu","江ノ島線","#0065B5",0,"sagami-ono,1.6,2 higashi-rinkan,1.5,2 chuo-rinkan,1.6,2 minami-rinkan,1.9,2 tsuruma,1.6,2 yamato,2.4,3 sakuragaoka,1.9,2 koza-shibuya,2.2,3 chogo,2.3,3 shonandai,2.4,3 mutsuai-nichidaimae,1.8,2 zengyo,1.5,2 fujisawa-hommachi,1.6,2 fujisawa,0,0"],
+      ["tama-odakyu","odakyu","多摩線","#0065B5",0,"shin-yurigaoka,1.5,2 satsukidai,1.3,2 kurihira,1.3,2 kurokawa,1.3,2 haruhino,1.9,2 odakyu-nagayama,2.5,3 odakyu-tama-center,2.3,3 karakida,0,0"],
+      ["keio-line","keio","京王線","#C8006B",0,"shinjuku,1.9,3 sasazuka,1.5,2 daitabashi,0.8,1 meidaimae,1.3,2 shimo-takaido,0.9,1 sakurajosui,1.1,2 kami-kitazawa,0.9,1 hachimanyama,1.0,1 roka-koen,1.2,2 chitose-karasuyama,1.7,2 sengawa,1.8,2 tsutsujigaoka,1.5,2 shibasaki,1.2,2 kokuryo,1.0,1 fuda,0.9,1 chofu,1.5,2 nishi-chofu,1.4,2 tobitakyu,1.3,2 musashi-nodai,1.2,2 tamareien,1.1,2 higashi-fuchu,1.4,2 fuchu,2.2,3 bubaigawara,2.4,3 nakagawara,1.9,2 seiseki-sakuragaoka,2.6,3 mogusaen,2.2,3 takahatafudo,1.9,2 minamidaira,1.7,2 hirayama-joshi-koen,1.8,2 naganuma,2.4,3 kitano,2.2,3 keio-hachioji,0,0"],
+      ["keio-shinjuku","keio","京王新線","#C8006B",0,"shinjuku,1.7,2 hatsudai,1.2,2 hatagaya,1.3,2 sasazuka,0,0"],
+      ["sagamihara-keio","keio","相模原線","#C8006B",0,"chofu,1.9,2 keio-tamagawa,2.2,3 keio-inadazutsumi,2.3,3 keio-yomiuri-land,1.4,2 inagi,2.6,3 wakabadai,3.2,4 keio-nagayama,2.6,3 keio-tama-center,1.4,2 keio-horinouchi,2.3,3 minami-osawa,2.2,3 tamasakai,2.7,3 hashimoto,0,0"],
+      ["takao-keio","keio","高尾線","#C8006B",0,"kitano,1.2,2 keio-katakura,1.3,2 yamada,1.3,2 mejirodai,1.9,2 hazama,1.6,2 takao,1.7,2 takaosanguchi,0,0"],
+      ["keibajo","keio","競馬場線","#C8006B",0,"higashi-fuchu,0.9,1 fuchu-keiba-seimon-mae,0,0"],
+      ["dobutsuen","keio","動物園線","#C8006B",0,"takahatafudo,2.0,3 tama-dobutsukoen,0,0"],
+      ["inokashira","keio","井の頭線","#00418E",0,"shibuya,0.5,1 shinsen,1.2,2 komaba-todaimae,0.9,1 ikenoue,0.8,1 shimo-kitazawa,1.0,1 shin-daita,0.7,1 higashi-matsubara,0.8,1 meidaimae,1.1,2 eifukucho,1.3,2 nishi-eifuku,0.8,1 hamadayama,1.1,2 takaido,1.3,2 fujimigaoka,1.2,2 kugayama,1.4,2 mitakadai,1.3,2 inokashira-koen,0.9,1 kichijoji,0,0"]
+    ];
+    const LINES_SEIBU_TOBU = [
+      ["ikebukuro-seibu","seibu","池袋線","#009AD6",0,"ikebukuro,1.0,2 shiinamachi,0.9,1 higashi-nagasaki,1.1,2 ekoda,0.9,1 sakuradai,1.0,1 nerima,1.1,2 nakamurabashi,1.2,2 fujimidai,0.9,1 nerima-takanodai,1.1,2 shakujii-koen,1.5,2 oizumi-gakuen,1.9,2 hoya,1.7,2 hibarigaoka,1.7,2 higashi-kurume,1.8,2 kiyose,2.1,3 akitsu,2.3,3 tokorozawa,2.3,3 nishi-tokorozawa,1.9,2 kotesashi,1.9,2 sayamagaoka,1.6,2 musashi-fujisawa,1.9,2 inariyama-koen,1.7,2 irumashi,1.9,2 bushi,1.6,2 motokaji,2.0,3 hanno,0,0"],
+      ["chichibu-seibu","seibu","秩父線","#009AD6",0,"hanno,3.3,4 higashi-hanno,1.9,2 koma,2.5,3 musashi-yokote,2.5,3 higashi-agano,2.4,3 agano,3.1,4 shomaru,3.4,4 ashigakubo,3.6,5 yokoze,3.9,5 seibu-chichibu,0,0"],
+      ["shinjuku-seibu","seibu","新宿線","#009AD6",0,"seibu-shinjuku,1.9,3 takadanobaba,0.9,1 shimo-ochiai,0.8,1 nakai,1.1,2 araiyakushi-mae,1.0,1 numabukuro,0.9,1 nogata,1.1,2 toritsu-kasei,0.8,1 saginomiya,1.1,2 shimo-igusa,1.3,2 iogi,0.9,1 kami-igusa,0.9,1 kami-shakujii,1.6,2 musashiseki,1.3,2 higashi-fushimi,1.3,2 seibu-yagisawa,1.3,2 tanashi,2.1,3 hanakoganei,2.1,3 kodaira,1.7,2 kumegawa,2.1,3 higashi-murayama,2.6,3 tokorozawa,2.7,3 koku-koen,1.6,2 shin-tokorozawa,1.7,2 iriso,2.5,3 sayamashi,1.9,2 shin-sayama,2.6,3 minami-otsuka,3.6,4 hon-kawagoe,0,0"],
+      ["haijima-seibu","seibu","拝島線","#009AD6",0,"kodaira,1.6,2 hagiyama,2.0,3 ogawa,2.1,3 higashi-yamatoshi,2.3,3 tamagawa-josui,1.9,2 musashi-sunagawa,2.1,3 seibu-tachikawa,2.1,3 haijima,0,0"],
+      ["tamako-seibu","seibu","多摩湖線","#009AD6",0,"kokubunji,2.2,3 hitotsubashi-gakuen,1.7,2 omekaido,1.6,2 hagiyama,1.4,2 yasaka,1.2,2 musashi-yamato,1.4,2 tamako,0,0"],
+      ["kokubunji-seibu","seibu","国分寺線","#009AD6",0,"kokubunji,1.9,2 koigakubo,1.5,2 takanodai,1.6,2 ogawa,2.7,3 higashi-murayama,0,0"],
+      ["seibuen","seibu","西武園線","#009AD6",0,"higashi-murayama,3.1,4 seibuen,0,0"],
+      ["toshima-seibu","seibu","豊島線","#009AD6",0,"nerima,1.0,2 toshimaen,0,0"],
+      ["yurakucho-seibu","seibu","西武有楽町線","#009AD6",0,"nerima,0.9,1 shin-sakuradai,1.4,2 kotake-mukaihara,0,0"],
+      ["yamaguchi-seibu","seibu","山口線","#009AD6",0,"seibu-kyujo-mae,1.6,2 yuenchi-nishi,1.2,2 tamako,0,0"],
+      ["skytree","tobu","スカイツリーライン","#005BAC",0,"asakusa,0.9,1 tokyo-skytree,0.8,1 oshiage,1.3,2 hikifune,1.2,2 higashi-mukojima,1.2,2 kanegafuchi,1.3,2 horikiri,1.1,2 ushida,1.2,2 kita-senju,2.0,3 kosuge,1.1,2 gotanno,1.1,2 umejima,1.0,1 nishi-arai,1.9,2 takenotsuka,2.1,3 yanizuka,1.6,2 soka,1.9,2 dokkyodaigaku-mae,1.3,2 shinden,1.6,2 gamou,1.5,2 shin-koshigaya,1.4,2 koshigaya,1.6,2 kita-koshigaya,2.2,3 obukuro,2.4,3 sengendai,2.1,3 takesato,1.7,2 ichinowari,1.9,2 kasukabe,2.3,3 kita-kasukabe,1.6,2 himemiya,1.9,2 tobu-dobutsu-koen,0,0"],
+      ["isesaki","tobu","伊勢崎線","#005BAC",0,"tobu-dobutsu-koen,1.9,2 wado,2.4,3 kuki,2.3,3 washinomiya,1.7,2 hanasaki,2.7,3 kasu,3.0,3 minami-hanyu,2.5,3 hanyu,3.0,3 kawamata,3.2,4 morinji-mae,2.5,3 tatebayashi,0,0"],
+      ["nikko","tobu","日光線","#005BAC",0,"tobu-dobutsu-koen,2.1,3 sugito-takanodai,2.8,3 satte,3.2,4 minami-kurihashi,3.5,4 kurihashi,2.9,3 shin-koga,2.7,3 yagyu,2.2,3 itakura-toyo-dai-mae,2.6,3 fujioka,2.6,3 shizuwa,2.3,3 shin-ohira-shita,3.0,4 tochigi,2.5,3 shin-tochigi,1.5,2 kassenba,2.1,3 ienaka,2.2,3 tobu-kanasaki,3.0,4 niregi,2.8,3 momiyama,2.6,3 shin-kanuma,3.2,4 kita-kanuma,1.8,2 itaga,3.3,4 shimo-koshiro,2.6,3 myojin,2.5,3 shimo-imachi,3.0,4 kami-imachi,1.0,2 tobu-nikko,0,0"],
+      ["kinugawa","tobu","鬼怒川線","#005BAC",0,"shimo-imachi,0.8,1 daiyamuko,1.7,2 okuwa,2.5,3 shin-takatoku,2.7,3 kosagoe,2.3,3 kinugawa-onsen,1.8,2 kinugawa-koen,1.7,2 tobu-world-square,1.9,2 shin-fujiwara,0,0"],
+      ["utsunomiya-tobu","tobu","宇都宮線","#005BAC",0,"shin-tochigi,2.4,3 yoshu-hirakawa,1.9,2 yoshu-otsuka,2.2,3 mibu,2.2,3 kuniya,1.7,2 omocha-no-machi,1.8,2 yasuzuka,2.4,3 nishikata,3.1,4 esojima,2.1,3 minami-utsunomiya,1.5,2 tobu-utsunomiya,0,0"],
+      ["noda","tobu","野田線（アーバンパークライン）","#005BAC",0,"omiya,1.2,2 kita-omiya,1.1,2 omiya-koen,1.3,2 owada,1.7,2 nana-sato,1.6,2 iwatsuki,2.3,3 higashi-iwatsuki,1.9,2 toyoharu,1.7,2 yagigasaki,1.5,2 kasukabe,2.9,3 fujino-ushijima,2.3,3 minami-sakurai,2.6,3 kawama,2.8,3 nanakodai,2.0,3 shimizu-koen,1.8,2 atago,1.4,2 nodashi,1.4,2 umesato,1.8,2 unga,2.4,3 edogawadai,1.7,2 hatsuishi,1.8,2 nagareyama-otakanomori,1.9,2 toyoshiki,2.4,3 kashiwa,2.2,3 shin-kashiwa,1.3,2 masuo,1.5,2 sakasai,1.6,2 takayanagi,1.7,2 mutsumi,2.3,3 shin-kamagaya,2.0,3 kamagaya,2.0,3 magomezawa,2.2,3 tsukada,1.7,2 shin-funabashi,1.9,2 funabashi,0,0"],
+      ["tojo","tobu","東上線","#005BAC",0,"ikebukuro,0.9,1 kita-ikebukuro,1.0,1 shimo-itabashi,1.0,1 oyama-tj,0.9,1 naka-itabashi,0.9,1 tokiwadai,1.0,1 kami-itabashi,1.1,2 tobu-shimo-akatsuka,1.3,2 narimasu,1.4,2 wakoshi,2.2,3 asaka,1.8,2 asakadai,1.4,2 shiki,1.5,2 yanasegawa,1.6,2 mizuhodai,1.6,2 tsuruse,1.7,2 fujimino,1.9,2 kami-fukuoka,2.0,3 shingashi,2.4,3 kawagoe,2.2,3 kawagoeshi,1.3,2 kasumigaseki-tj,2.4,3 tsurugashima,2.3,3 wakaba,1.9,2 sakado,1.8,2 kita-sakado,1.8,2 takasaka,2.7,3 higashi-matsuyama,3.2,4 shinrin-koen,3.5,4 tsukinowa,2.5,3 musashi-ranzan,2.7,3 ogawamachi-tj,3.2,4 tobu-takezawa,2.3,3 minami-yorii,1.8,2 obusuma,2.1,3 hachigata,1.9,2 tamayodo,1.7,2 yorii,0,0"],
+      ["ogose","tobu","越生線","#005BAC",0,"sakado,2.0,3 ipponmatsu,1.6,2 nishi-oya,1.6,2 kawakado,1.9,2 bushu-nagase,2.0,3 higashi-moro,1.5,2 bushu-karasawa,1.6,2 ogose,0,0"],
+      ["sano","tobu","佐野線","#005BAC",0,"tatebayashi,1.7,2 watarase,1.9,2 tajima,2.4,3 sano-shi,2.0,3 sano,1.6,2 horigome,1.8,2 yoshimizu,2.0,3 tanuma,2.4,3 tada,2.2,3 kuzuu,0,0"],
+      ["kiryu","tobu","桐生線","#005BAC",0,"ota,2.5,3 sammaibashi,2.1,3 jiroembashi,2.0,3 yabuzuka,2.5,3 azami,2.7,3 shin-kiryu,2.5,3 aioi,3.4,4 akagi,0,0"],
+      ["koizumi","tobu","小泉線","#005BAC",0,"tatebayashi,2.3,3 narushima,2.2,3 hon-nakano,2.0,3 shinozuka,2.2,3 higashi-koizumi,1.9,2 koizumimachi,1.4,2 nishi-koizumi,0,0"],
+      ["koizumi-ota","tobu","小泉線（太田支線）","#005BAC",0,"ota,2.6,3 ryumai,3.4,4 higashi-koizumi,0,0"],
+      ["kameido","tobu","亀戸線","#005BAC",0,"hikifune,1.0,1 omurai,0.9,1 higashi-azuma,0.8,1 kameido-suijin,0.7,1 kameido,0,0"],
+      ["daishi-tobu","tobu","大師線","#005BAC",0,"nishi-arai,1.1,2 daishimae,0,0"]
+    ];
+    const LINES_KEIKYU_KEISEI = [
+      ["keikyu-main","keikyu","本線","#E60012",0,"sengakuji,1.2,2 shinagawa,0.9,1 kita-shinagawa,0.7,1 shin-bamba,0.8,1 aomono-yokocho,0.9,1 samezu,0.7,1 tachiaigawa,0.9,1 omori-kaigan,1.3,2 heiwajima,1.1,2 omorimachi,0.9,1 umeyashiki,1.0,1 keikyu-kamata,1.3,2 zoshiki,1.1,2 rokugo-dote,1.2,2 kawasaki,1.8,2 tsurumi,1.6,2 kagetsu-sojiji,1.2,2 namamugi,1.1,2 shin-koyasu,1.2,2 koyasu,0.9,1 kanagawa-shimmachi,0.7,1 higashi-kanagawa,0.9,1 kanagawa,0.9,1 yokohama,1.4,2 tobe,1.2,2 hinodecho,1.2,2 ogoncho,1.0,1 minami-ota,1.2,2 idogaya,1.3,2 gumyoji,1.4,2 kami-ooka,1.7,2 byobugaura,1.5,2 shin-sugita,1.6,2 keikyu-tomioka,1.7,2 nokendai,1.5,2 kanazawa-bunko,1.6,2 kanazawa-hakkei,1.4,2 oppama,1.5,2 keikyu-taura,1.2,2 anjinzuka,1.1,2 hemi,1.3,2 shioiri,0.9,1 yokosuka-chuo,1.2,2 kenritsu-daigaku,1.0,1 horinouchi,1.9,2 keikyu-otsu,1.3,2 maborikaigan,1.6,2 uraga,0,0"],
+      ["keikyu-airport","keikyu","空港線","#E60012",0,"keikyu-kamata,1.3,2 kojiya,1.2,2 ootorii,1.4,2 anamori-inari,1.2,2 tenku-bashi,2.1,3 haneda-t3,2.2,3 haneda-t1t2,0,0"],
+      ["keikyu-zushi","keikyu","逗子線","#E60012",0,"kanazawa-hakkei,1.6,2 mutaura,2.2,3 zushi-hayama,0,0"],
+      ["keikyu-daishi","keikyu","大師線","#E60012",0,"kawasaki,0.9,1 minatamachi,0.8,1 suzuki-cho,0.8,1 kawasaki-daishi,0.9,1 higashimonzen,0.7,1 daishibashi,0.8,1 kojima-shinden,0,0"],
+      ["keikyu-kurihama","keikyu","久里浜線","#E60012",0,"horinouchi,1.7,2 shin-otsu,1.6,2 kita-kurihama,2.4,3 keikyu-kurihama,2.6,3 yrp-nobi,1.7,2 nobi,1.3,2 keikyu-nagasawa,1.6,2 tsukuihama,1.7,2 miura-kaigan,2.2,3 misakiguchi,0,0"],
+      ["keisei-main","keisei","本線","#E60012",0,"ueno,0.9,1 nippori,1.3,2 shin-mikawashima,0.8,1 machiya,1.1,2 senju-ohashi,1.5,2 keisei-sekiya,1.1,2 horikiri-shobuen,1.2,2 ohanajaya,1.1,2 aoto,1.9,2 keisei-takasago,1.5,2 keisei-koiwa,1.7,2 edogawa,1.6,2 konodai,1.4,2 ichikawa-mama,1.1,2 sugano,0.9,1 moto-yawata,1.4,2 onigoe,1.2,2 keisei-nakayama,1.1,2 higashi-nakayama,0.9,1 nishi-funabashi,1.6,2 kaijin,1.3,2 funabashi,1.4,2 daijingushita,1.2,2 funabashi-keibajo,1.9,2 yatsu,1.8,2 tsudanuma,2.1,3 keisei-okubo,1.9,2 mimomi,2.0,3 yachiyodai,2.5,3 katsutadai,2.4,3 shizu,2.2,3 yukarigaoka,1.9,2 usui,2.4,3 sakura,2.3,3 osakura,2.5,3 keisei-shisui,3.0,4 sogosando,3.2,4 kozu-no-mori,2.4,3 narita,5.9,6 airport-t2,8.0,8 narita-airport,0,0"],
+      ["keisei-oshiage","keisei","押上線","#E60012",0,"oshiage,1.1,2 hikifune,1.3,2 yahiro,1.2,2 yotsugi,1.2,2 keisei-tateishi,1.9,2 aoto,0,0"],
+      ["keisei-chiba","keisei","千葉線","#E60012",0,"tsudanuma,1.6,2 makuharihongo,1.5,2 makuhari,1.5,2 kemigawa,1.8,2 inage,1.9,2 midoridai,1.1,2 nishi-nobuto,1.0,1 shin-chiba,1.0,1 chiba,0.9,1 chiba-chuo,0,0"],
+      ["keisei-chihara","keisei","千原線","#E60012",0,"chiba-chuo,1.5,2 chibadera,2.2,3 omoridai,2.1,3 gakuenmae,2.6,3 oyumino,2.4,3 chiharadai,0,0"],
+      ["keisei-kanamachi","keisei","金町線","#E60012",0,"keisei-takasago,1.4,2 shibamata,1.5,2 kanamachi,0,0"],
+      ["hokuso","hokuso","北総線","#00418E",0,"keisei-takasago,2.1,3 shin-shibamata,1.5,2 kita-kokubun,1.6,2 yagiri,1.7,2 akiyama,1.9,2 higashi-matsudo,1.9,2 matsuhidai,1.8,2 omachi,2.3,3 shin-kamagaya,3.0,3 nishi-shirai,2.2,3 shirai,2.3,3 komuro,3.3,4 chiba-newtown-chuo,2.8,3 inzai-makinohara,2.9,3 imba-nihon-idai,0,0"],
+      ["skyaccess","keisei","成田スカイアクセス線","#E60012",0,"keisei-takasago,2.1,3 shin-shibamata,1.5,2 kita-kokubun,1.6,2 yagiri,1.7,2 akiyama,1.9,2 higashi-matsudo,1.9,2 matsuhidai,1.8,2 omachi,2.3,3 shin-kamagaya,3.0,3 nishi-shirai,2.2,3 shirai,2.3,3 komuro,3.3,4 chiba-newtown-chuo,2.8,3 inzai-makinohara,2.9,3 imba-nihon-idai,4.4,5 narita-yukawa,10.9,11 airport-t2,1.0,2 narita-airport,0,0"],
+      ["keisei-higashi-narita","keisei","東成田線","#E60012",0,"narita,3.4,4 higashi-narita,0,0"]
+    ];
+    const LINES_OTHER = [
+      ["sotetsu-main","sotetsu","本線","#00418E",0,"yokohama,0.9,1 hiranumabashi,1.0,1 nishi-yokohama,1.1,2 tennocho,1.0,1 hoshikawa,1.2,2 wadamachi,1.1,2 kamihoshikawa,1.1,2 nishiya,1.9,2 tsurugamine,1.7,2 futamatagawa,2.1,3 kibogaoka,1.7,2 mitsukyo,1.9,2 seya,2.0,3 yamato,2.3,3 sagami-otsuka,1.8,2 sagamino,1.7,2 kashiwadai,1.9,2 ebina,0,0"],
+      ["sotetsu-izumino","sotetsu","いずみ野線","#00418E",0,"futamatagawa,1.3,2 minami-makigahara,1.6,2 ryokuentoshi,1.6,2 yayoidai,1.7,2 izumino,1.6,2 izumi-chuo,1.8,2 yumegaoka,1.9,2 shonandai,0,0"],
+      ["sotetsu-shinyoko","sotetsu","相鉄新横浜線","#00418E",0,"nishiya,2.9,3 hazawa-yokohama-kokudai,2.9,3 shin-yokohama,0,0"],
+      ["blue-line","yokohama-subway","ブルーライン","#00418E",0,"shonandai,1.6,2 shimo-iida,1.3,2 tateba,1.2,2 nakada,1.1,2 odokura,1.2,2 totsuka,1.8,2 maioka,1.4,2 shimonagaya,1.4,2 kaminagaya,1.4,2 konan-chuo,1.3,2 kami-ooka,1.6,2 gumyoji,1.2,2 makita,1.0,1 yoshinocho,0.9,1 bandobashi,0.8,1 isesaki-chojamachi,0.9,1 kannai,0.7,1 sakuragicho,0.9,1 takashimacho,1.4,2 yokohama,1.6,2 mitsuzawa-shimocho,1.2,2 mitsuzawa-kamicho,1.0,1 katakuracho,1.4,2 kishine-koen,1.5,2 shin-yokohama,1.7,2 kita-shin-yokohama,1.3,2 nippa,1.7,2 nakamachidai,1.9,2 center-minami,1.6,2 center-kita,1.3,2 nakagawa,1.7,2 azamino,0,0"],
+      ["green-line","yokohama-subway","グリーンライン","#009944",0,"nakayama,1.5,2 kawawacho,1.4,2 tsuzuki-fureai,1.6,2 center-minami,1.5,2 center-kita,1.4,2 kita-yamata,1.6,2 higashi-yamata,1.4,2 takata,1.5,2 hiyoshi-honcho,1.3,2 hiyoshi,0,0"],
+      ["minatomirai-line","minatomirai","みなとみらい線","#09357F",0,"yokohama,0.8,1 shin-takashima,0.9,1 minatomirai,0.9,1 bashamichi,0.8,1 nihon-odori,0.7,1 motomachi-chukagai,0,0"],
+      ["rinkai","rinkai","りんかい線","#00418E",0,"shinkiba,1.5,2 shinonome,1.3,2 kokusai-tenjijo,1.1,2 tokyo-teleport,1.6,2 tennozu-isle,1.6,2 shinagawa-seaside,1.4,2 oi-keibajo-mae,1.5,2 oimachi,2.7,3 osaki,0,0"],
+      ["yurikamome","yurikamome","ゆりかもめ","#E60012",0,"shimbashi,0.4,1 shiodome,0.8,1 takeshiba,0.9,1 hinode,0.7,1 shibaura-futo,1.2,2 odaiba-kaihinkoen,1.3,2 daiba,0.9,1 tokyo-international-cruise-terminal,1.3,2 telecom-center,1.0,1 aomi,1.0,1 tokyo-bigsight,1.2,2 ariake,0.8,1 ariake-tennis-no-mori,0.9,1 shijo-mae,1.0,1 shin-toyosu,1.1,2 toyosu,0,0"],
+      ["tx","tx","つくばエクスプレス","#00418E",0,"akihabara,1.6,2 okachimachi,1.3,2 asakusa,2.5,3 minami-senju,1.9,2 kita-senju,3.5,4 aoi,1.5,2 rokucho,2.3,3 yashio,3.9,4 misato-chuo,3.3,4 minami-nagareyama,2.9,3 nagareyama-otakanomori,2.2,3 nagareyama-centralpark,1.9,2 kashiwa-no-ha-campus,2.4,3 kashiwa-tanaka,3.0,3 moriya,4.8,5 miraidaira,4.3,4 midorino,2.7,3 bampaku-kinen-koen,3.0,3 kenkyu-gakuen,2.9,3 tsukuba,0,0"],
+      ["toyo","toyo","東葉高速線","#009944",0,"nishi-funabashi,1.3,2 higashi-kaijin,1.8,2 hasama,1.8,2 kita-narashino,2.0,3 funabashi-nichidaimae,1.7,2 yachiyo-midorigaoka,1.9,2 yachiyo-chuo,1.8,2 murakami,1.9,2 katsutadai,0,0"],
+      ["saitama-rapid","saitama-rapid","埼玉高速鉄道線","#00418E",0,"akabane-iwabuchi,1.5,2 kawaguchi-motogo,1.6,2 minami-hatogaya,1.5,2 hatogaya,1.6,2 araijuku,1.8,2 tozuka-angyo,2.4,3 higashi-kawaguchi,2.4,3 urawa-misono,0,0"],
+      ["tama-mono","tama-mono","多摩モノレール線","#E60012",0,"kamikitadai,0.9,1 sakura-kaido,0.8,1 tamagawa-josui,0.8,1 sunagawa-nanaban,0.8,1 izumi-taiikukan,0.8,1 tachihi,0.8,1 takamatsu,0.9,1 tachikawa-kita,0.6,1 tachikawa-minami,0.9,1 shibasaki-taiikukan,1.0,2 koshu-kaido,1.2,2 manganji,1.2,2 takahatafudo,1.5,2 hodokubo,1.1,2 tama-dobutsukoen,1.1,2 chuo-daigaku-meisei-daigaku,1.3,2 otsuka-teikyo-daigaku,1.2,2 matsugaya,1.4,2 tama,0,0"],
+      ["chiba-mono-1","chiba-mono","1号線","#00418E",0,"chiba-minato,0.8,1 shiyakusho-mae,0.7,1 chiba,1.1,2 sakaecho,0.6,1 yoshikawa-koen,0.6,1 kencho-mae,0,0"],
+      ["chiba-mono-2","chiba-mono","2号線","#00418E",0,"chiba-minato,0.8,1 shiyakusho-mae,0.7,1 chiba,0.9,1 chiba-koen,1.1,2 sakusabe,0.8,1 tendo,0.9,1 anagawa,1.0,2 sports-center,1.0,2 dobutsu-koen,1.3,2 mitsuwadai,1.1,2 tsuga,1.4,2 sakuragi,1.2,2 oguradai,1.3,2 chishirodai-kita,1.2,2 chishirodai,0,0"],
+      ["shonan-mono","shonan-mono","江の島線","#E60012",0,"ofuna,0.9,1 fujimicho,0.9,1 shonan-machiya,0.8,1 shonan-fukasawa,0.9,1 nishi-kamakura,1.0,2 kataseyama,0.9,1 mejiro-yamashita,1.0,2 shonan-enoshima,0,0"],
+      ["seaside","seaside","金沢シーサイドライン","#00418E",0,"shin-sugita,0.9,1 nambu-shijo,0.8,1 torihama,0.8,1 namiki-kita,0.8,1 namiki-chuo,0.8,1 sachigaura,0.9,1 sangyo-shinko-center,0.9,1 fukuura,0.9,1 shidai-igakubu,0.9,1 hakkeijima,1.0,2 umino-koen-shibaguchi,0.9,1 umino-koen-minamiguchi,0.9,1 nojima-koen,1.0,2 kanazawa-hakkei,0,0"],
+      ["enoden","enoden","江ノ島電鉄線","#009944",0,"fujisawa,0.6,1 ishigami,0.6,1 yanagikoji,0.6,1 kujinuma,0.8,1 shonan-kaigan-koen,0.9,2 enoshima,1.1,2 koshigoe,0.8,1 kamakura-koko-mae,0.9,2 shichirigahama,0.9,2 inamuragasaki,1.1,2 gokurakuji,0.8,1 hase,0.9,1 yuigahama,0.8,1 wadazuka,0.7,1 kamakura,0,0"],
+      ["hakone","hakone","箱根登山鉄道線","#E60012",0,"odawara,1.2,2 hakone-itabashi,1.0,2 kazamatsuri,1.0,2 iruda,1.9,3 hakone-yumoto,2.0,3 tonosawa,1.6,2 ohiradai,1.7,3 miyanoshita,1.9,3 kowakudani,1.7,3 chokoku-no-mori,0.9,2 gora,0,0"],
+      ["newshuttle","newshuttle","伊奈線（ニューシャトル）","#00418E",0,"omiya,1.3,2 tetsudo-hakubutsukan,1.2,2 kamomiya,1.2,2 higashi-miyahara,1.1,2 konba,1.0,2 yoshinohara,1.0,2 shonan-ns,1.1,2 haraichi,1.2,2 maruyama,1.3,2 shiku,1.2,2 ina-chuo,1.2,2 hanuki,1.3,2 uchijuku,0,0"]
+    ];
+    /* 駅辞書その5（第2段階追加分：JR残り区間＋地方私鉄・モノレール等） */
+    const STN5 = [
+      "kandatsu=神立=かんだつ;takahama-ib=高浜=たかはま;ishioka=石岡=いしおか;hatori=羽鳥=はとり;iwama=岩間=いわま;tomobe=友部=ともべ;uchihara=内原=うちはら;akatsuka-jr=赤塚=あかつか;kairakuen=偕楽園=かいらくえん;mito=水戸=みと;katsuta=勝田=かつた;sawa=佐和=さわ;tokai-mura=東海=とうかい;omika=大甕=おおみか;hitachi-taga=常陸多賀=ひたちたが;hitachi=日立=ひたち;ogitsu=小木津=おぎつ;juo=十王=じゅうおう;takahagi=高萩=たかはぎ;minami-nakago=南中郷=みなみなかごう;isohara=磯原=いそはら;otsuko=大津港=おおつこう;odabayashi=小田林=おだばやし;yuki=結城=ゆうき;tamado=玉戸=たまど;shimodate=下館=しもだて;niihari=新治=にいはり;yamato-mito=大和=やまと;iwase=岩瀬=いわせ;haguro=羽黒=はぐろ;fukuhara=福原=ふくはら;inada=稲田=いなだ;kasama=笠間=かさま;shishido=宍戸=ししど;hitachi-aoyagi=常陸青柳=ひたちあおやぎ;hitachi-tsuda=常陸津田=ひたちつだ;godai=後台=ごだい;shimo-sugaya=下菅谷=しもすがや;naka-sugaya=中菅谷=なかすがや;kami-sugaya=上菅谷=かみすがや;hitachi-konos=常陸鴻巣=ひたちこうのす;urizura=瓜連=うりづら;shizu-sui=静=しず;hitachi-omiya=常陸大宮=ひたちおおみや;tamagawamura=玉川村=たまがわむら;nogamihara=野上原=のがみはら;yamagatajuku=山方宿=やまがたじゅく;naka-funyu=中舟生=なかふにゅう;shimo-ogawa=下小川=しもおがわ;saigane=西金=さいがね;kami-ogawa=上小川=かみおがわ;fukuroda=袋田=ふくろだ;hitachi-daigo=常陸大子=ひたちだいご;shimonomiya=下野宮=しもみや;minami-sakaide=南酒出=みなみさかいで;nukada=額田=ぬかだ;kawai-sui=河合=かわい;yatada=谷田=やただ;nakatoyo=中豊=なかとよ",
+      "tsuruda=鶴田=つるだ;kanuma=鹿沼=かぬま;fumoto=文挟=ふもと;shimotsuke-osawa=下野大沢=しもつけおおさわ;imaichi=今市=いまいち;nikko=日光=にっこう;hoshakuji=宝積寺=ほうしゃくじ;shimotsuke-hanaoka=下野花岡=しもつけはなおか;niita=仁井田=にいた;konoyama=鴻野山=こうのやま;ogane=大金=おおがね;kobana=小塙=こばな;taki-karasu=滝=たき;karasuyama=烏山=からすやま;omoigawa=思川=おもいがわ;ohirashita=大平下=おおひらした;iwafune=岩舟=いわふね;tomita=富田=とみた;ashikaga-fp=あしかがフラワーパーク=あしかがふらわーぱーく;ashikaga=足利=あしかが;yamamae=山前=やままえ;omata=小俣=おまた;kiryu=桐生=きりゅう;shimo-shinden=下新田=しもしんでん;iwajuku=岩宿=いわじゅく;kunisada=国定=くにさだ;isesaki=伊勢崎=いせさき;komagata=駒形=こまがた;maebashi-oshima=前橋大島=まえばしおおしま;maebashi=前橋=まえばし;shin-maebashi=新前橋=しんまえばし;kanashima=金島=かなしま;ubashima=祖母島=うばしま;onogami=小野上=おのがみ;onogami-onsen=小野上温泉=おのがみおんせん;ichishiro=市城=いちしろ;nakanojo=中之条=なかのじょう;gunma-haramachi=群馬原町=ぐんまはらまち;gobara=郷原=ごうばら;yagura=矢倉=やぐら;iwashima=岩島=いわしま;kawarayu-onsen=川原湯温泉=かわらゆおんせん;naganohara-kusatsuguchi=長野原草津口=ながのはらくさつぐち;gunma-otsu=群馬大津=ぐんまおおつ;haneo=羽根尾=はねお;fukurogura=袋倉=ふくろぐら;manza-kazawaguchi=万座・鹿沢口=まんざかざわぐち;omae=大前=おおまえ;takasaki-tonyamachi=高崎問屋町=たかさきとんやまち;ino=井野=いの;gunma-soja=群馬総社=ぐんまそうじゃ;yagihara=八木原=やぎはら;shibukawa=渋川=しぶかわ;shikishima=敷島=しきしま;tsukuda=津久田=つくだ;iwamoto-gu=岩本=いわもと;numata=沼田=ぬまた;gokan=後閑=ごかん;kamimoku=上牧=かみもく;minakami=水上=みなかみ;kita-takasaki=北高崎=きたたかさき;toyooka-daruma=豊岡だるま=とよおかだるま;gunma-yawata=群馬八幡=ぐんまやわた;annaka=安中=あんなか;isobe=磯部=いそべ;matsuida=松井田=まついだ;nishi-matsuida=西松井田=にしまついだ;yokokawa=横川=よこかわ",
+      "koganei-jr=小金井=こがねい;jichi-idai=自治医大=じちいだい;ishibashi=石橋=いしばし;suzumenomiya=雀宮=すずめのみや;utsunomiya=宇都宮=うつのみや;okamoto=岡本=おかもと;ujiie=氏家=うじいえ;kamasusaka=蒲須坂=かますさか;kataoka-jr=片岡=かたおか;yaita=矢板=やいた;nozaki=野崎=のざき;nishi-nasushiobara=西那須野=にしなすしおばら;nasushiobara=那須塩原=なすしおばら;enokido=榎戸=えのきど;yachimata=八街=やちまた;hyuga=日向=ひゅうが;matsuo=松尾=まつお;yokoshiba=横芝=よこしば;iikura=飯倉=いいくら;yokaichiba=八日市場=ようかいちば;higata=干潟=ひがた;asahi=旭=あさひ;iioka=飯岡=いいおか;kurahashi=倉橋=くらはし;saruda=猿田=さるだ;shimosa-toyosato=下総豊里=しもさとよさと;matsugishi=松岸=まつぎし;choshi=銚子=ちょうし;oto=大戸=おおと;shimosa-kozaki=下総神崎=しもさこうざき;namegawa=滑河=なめがわ;kuzumi=久住=くずみ;shimosa-tachibana=下総橘=しもさたちばな;sawara=佐原=さわら;suigo=水郷=すいごう;omigawa=小見川=おみがわ;sasagawa=笹川=ささがわ;shiishiba=椎柴=しいしば;gion=祇園=ぎおん;kazusa-kiyokawa=上総清川=かずさきよかわ;higashi-kiyokawa=東清川=ひがしきよかわ;yokota=横田=よこた;higashi-yokota=東横田=ひがしよこた;makuta=馬来田=まくた;shimogori=下郡=しもごおり;obitsu=小櫃=おびつ;tawarada=俵田=たわらだ;kururi=久留里=くるり;hirayama=平山=ひらやま;kazusa-matsuoka=上総松丘=かずさまつおか;kazusa-kameyama=上総亀山=かずさかめやま;chojamachi=長者町=ちょうじゃまち;mikado=三門=みかど;ohara=大原=おおはら;naniwa=浪花=なにわ;onjuku=御宿=おんじゅく;katsuura=勝浦=かつうら;ubara=鵜原=うばら;kazusa-okitsu=上総興津=かずさおきつ;namegawa-island=行川アイランド=なめがわあいらんど;awa-kominato=安房小湊=あわこみなと;awa-amatsu=安房天津=あわあまつ;awa-kamogawa=安房鴨川=あわかもがわ;kimitsu=君津=きみつ;aohori=青堀=あおほり;onuki=大貫=おおぬき;sanukimachi=佐貫町=さぬきまち;kazusa-minato=上総湊=かずさみなと;takeoka=竹岡=たけおか;hamakanaya=浜金谷=はまかなや;hota=保田=ほた;awa-katsuyama=安房勝山=あわかつやま;iwai=岩井=いわい;tomiura=富浦=とみうら;nako-funagata=那古船形=なこふながた;tateyama=館山=たてやま;kokonoe=九重=ここのえ;chikura=千倉=ちくら;chitose=千歳=ちとせ;minamihara=南三原=みなみはら;wadaura=和田浦=わだうら;emi=江見=えみ;futomi=太海=ふとみ;sagamiko=相模湖=さがみこ;fujino=藤野=ふじの;yako=矢向=やこう;kashimada=鹿島田=かしまだ;hirama=平間=ひらま;mukaigawara=向河原=むかいがわら;tsudayama=津田山=つだやま;kuji=久地=くじ;shukugawara=宿河原=しゅくがわら;nakanoshima=中野島=なかのしま;inagi-naganuma=稲城長沼=いなぎながぬま;minami-tama=南多摩=みなみたま;nishifu=西府=にしふ;yaho=谷保=やほ;yagawa=矢川=やがわ;nishi-kunitachi=西国立=にしくにたち;moro=毛呂=もろ;ogose-jr=越生=おごせ;myokaku=明覚=みょうかく;ogawamachi-jr=小川町=おがわまち;takezawa=竹沢=たけざわ;orihara=折原=おりはら;yodo=用土=ようど;matsuhisa=松久=まつひさ;kodama=児玉=こだま;tansho=丹荘=たんしょう;gunma-fujioka=群馬藤岡=ぐんまふじおか;kita-fujioka=北藤岡=きたふじおか",
+      "ryutsu-center=流通センター=りゅうつうせんたー;showajima=昭和島=しょうわじま;seibijo=整備場=せいびじょう;shin-seibijo=新整備場=しんせいびじょう;haneda-t1=羽田空港第1ターミナル=はねだくうこうだいいちたーみなる;haneda-t2=羽田空港第2ターミナル=はねだくうこうだいにたーみなる;nishi-hanyu=西羽生=にしはにゅう;shingo-ch=新郷=しんごう;bushu-araki=武州荒木=ぶしゅうあらき;higashi-gyoda=東行田=ひがしぎょうだ;gyodashi=行田市=ぎょうだし;mochida=持田=もちだ;socio=ソシオ流通センター=そしおりゅうつうせんたー;kami-kumagaya=上熊谷=かみくまがや;ishihara=石原=いしはら;hirose-yacho=ひろせ野鳥の森=ひろせやちょうのもり;oaso=大麻生=おおあそう;aketo=明戸=あけと;takekawa=武川=たけかわ;nagata-ch=永田=ながた;fukaya-hanazono=ふかや花園=ふかやはなぞの;omaeda=小前田=おまえだ;hagure=波久礼=はぐれ;higuchi-ch=樋口=ひぐち;nogami=野上=のがみ;nagatoro=長瀞=ながとろ;kami-nagatoro=上長瀞=かみながとろ;oyahana=親鼻=おやはな;minano=皆野=みなの;wachido-kuroya=和銅黒谷=わどうくろや;onohara=大野原=おおのはら;chichibu=秩父=ちちぶ;ohanabatake=御花畑=おはなばたけ;kagemori=影森=かげもり;urayamaguchi=浦山口=うらやまぐち;bushu-nakagawa=武州中川=ぶしゅうなかがわ;bushu-hino=武州日野=ぶしゅうひの;shiroku=白久=しろく;mitsumineguchi=三峰口=みつみねぐち;minami-takasaki=南高崎=みなみたかさき;sano-watashi=佐野のわたし=さののわたし;negoya=根小屋=ねごや;takasaki-shodai=高崎商科大学前=たかさきしょうかだいがくまえ;yamana=山名=やまな;nishi-yamana=西山名=にしやまな;maniwa=馬庭=まにわ;yoshii=吉井=よしい;nishi-yoshii=西吉井=にしよしい;joshu-shinya=上州新屋=じょうしゅうしんや;joshu-fukushima=上州福島=じょうしゅうふくしま;higashi-tomioka=東富岡=ひがしとみおか;tomioka=富岡=とみおか;nishi-tomioka=西富岡=にしとみおか;joshu-nanokaichi=上州七日市=じょうしゅうなのかいち;joshu-ichinomiya=上州一ノ宮=じょうしゅういちのみや;kannohara=神農原=かんのうはら;nanjai=南蛇井=なんじゃい;shimonita=下仁田=しもにた;chuo-maebashi=中央前橋=ちゅうおうまえばし;joto=城東=じょうとう;mitsumata=三俣=みつまた;katakai=片貝=かたかい;kamiizumi=上泉=かみいずみ;akasaka-jomo=赤坂=あかさか;shinzo-kekkan=心臓血管センター=しんぞうけっかんせんたー;egi=江木=えぎ;ogo=大胡=おおご;higoshi=樋越=ひごし;kitahara=北原=きたはら;araya-jomo=新屋=あらや;kasukawa=粕川=かすかわ;zen=膳=ぜん;niisato=新里=にいさと;niikawa=新川=にいかわ;higashi-niikawa=東新川=ひがしにいかわ;kiryu-kyujo=桐生球場前=きりゅうきゅうじょうまえ;tennojuku=天王宿=てんのうじゅく;fujiyama-shita=富士山下=ふじやました;maruyama-shita=丸山下=まるやました;nishi-kiryu=西桐生=にしきりゅう;mizunuma=水沼=みずぬま;kamikanbai=上神梅=かみかんばい;onaka=小中=おなか;undokoen=運動公園=うんどうこうえん;omama=大間々=おおまま;godo=神戸=ごうど;sori=沢入=そうり;haramuko=原向=はらむこう;tsudo=通洞=つうどう;ashio=足尾=あしお;mato=間藤=まと",
+      "shimodate-niko=下館二高前=しもだてにこうまえ;orimoto=折本=おりもと;higuchi-mo=ひぐち=ひぐち;kugeta=久下田=くげた;terauchi=寺内=てらうち;mooka=真岡=もおか;kita-mooka=北真岡=きたもおか;nishidai-mo=西田井=にしだい;kitayama=北山=きたやま;masiko=益子=ましこ;nanai=七井=なない;tadara=多田羅=ただら;ichihana=市塙=いちはな;sasaharada=笹原田=ささはらだ;tenyaba=天矢場=てんやば;motegi=茂木=もてぎ;nishi-toride=西取手=にしとりで;terahara=寺原=てらはら;shin-toride=新取手=しんとりで;yumemino=ゆめみ野=ゆめみの;inatoi=稲戸井=いなとい;togashira=戸頭=とがしら;minami-moriya=南守谷=みなみもりや;shin-moriya=新守谷=しんもりや;koginu=小絹=こぎぬ;mitsukaido=水海道=みつかいどう;kita-mitsukaido=北水海道=きたみつかいどう;nakatsuma=中妻=なかつま;mitsuma=三妻=みつま;minami-ishige=南石下=みなみいしげ;ishige=石下=いしげ;tamamura=玉村=たまむら;munemichi=宗道=むねみち;shimotsuma=下妻=しもつま;daiho=大宝=だいほう;tobanoe=騰波ノ江=とばのえ;kuroko=黒子=くろこ;otago=大田郷=おおたごう;sanuki=佐貫=さぬき;iriji=入地=いりじ;ryugasaki-shi=竜ヶ崎=りゅうがさき;higashi-mito=東水戸=ひがしみと;tsunezumi=常澄=つねずみ;oarai=大洗=おおあらい;hinuma=涸沼=ひぬま;kashima-asahi=鹿島旭=かしまあさひ;tokushuku=徳宿=とくしゅく;shin-hokota=新鉾田=しんほこた;kitaura-kohan=北浦湖畔=きたうらこはん;taiyo=大洋=たいよう;kashima-ono=鹿島大野=かしまおおの;chojagahama=長者ヶ浜潮騒はまなす公園前=ちょうじゃがはましおさいはまなすこうえんまえ;koyadai=荒野台=こうやだい;koki-mae=工機前=こうきまえ;kaneage=金上=かねあげ;nakane=中根=なかね;tonoyama=殿山=とのやま;hiraiso=平磯=ひらいそ;minohama-gakuen=美乃浜学園=みのはまがくえん;isozaki=磯崎=いそざき;ajigaura=阿字ヶ浦=あじがうら;nakanocho=仲ノ町=なかのちょう;kannon=観音=かんのん;moto-choshi=本銚子=もとちょうし;kasagami-kurohae=笠上黒生=かさがみくろはえ;nishi-ashikajima=西海鹿島=にしあしかじま;ashikajima=海鹿島=あしかじま;kimigahama=君ヶ浜=きみがはま;inubo=犬吠=いぬぼう;tokawa=外川=とかわ;nishi-ohara=西大原=にしおおはら;kazusa-azuma=上総東=かずさあずま;nittano=新田野=にったの;kuniyoshi=国吉=くによし;kazusa-nakagawa=上総中川=かずさなかがわ;shiromigaoka=城見ヶ丘=しろみがおか;otaki=大多喜=おおたき;koyamatsu=小谷松=こやまつ;higashi-somoto=東総元=ひがしそうもと;kugahara-is=久我原=くがはら;somoto=総元=そうもと;nishihata=西畑=にしはた;kazusa-nakano=上総中野=かずさなかの;kazusa-murakami=上総村上=かずさむらかみ;amaariki=海士有木=あまありき;kazusa-mitsumata=上総三又=かずさみつまた;kazusa-yamada=上総山田=かずさやまだ;kofudai=光風台=こうふうだい;umadate=馬立=うまだて;kazusa-ushiku=上総牛久=かずさうしく;kazusa-kawama=上総川間=かずさかわま;kazusa-tsurumai=上総鶴舞=かずさつるまい;kazusa-kubo=上総久保=かずさくぼ;takataki=高滝=たかたき;satomi=里見=さとみ;itabu=飯給=いたぶ;tsukizaki=月崎=つきざき;okubo-kom=大久保=おおくぼ;yorokeikoku=養老渓谷=ようろうけいこく;kotani=幸谷=こうや;kogane-joshi=小金城趾=こがねじょうし;hiregasaki=鰭ヶ崎=ひれがさき;heiwadai-ryu=平和台=へいわだい;nagareyama=流山=ながれやま;chiku-center=地区センター=ちくせんたー;koen-yaman=公園=こうえん;joshidai=女子大=じょしだい;chugakko=中学校=ちゅうがっこう;ino-yaman=井野=いの;shibayama-chiyoda=芝山千代田=しばやまちよだ;kami-hongo=上本郷=かみほんごう;matsudo-shinden=松戸新田=まつどしんでん;minoridai=みのり台=みのりだい;yahashira=八柱=やばしら;tokiwadaira=常盤平=ときわだいら;goko=五香=ごこう;motoyama=元山=もとやま;kunugiyama=くぬぎ山=くぬぎやま;kita-hatsutomi=北初富=きたはつとみ;hatsutomi=初富=はつとみ;kamagaya-daibutsu=鎌ヶ谷大仏=かまがやだいぶつ;futawa-mukodai=二和向台=ふたわむこうだい;misaki=三咲=みさき;takinofudo=滝不動=たきのふどう;takane-kodan=高根公団=たかねこうだん;takane-kido=高根木戸=たかねきど;narashino=習志野=ならしの;yakuendai=薬園台=やくえんだい;maebara=前原=まえばら;shin-tsudanuma=新津田沼=しんつだぬま"
+    ].join(";");
+    /* 路線データ（第2段階追加分） */
+    const LINES_EXTRA = [
+      ["mito-line","jr","水戸線","#00B261",0,"oyama,2.2,3 odabayashi,2.6,3 yuki,2.3,3 tamado,2.3,3 shimodate,3.7,4 niihari,3.2,3 yamato-mito,3.1,3 iwase,2.4,3 haguro,2.6,3 fukuhara,2.9,3 inada,2.6,3 kasama,3.3,4 shishido,3.2,3 tomobe,0,0"],
+      ["suigun","jr","水郡線","#F0862B",0,"mito,1.8,2 hitachi-aoyagi,1.6,2 hitachi-tsuda,1.4,2 godai,1.6,2 shimo-sugaya,1.2,2 naka-sugaya,0.9,1 kami-sugaya,1.9,2 hitachi-konos,2.7,3 urizura,2.3,3 shizu-sui,2.5,3 hitachi-omiya,2.4,3 tamagawamura,2.2,3 nogamihara,2.0,2 yamagatajuku,2.5,3 naka-funyu,2.4,3 shimo-ogawa,2.8,3 saigane,2.4,3 kami-ogawa,2.6,3 fukuroda,2.8,3 hitachi-daigo,3.1,4 shimonomiya,0,0"],
+      ["suigun-branch","jr","水郡線（永幸支線）","#F0862B",0,"kami-sugaya,1.1,2 minami-sakaide,1.3,2 nukada,1.5,2 kawai-sui,1.4,2 yatada,1.3,2 nakatoyo,0,0"],
+      ["nikko-line","jr","日光線","#7DBB00",0,"utsunomiya,2.6,3 tsuruda,3.2,3 kanuma,4.6,5 fumoto,3.4,4 shimotsuke-osawa,3.1,4 imaichi,1.8,2 nikko,0,0"],
+      ["karasuyama","jr","烏山線","#8F7A4F",0,"hoshakuji,1.7,2 shimotsuke-hanaoka,2.3,3 niita,1.9,2 konoyama,1.9,2 ogane,2.3,3 kobana,2.2,3 taki-karasu,2.0,2 karasuyama,0,0"],
+      ["ryomo","jr","両毛線","#00B261",0,"oyama,2.6,3 omoigawa,3.4,4 tochigi,2.1,3 ohirashita,2.8,3 iwafune,3.3,4 sano,3.7,4 tomita,1.9,2 ashikaga-fp,1.2,2 ashikaga,2.3,3 yamamae,2.3,3 omata,3.5,4 kiryu,1.9,2 shimo-shinden,1.7,2 aioi,2.4,3 iwajuku,3.3,4 kunisada,3.2,4 isesaki,3.6,4 komagata,2.9,3 maebashi-oshima,2.5,3 maebashi,2.7,3 shin-maebashi,0,0"],
+      ["agatsuma","jr","吾妻線","#009AD6",0,"shibukawa,2.2,3 kanashima,2.3,3 ubashima,1.9,2 onogami,1.8,2 onogami-onsen,1.6,2 ichishiro,2.0,2 nakanojo,3.3,4 gunma-haramachi,2.7,3 gobara,2.4,3 yagura,2.3,3 iwashima,3.0,4 kawarayu-onsen,2.9,3 naganohara-kusatsuguchi,2.6,3 gunma-otsu,2.4,3 haneo,2.2,3 fukurogura,2.0,2 manza-kazawaguchi,2.1,3 omae,0,0"],
+      ["joetsu","jr","上越線","#27408B",0,"takasaki,1.8,2 takasaki-tonyamachi,1.7,2 ino,2.7,3 shin-maebashi,2.9,3 gunma-soja,2.5,3 yagihara,3.0,3 shibukawa,3.4,4 shikishima,2.6,3 tsukuda,2.4,3 iwamoto-gu,3.3,4 numata,3.8,4 gokan,3.2,4 kamimoku,3.6,4 minakami,0,0"],
+      ["shinetsu","jr","信越本線","#7DBB00",0,"takasaki,2.0,2 kita-takasaki,2.3,3 toyooka-daruma,2.2,3 gunma-yawata,3.4,4 annaka,3.9,4 isobe,4.1,5 matsuida,3.1,4 nishi-matsuida,2.4,3 yokokawa,0,0"],
+      ["hachiko-north","jr","八高線（高麗川〜倉賀野）","#8F7A4F",0,"komagawa,2.4,3 moro,1.9,2 ogose-jr,2.2,3 myokaku,2.4,3 ogawamachi-jr,2.6,3 takezawa,2.3,3 orihara,2.7,3 yorii,2.3,3 yodo,2.2,3 matsuhisa,2.3,3 kodama,2.6,3 tansho,2.5,3 gunma-fujioka,2.9,3 kita-fujioka,2.7,3 kuragano,0,0"],
+      ["kururi","jr","久留里線","#009944",0,"kisarazu,1.6,2 gion,1.4,2 kazusa-kiyokawa,1.5,2 higashi-kiyokawa,1.7,2 yokota,1.5,2 higashi-yokota,1.4,2 makuta,2.2,3 shimogori,2.3,3 obitsu,2.4,3 tawarada,2.2,3 kururi,2.5,3 hirayama,2.3,3 kazusa-matsuoka,2.6,3 kazusa-kameyama,0,0"],
+      ["narita-main","jr","成田線","#00B261",0,"sakura,3.9,4 shisui,6.6,7 narita,3.9,4 oto,3.4,4 shimosa-kozaki,3.1,3 namegawa,2.9,3 kuzumi,2.7,3 shimosa-manzaki,3.3,4 shimosa-tachibana,3.0,3 sawara,3.4,4 katori,2.9,3 suigo,2.6,3 omigawa,2.8,3 sasagawa,3.2,4 shimosa-toyosato,3.0,3 shiishiba,2.9,3 matsugishi,1.8,2 choshi,0,0"],
+      ["tokyo-monorail","tokyo-mono","東京モノレール羽田空港線","#00418E",0,"hamamatsucho,3.2,4 tennozu-isle,4.1,5 oi-keibajo-mae,1.9,2 ryutsu-center,2.4,3 showajima,1.9,2 seibijo,2.3,3 tenku-bashi,1.7,2 haneda-t3,1.9,2 shin-seibijo,1.7,2 haneda-t1,1.3,2 haneda-t2,0,0"],
+      ["chichibu-main","chichibu","秩父本線","#00418E",0,"hanyu,1.6,2 nishi-hanyu,1.4,2 shingo-ch,2.0,3 bushu-araki,2.1,3 higashi-gyoda,1.9,2 gyodashi,1.8,2 mochida,2.0,3 socio,1.9,2 kumagaya,1.4,2 kami-kumagaya,1.3,2 ishihara,2.2,3 hirose-yacho,2.0,3 oaso,2.3,3 aketo,2.1,3 takekawa,2.2,3 nagata-ch,2.4,3 fukaya-hanazono,2.3,3 omaeda,2.2,3 yorii,2.5,3 hagure,2.1,3 higuchi-ch,2.2,3 nogami,2.0,3 nagatoro,1.8,2 kami-nagatoro,1.7,2 oyahana,1.9,2 minano,2.1,3 wachido-kuroya,2.2,3 onohara,2.0,3 chichibu,1.9,2 ohanabatake,1.8,2 kagemori,2.4,3 urayamaguchi,2.6,3 bushu-nakagawa,2.5,3 bushu-hino,2.4,3 shiroku,2.6,3 mitsumineguchi,0,0"],
+      ["joshin-line","joshin","上信線","#F8B500",0,"takasaki,0.9,1 minami-takasaki,1.5,2 sano-watashi,1.6,2 negoya,1.7,2 takasaki-shodai,1.8,2 yamana,1.9,2 nishi-yamana,1.7,2 maniwa,2.0,3 yoshii,1.9,2 nishi-yoshii,1.8,2 joshu-shinya,2.0,3 joshu-fukushima,2.1,3 higashi-tomioka,1.9,2 tomioka,1.6,2 nishi-tomioka,1.7,2 joshu-nanokaichi,1.8,2 joshu-ichinomiya,2.0,3 kannohara,2.2,3 nanjai,2.4,3 shimonita,0,0"],
+      ["jomo-line","jomo","上毛線","#E60012",0,"chuo-maebashi,1.0,1 joto,0.9,1 mitsumata,1.1,2 katakai,1.2,2 kamiizumi,1.3,2 akasaka-jomo,1.4,2 shinzo-kekkan,1.5,2 egi,1.6,2 ogo,1.8,2 higoshi,1.7,2 kitahara,1.6,2 araya-jomo,1.7,2 kasukawa,1.9,2 zen,1.8,2 niisato,1.9,2 niikawa,1.7,2 higashi-niikawa,1.8,2 akagi,2.0,3 kiryu-kyujo,1.9,2 tennojuku,1.8,2 fujiyama-shita,1.9,2 maruyama-shita,1.7,2 nishi-kiryu,0,0"],
+      ["watarase-line","watarase","わたらせ渓谷線","#009944",0,"kiryu,1.9,2 aioi,2.3,3 mizunuma,2.5,3 kamikanbai,2.2,3 onaka,2.0,3 undokoen,1.8,2 omama,2.6,3 godo,2.9,4 sori,2.7,3 haramuko,2.5,3 tsudo,2.4,3 ashio,2.6,3 mato,0,0"],
+      ["mooka-line","mooka","真岡線","#E60012",0,"shimodate,1.6,2 shimodate-niko,1.5,2 orimoto,1.9,2 higuchi-mo,2.0,3 kugeta,2.1,3 terauchi,2.0,3 mooka,1.9,2 kita-mooka,1.8,2 nishidai-mo,2.0,3 kitayama,2.1,3 masiko,2.2,3 nanai,2.0,3 tadara,2.1,3 ichihana,2.0,3 sasaharada,1.9,2 tenyaba,2.0,3 motegi,0,0"],
+      ["kanto-joso","kanto","常総線","#00418E",0,"toride,1.3,2 nishi-toride,1.1,2 terahara,1.2,2 shin-toride,1.3,2 yumemino,1.4,2 inatoi,1.5,2 togashira,1.6,2 minami-moriya,1.7,2 moriya,1.5,2 shin-moriya,1.6,2 koginu,2.4,3 mitsukaido,2.2,3 kita-mitsukaido,1.9,2 nakatsuma,1.8,2 mitsuma,1.9,2 minami-ishige,2.0,3 ishige,2.1,3 tamamura,2.0,3 munemichi,2.2,3 shimotsuma,2.3,3 daiho,2.1,3 tobanoe,2.0,3 kuroko,2.2,3 otago,2.3,3 shimodate,0,0"],
+      ["kanto-ryugasaki","kanto","竜ヶ崎線","#00418E",0,"sanuki,2.0,3 iriji,2.5,3 ryugasaki-shi,0,0"],
+      ["kashima-rinkai-line","kashima-rinkai","大洗鹿島線","#00418E",0,"mito,3.8,4 higashi-mito,3.4,4 tsunezumi,3.0,4 oarai,3.2,4 hinuma,3.5,4 kashima-asahi,3.3,4 tokushuku,3.1,4 shin-hokota,3.4,4 kitaura-kohan,3.2,4 taiyo,3.3,4 kashima-ono,3.5,4 chojagahama,3.0,4 koyadai,3.2,4 kashima-stadium,2.9,3 kashimajingu,0,0"],
+      ["hitachinaka-line","hitachinaka","湊線","#009AD6",0,"katsuta,1.3,2 koki-mae,1.2,2 kaneage,1.4,2 nakane,1.5,2 tonoyama,1.4,2 hiraiso,1.6,2 minohama-gakuen,1.5,2 isozaki,1.4,2 ajigaura,0,0"],
+      ["choshi-line","choshi","銚子電気鉄道線","#E60012",0,"choshi,0.5,1 nakanocho,0.7,1 kannon,0.6,1 moto-choshi,0.8,2 kasagami-kurohae,0.7,1 nishi-ashikajima,0.8,2 ashikajima,0.7,1 kimigahama,0.8,2 inubo,0.9,2 tokawa,0,0"],
+      ["isumi-line","isumi","いすみ鉄道線","#F8B500",0,"ohara,1.5,2 nishi-ohara,1.6,2 kazusa-azuma,1.8,2 nittano,1.9,2 kuniyoshi,2.0,3 kazusa-nakagawa,1.8,2 shiromigaoka,1.7,2 otaki,1.6,2 koyamatsu,1.5,2 higashi-somoto,1.7,2 kugahara-is,1.6,2 somoto,1.5,2 nishihata,1.7,2 kazusa-nakano,0,0"],
+      ["kominato-line","kominato","小湊鉄道線","#009944",0,"goi,2.0,3 kazusa-murakami,1.9,2 amaariki,2.1,3 kazusa-mitsumata,2.0,3 kazusa-yamada,2.2,3 kofudai,2.1,3 umadate,2.3,3 kazusa-ushiku,2.4,3 kazusa-kawama,2.2,3 kazusa-tsurumai,2.3,3 kazusa-kubo,2.1,3 takataki,2.2,3 satomi,2.4,3 itabu,2.3,3 tsukizaki,2.2,3 okubo-kom,2.3,3 yorokeikoku,2.4,3 kazusa-nakano,0,0"],
+      ["ryutetsu-line","ryutetsu","流山線","#00418E",0,"mabashi,1.7,2 kotani,1.5,2 kogane-joshi,1.6,2 hiregasaki,1.5,2 heiwadai-ryu,1.6,2 nagareyama,0,0"],
+      ["yaman-line","yaman","ユーカリが丘線","#009944",1,"yukarigaoka,0.5,1 chiku-center,0.6,1 koen-yaman,0.5,1 joshidai,0.6,1 chugakko,0.5,1 ino-yaman,0.6,1"],
+      ["shibayama-line","shibayama","芝山鉄道線","#009944",0,"higashi-narita,2.2,3 shibayama-chiyoda,0,0"],
+      ["keisei-matsudo","keisei","松戸線","#E60012",0,"matsudo,0.9,1 kami-hongo,0.8,1 matsudo-shinden,0.9,1 minoridai,0.8,1 yahashira,1.1,2 tokiwadaira,1.2,2 goko,1.3,2 motoyama,1.1,2 kunugiyama,1.2,2 kita-hatsutomi,1.3,2 shin-kamagaya,1.2,2 hatsutomi,1.1,2 kamagaya-daibutsu,1.2,2 futawa-mukodai,1.1,2 misaki,1.2,2 takinofudo,1.3,2 takane-kodan,1.1,2 takane-kido,1.2,2 kita-narashino,1.3,2 narashino,1.1,2 yakuendai,1.2,2 maebara,1.3,2 shin-tsudanuma,1.4,2 keisei-tsudanuma,0,0"]
+    ];
+    /* コンパクト表現 → データセットへ展開 */
+    function buildStations(){
+      const out = {};
+      for (const src of [STN1, STN2, STN3, STN4, STN5]){
+        for (const ent of src.split(";")){
+          if (!ent) continue;
+          const p = ent.split("=");
+          out[p[0]] = { name:p[1]||p[0], kana:p[2]||"" };
+        }
+      }
+      return out;
+    }
+    function buildLines(){
+      const all = [].concat(LINES_JR, LINES_METRO, LINES_TOKYU, LINES_ODAKYU_KEIO, LINES_SEIBU_TOBU, LINES_KEIKYU_KEISEI, LINES_OTHER, LINES_EXTRA);
+      return all.map(L => ({
+        id:L[0], op:L[1], name:L[2], color:L[3], loop:!!L[4],
+        stops: L[5].trim().split(/\s+/).map(tok => { const p = tok.split(","); return [p[0], +p[1]||0, +p[2]||0]; })
+      }));
+    }
+    const SAMPLE_DATA = (() => {
+      const jr = OPS.jr;
+      return {
+        meta: { name:"関東エリア路線網", version:"2.1.0", source:"builtin-kanto",
+                note:"関東1都6県のJR・地下鉄・大手私鉄・地方私鉄・モノレール等を収録したデータ。駅間距離・所要時間は概算、運賃・定期代は各社の公表運賃表に基づく近似値です。実際の運賃・時刻は各事業者の案内で確認してください。",
+                notCovered: NOT_COVERED },
+        stations: buildStations(),
+        lines: buildLines(),
+        operators: OPS,
+        discounts: DISCOUNTS,
+        specialFares: SPECIAL_FARES,
+        fareTable: jr.table.map(r => ({ maxKm:r[0], fare:r[1] })),
+        passTable: jr.pass.table.map(r => ({ maxKm:r[0], commuter:r[1], student:r[2] })),
+        passRules: { monthsFactor: { "1":jr.months[0], "3":jr.months[1], "6":jr.months[2] } }
+      };
+    })();
 
     const TEMPLATE_DATA = {
-      meta: { name: "マイオリジナル路線網", version: "0.1.0", source: "template",
-              note: "テンプレート。駅と路線を書き換えて読み込んでください。" },
+      meta: { name:"マイオリジナル路線網", version:"0.1.0", source:"template",
+              note:"テンプレート。駅と路線を書き換えて読み込んでください。" },
       stations: {
         alpha:{name:"アルファ",kana:"あるふぁ"}, beta:{name:"ベータ",kana:"べーた"},
         gamma:{name:"ガンマ",kana:"がんま"}, delta:{name:"デルタ",kana:"でるた"}
       },
+      operators: {
+        demo:{ name:"サンプル鉄道", color:"#0071e3", date:"2025-04-01", src:"テンプレート用サンプル運賃表",
+          table:[[3,150,160],[6,180,190],[10,210,220],[9999,300,310]],
+          pass:{ c:26, s:10 }, months:[1,2.85,5.42], detour:"自社線内のみ有効", through:"他社とは合算" }
+      },
+      discounts: [],
+      specialFares: [],
       lines: [
-        { id:"line1", name:"サンプル線", color:"#0071e3", loop:false,
+        { id:"line1", op:"demo", name:"サンプル線", color:"#0071e3", loop:false,
           stops:[["alpha",2.0,3],["beta",3.5,4],["gamma",2.5,3],["delta",0,0]] }
       ],
       fareTable: [ {maxKm:3,fare:150},{maxKm:6,fare:180},{maxKm:10,fare:210},{maxKm:9999,fare:300} ],
       passTable: [ {maxKm:3,commuter:5000,student:2100},{maxKm:9999,commuter:9000,student:3800} ],
       passRules: { monthsFactor: { "1":1, "3":2.85, "6":5.42 } }
     };
-
+    /*__DATA_END__*/
     /* ================================================================
        GlassTransitAPI ― 独自API層
-       UIはこのオブジェクトだけを呼ぶ。サーバー移植時はこの境界を
-       HTTP API 化する想定。
+       UIはこのオブジェクトだけを呼ぶ。運賃は経路を事業者ごとに分割し、
+       各社の基準（運賃表・特定区間・乗継割引）で計算して内訳を返す。
        ================================================================ */
     const GlassTransitAPI = (() => {
       let DB = null;
-      let graph = new Map();     // stationId -> [{to, lineId, km, minutes}]
-      let edgeMap = new Map();   // "a|b" -> [{lineId, km, minutes}]
+      let graph = new Map();
+      let edgeMap = new Map();
       let lineById = new Map();
+      const jrBasisCache = new Map();
 
       const pairKey = (a,b) => a < b ? a+"|"+b : b+"|"+a;
       const round1 = n => Math.round(n*10)/10;
+      const round10 = n => Math.round(n/10)*10;
+
+      function ensureOperators(){
+        if (!DB.operators || !Object.keys(DB.operators).length){
+          DB.operators = { legacy:{ name:"（旧形式データ）", color:"#888888", date:"-", src:"データ内の単一運賃表",
+            table: DB.fareTable.map(r => [r.maxKm, r.fare, r.fare]),
+            pass:{ table: DB.passTable.map(r => [r.maxKm, r.commuter, r.student]) },
+            months:[1, (DB.passRules&&DB.passRules.monthsFactor&&DB.passRules.monthsFactor["3"])||2.85, (DB.passRules&&DB.passRules.monthsFactor&&DB.passRules.monthsFactor["6"])||5.42],
+            detour:"要確認", through:"他社とは合算" } };
+          for (const l of DB.lines) if (!l.op) l.op = "legacy";
+        }
+        for (const l of DB.lines){
+          if (!l.op || !DB.operators[l.op]) l.op = Object.keys(DB.operators)[0];
+        }
+        if (!Array.isArray(DB.discounts)) DB.discounts = [];
+        if (!Array.isArray(DB.specialFares)) DB.specialFares = [];
+      }
+      function opOf(lineId){ const l = lineById.get(lineId); return l ? (l.op || "legacy") : "legacy"; }
+      function opInfo(opId){ return DB.operators[opId] || { name:opId, table:[], pass:{ c:26, s:10 }, months:[1,2.85,5.42] }; }
 
       function rebuild(){
+        ensureOperators();
+        jrBasisCache.clear();
         graph = new Map(); edgeMap = new Map(); lineById = new Map();
         for (const id of Object.keys(DB.stations)) graph.set(id, []);
         for (const line of DB.lines){
@@ -721,6 +1120,7 @@
           for (const [s1, s2] of edges){
             const km = +s1[1], minutes = +s1[2];
             if (!graph.has(s1[0]) || !graph.has(s2[0])) continue;
+            if (s1[0] === s2[0]) continue;
             graph.get(s1[0]).push({ to:s2[0], lineId:line.id, km, minutes });
             graph.get(s2[0]).push({ to:s1[0], lineId:line.id, km, minutes });
             const k = pairKey(s1[0], s2[0]);
@@ -730,14 +1130,28 @@
         }
       }
 
-      function setDataset(data){
-        DB = data; rebuild();
-      }
+      function setDataset(data){ DB = data; rebuild(); }
       function getDataset(){ return DB; }
       function getDatasetInfo(){
-        let segs = 0; for (const v of edgeMap.values()) segs += 1;
         return { name: DB.meta.name, version: DB.meta.version, source: DB.meta.source, note: DB.meta.note,
-                 stations: Object.keys(DB.stations).length, lines: DB.lines.length, segments: segs };
+                 stations: Object.keys(DB.stations).length, lines: DB.lines.length,
+                 segments: edgeMap.size, operators: Object.keys(DB.operators||{}).length };
+      }
+      function getCoverage(){
+        const stByOp = {};
+        for (const line of DB.lines){
+          const set = stByOp[line.op] || (stByOp[line.op] = new Set());
+          for (const s of line.stops) set.add(s[0]);
+        }
+        const ops = [];
+        for (const [id, op] of Object.entries(DB.operators||{})){
+          ops.push({ id, name:op.name, src:op.src||"", date:op.date||"", detour:op.detour||"", through:op.through||"",
+                     lines: DB.lines.filter(l => l.op === id).length,
+                     stations: stByOp[id] ? stByOp[id].size : 0 });
+        }
+        ops.sort((a,b) => b.lines - a.lines);
+        return { operators: ops, notCovered: (DB.meta && DB.meta.notCovered) || [],
+                 stations: Object.keys(DB.stations).length, lines: DB.lines.length };
       }
 
       /* --- 駅検索 --- */
@@ -764,33 +1178,122 @@
         return [...set].map(lid => lineById.get(lid)).filter(Boolean);
       }
 
-      /* --- 経路探索（ダイクストラ：駅×到着路線の状態空間で探索し、乗換にペナルティを与える） --- */
-      function dijkstra(src, dst, costKey, bannedNodes, bannedEdges){
+      /* --- 運賃計算（事業者別） --- */
+      function tableFare(op, km, type){
+        const rows = op.table || [];
+        for (const r of rows) if (km <= r[0]) return type === "ticket" ? r[2] : r[1];
+        const last = rows[rows.length-1];
+        return last ? (type === "ticket" ? last[2] : last[1]) : 0;
+      }
+      function childFare(adult, type){ return type === "ticket" ? Math.ceil(adult/2/10)*10 : Math.ceil(adult/2); }
+      function segFare(opId, km, opts){
+        opts = opts || {};
+        if (km <= 0) return 0;
+        const op = opInfo(opId);
+        let f = tableFare(op, km, opts.type || "ic");
+        if (opts.child) f = childFare(f, opts.type || "ic");
+        return f;
+      }
+      function specialFare(opId, fromId, toId, opts){
+        for (const sf of (DB.specialFares||[])){
+          if (sf[0] === opId && ((sf[1] === fromId && sf[2] === toId) || (sf[1] === toId && sf[2] === fromId))){
+            let f = (opts && opts.type === "ticket") ? sf[4] : sf[3];
+            if (opts && opts.child) f = childFare(f, opts.type || "ic");
+            return { fare:f, note:sf[5]||"特定区間運賃" };
+          }
+        }
+        return null;
+      }
+      /* JR大都市近郊区間方式の基準キロ：JR線内だけでの最短経路の営業キロ（キャッシュ付き） */
+      function jrBasisKm(fromId, toId){
+        const k = pairKey(fromId, toId);
+        if (jrBasisCache.has(k)) return jrBasisCache.get(k);
+        const r = dijkstra(fromId, toId, "km", null, null, "jr");
+        const v = r ? r.totalKm : null;
+        jrBasisCache.set(k, v);
+        return v;
+      }
+      /* 経路（legs）を事業者ごとにまとめ、各社の基準で計算して内訳を返す。
+         表示する距離は常にその経路自身の実乗車距離。JR区間だけは近郊区間方式で
+         JR線内の最短経路の営業キロを運賃計算の基準にし、根拠を note に明示する。 */
+      function fareBreakdown(route, opts){
+        opts = opts || {};
+        const groups = [];
+        for (const leg of route.legs){
+          const op = opOf(leg.lineId);
+          const last = groups[groups.length-1];
+          if (last && last.op === op){
+            last.km = round1(last.km + leg.km); last.to = leg.stations[leg.stations.length-1];
+            last.lines.push(leg.lineId);
+          } else {
+            groups.push({ op, opName: opInfo(op).name, from: leg.stations[0], to: leg.stations[leg.stations.length-1],
+                          km: leg.km, lines:[leg.lineId] });
+          }
+        }
+        let total = 0;
+        for (const g of groups){
+          g.km = round1(g.km);
+          const sp = specialFare(g.op, g.from, g.to, opts);
+          if (sp){
+            g.fare = sp.fare; g.note = sp.note;
+          } else if (g.op === "jr"){
+            const basis = jrBasisKm(g.from, g.to);
+            if (basis != null && basis < g.km - 0.04){
+              g.basisKm = basis;
+              g.fare = segFare(g.op, basis, opts);
+              g.note = "JR大都市近郊区間方式：このJR区間は最短経路の営業キロ " + basis.toFixed(1) + " km で計算（実際の乗車距離 " + g.km.toFixed(1) + " km）。他社区間は各社の実乗車距離で別計算";
+            } else {
+              g.fare = segFare(g.op, g.km, opts);
+            }
+          } else {
+            g.fare = segFare(g.op, g.km, opts);
+          }
+          total += g.fare;
+        }
+        const discounts = [];
+        for (let i=0;i<groups.length-1;i++){
+          for (const d of (DB.discounts||[])){
+            const pair = [groups[i].op, groups[i+1].op];
+            if ((d.a === pair[0] && d.b === pair[1]) || (d.a === pair[1] && d.b === pair[0])){
+              const amt = opts.child ? (d.child != null ? d.child : Math.ceil(d.amt/2/10)*10) : d.amt;
+              discounts.push({ note:d.note || "乗継割引", amt });
+              total -= amt;
+            }
+          }
+        }
+        return { items: groups, discounts, total: Math.max(0, total), type: opts.type || "ic", child: !!opts.child };
+      }
+      function calculateFare(km, opId, opts){ return segFare(opId || "jr", km, opts); }
+
+      /* --- 経路探索（ダイクストラ＋二分ヒープ） --- */
+      function dijkstra(src, dst, costKey, bannedNodes, bannedEdges, opFilter){
         if (!graph.has(src) || !graph.has(dst)) return null;
-        const penalty = costKey === "minutes" ? 3 : 0.001; // 乗換ペナルティ（時間は乗換時間の目安、距離はタイブレーク用）
+        const penalty = costKey === "minutes" ? 3 : costKey === "kmT" ? 3 : 0.001;
+        const edgeCost = e => costKey === "minutes" ? e.minutes : e.km;
         const skey = (st, line) => st + "\u0001" + (line || "");
         const dist = new Map(), prev = new Map(), visited = new Set();
         const startKey = skey(src, null);
         dist.set(startKey, 0);
-        const pq = [[0, src, null]];
+        const heap = [[0, src, null]];
+        const push = item => { heap.push(item); let i = heap.length-1; while (i > 0){ const p = (i-1)>>1; if (heap[p][0] <= heap[i][0]) break; const t = heap[p]; heap[p] = heap[i]; heap[i] = t; i = p; } };
+        const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length){ heap[0] = last; let i = 0; for (;;){ let l = 2*i+1, r = l+1, m = i; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === i) break; const t = heap[m]; heap[m] = heap[i]; heap[i] = t; i = m; } } return top; };
         let goalKey = null;
-        while (pq.length){
-          let bi = 0;
-          for (let i=1;i<pq.length;i++) if (pq[i][0] < pq[bi][0]) bi = i;
-          const [d, u, lineIn] = pq.splice(bi,1)[0];
+        while (heap.length){
+          const [d, u, lineIn] = pop();
           const uk = skey(u, lineIn);
           if (visited.has(uk)) continue;
           visited.add(uk);
           if (u === dst){ goalKey = uk; break; }
           for (const e of (graph.get(u)||[])){
+            if (opFilter && opOf(e.lineId) !== opFilter) continue;
             if (bannedNodes && bannedNodes.has(e.to)) continue;
             if (bannedEdges && bannedEdges.has(u+">"+e.to)) continue;
-            const nd = d + e[costKey] + (lineIn && e.lineId !== lineIn ? penalty : 0);
+            const nd = d + edgeCost(e) + (lineIn && e.lineId !== lineIn ? penalty : 0);
             const vk = skey(e.to, e.lineId);
             if (nd < (dist.get(vk) ?? Infinity)){
               dist.set(vk, nd);
               prev.set(vk, { fromKey:uk, lineId:e.lineId });
-              pq.push([nd, e.to, e.lineId]);
+              push([nd, e.to, e.lineId]);
             }
           }
         }
@@ -823,14 +1326,12 @@
           }
         }
         km = round1(km);
-        minutes += Math.max(0, legs.length - 1) * 3; // 乗換時間の目安（1回3分）を加算
+        minutes += Math.max(0, legs.length - 1) * 3;
         return { from:path[0], to:path[path.length-1], stations:path.slice(), legs,
-                 totalKm:km, totalMinutes:minutes, transfers:Math.max(0, legs.length-1),
-                 fare: calculateFare(km) };
+                 totalKm:km, totalMinutes:minutes, transfers:Math.max(0, legs.length-1), fare:0 };
       }
 
       function pathFromNodes(path){
-        // 連続区間のうち「前のlegと同じ路線」を優先してleg化（乗換最小化の近似）
         const linesUsed = [];
         let prevLine = null;
         for (let i=0;i<path.length-1;i++){
@@ -843,36 +1344,43 @@
         return buildRoute(path, linesUsed);
       }
 
-      /* 乗換回数を抑えた再評価：同じ駅列でも路線割当で変わるため、時間最短路を基本に採用 */
       function findRoutes(fromId, toId, options){
         options = options || {};
         if (fromId === toId) return { error:"出発駅と到着駅が同じです" };
         if (!graph.has(fromId) || !graph.has(toId)) return { error:"駅が見つかりません" };
         const byTime = dijkstra(fromId, toId, "minutes");
-        const byKm = dijkstra(fromId, toId, "km");
         if (!byTime) return { error:"経路が見つかりませんでした" };
+        const byKm = dijkstra(fromId, toId, "km");
+        const byKmT = dijkstra(fromId, toId, "kmT");
         const list = [];
         const seen = new Set();
-        for (const r of [byTime, byKm]){
+        for (const r of [byTime, byKm, byKmT]){
           if (!r) continue;
           const key = r.stations.join(">");
           if (!seen.has(key)){ seen.add(key); list.push(r); }
         }
+        /* 各候補とも、その経路自身の legs から事業者別内訳を計算し、合計をその経路の運賃とする */
+        const fareOpts = { type: options.fareType || "ic", child: !!options.child };
+        for (const r of list){
+          r.breakdown = fareBreakdown(r, fareOpts);
+          r.fare = r.breakdown.total;
+        }
+        /* 基準経路：最短距離の候補（大回りの据え置き運賃・定期差引の基準に使う） */
+        let base = list[0];
+        for (const r of list) if (r.totalKm < base.totalKm) base = r;
+        for (const r of list) r.isFareBasis = (r === base);
+        const bd = base.breakdown;
         const sort = options.sort || "time";
         list.sort((a,b) =>
           sort === "fare" ? (a.fare - b.fare || a.totalMinutes - b.totalMinutes) :
           sort === "transfer" ? (a.transfers - b.transfers || a.totalMinutes - b.totalMinutes) :
           (a.totalMinutes - b.totalMinutes || a.fare - b.fare));
-        // 近郊区間方式：運賃は実際に乗る経路ではなく発着間の最短経路キロで統一する
-        const shortestKm = byKm ? byKm.totalKm : byTime.totalKm;
-        const shortestFare = calculateFare(shortestKm);
-        for (const r of list) r.fare = shortestFare;
-        return { routes:list, shortestKm, shortestFare };
+        return { routes:list, shortestKm: base.totalKm, shortestFare: bd.total, fareBreakdown: bd };
       }
 
-      /* --- 大回り：Yen の K 最短単純路 → 長い順に候補化 --- */
+      /* --- 大回り：JR線内のみで Yen の K 最短単純路 → 長い順に候補化 --- */
       function kShortestPaths(src, dst, K, costKey){
-        const first = dijkstra(src, dst, costKey);
+        const first = dijkstra(src, dst, costKey, null, null, "jr");
         if (!first) return [];
         const A = [first.stations]; const results = [first]; const candidates = [];
         const pathKey = p => p.join(">");
@@ -888,7 +1396,7 @@
               }
             }
             const bannedNodes = new Set(rootPath.slice(0,-1));
-            const spurRoute = dijkstra(spur, dst, costKey, bannedNodes, bannedEdges);
+            const spurRoute = dijkstra(spur, dst, costKey, bannedNodes, bannedEdges, "jr");
             if (!spurRoute) continue;
             const total = rootPath.concat(spurRoute.stations.slice(1));
             const key = pathKey(total);
@@ -916,11 +1424,12 @@
         if (base.error) return base;
         const shortestKm = base.shortestKm, shortestFare = base.shortestFare;
         const minRatio = options.minRatio || 2.5;
-        const raw = kShortestPaths(fromId, toId, 40, "km");
+        const jrBase = dijkstra(fromId, toId, "km", null, null, "jr");
+        const raw = jrBase ? kShortestPaths(fromId, toId, 14, "km") : [];
         const seen = new Set();
         const detours = [];
         for (const r of raw){
-          if (new Set(r.stations).size !== r.stations.length) continue; // 一筆書き保証の再確認
+          if (new Set(r.stations).size !== r.stations.length) continue;
           if (r.totalKm < shortestKm * minRatio) continue;
           const sig = r.legs.map(l => l.lineId).join(",");
           if (seen.has(sig)) continue;
@@ -932,71 +1441,107 @@
           if (detours.length >= 3) break;
         }
         detours.sort((a,b) => b.route.totalKm - a.route.totalKm);
-        return { normal: base.routes[0], shortestKm, shortestFare, detours };
+        return { normal: base.routes[0], shortestKm, shortestFare, detours,
+                 note:"大回り経路の探索はJR線内（近郊区間方式の対象）を対象にしています" };
       }
 
-      /* --- 運賃・定期 --- */
-      function calculateFare(km){
-        if (km <= 0) return 0;
-        for (const row of DB.fareTable) if (km <= row.maxKm) return row.fare;
-        return DB.fareTable[DB.fareTable.length-1].fare;
+      /* --- 定期（事業者別） --- */
+      function passBasePrice(opId, km, type){
+        const op = opInfo(opId);
+        if (op.pass && op.pass.table){
+          for (const r of op.pass.table) if (km <= r[0]) return type === "student" ? r[2] : r[1];
+          const last = op.pass.table[op.pass.table.length-1];
+          return type === "student" ? last[2] : last[1];
+        }
+        const coef = op.pass ? (type === "student" ? (op.pass.s || 10) : (op.pass.c || 26)) : (type === "student" ? 10 : 26);
+        return round10(segFare(opId, km, { type:"ic" }) * coef);
       }
-      function passBasePrice(km, type){
-        for (const row of DB.passTable) if (km <= row.maxKm) return type === "student" ? row.student : row.commuter;
-        const last = DB.passTable[DB.passTable.length-1];
-        return type === "student" ? last.student : last.commuter;
+      function monthsFactor(opId, months){
+        const op = opInfo(opId);
+        const arr = op.months || [1, 2.85, 5.42];
+        return months === 1 ? arr[0] : months === 3 ? arr[1] : arr[2];
+      }
+      function passForRoute(route, months, type){
+        const bd = fareBreakdown(route, { type:"ic" });
+        const items = [];
+        let price = 0;
+        for (const g of bd.items){
+          const base1 = passBasePrice(g.op, g.km, type);
+          const p = round10(base1 * monthsFactor(g.op, months));
+          items.push({ op:g.op, opName:g.opName, from:g.from, to:g.to, km:g.km, oneMonth:base1, price:p });
+          price += p;
+        }
+        return { price, items };
       }
       function calculatePass(fromId, toId, months, type){
         const res = findRoutes(fromId, toId, {});
         if (res.error) return res;
-        const route = res.routes.reduce((a,b) => a.totalKm <= b.totalKm ? a : b);
-        const km = route.totalKm;
-        const base = passBasePrice(km, type);
-        const factor = (DB.passRules && DB.passRules.monthsFactor && DB.passRules.monthsFactor[String(months)]) || months;
-        const price = Math.round(base * factor / 10) * 10;
-        return { from:fromId, to:toId, months, type, km, route,
-                 price, monthlyEquivalent: Math.round(price / months),
-                 oneMonthPrice: base };
+        /* 候補経路の中で定期代が最も安くなる経路を採用 */
+        let best = null;
+        for (const r of res.routes){
+          const pf = passForRoute(r, months, type);
+          if (!best || pf.price < best.price || (pf.price === best.price && r.totalKm < best.route.totalKm))
+            best = { route:r, price:pf.price, items:pf.items };
+        }
+        const route = best.route;
+        return { from:fromId, to:toId, months, type, km: route.totalKm, route,
+                 price: best.price, monthlyEquivalent: Math.round(best.price / months),
+                 oneMonthPrice: best.items.reduce((s,x) => s + x.oneMonth, 0), breakdown: best.items };
       }
 
       /* --- 定期区間の差し引き --- */
       function applyPassDeduction(route, pass){
-        // pass = {from, to} 。定期経路（最短路）の駅集合と重なる区間をカバー扱いにする
         const passRes = findRoutes(pass.from, pass.to, {});
         if (passRes.error) return { error:"定期区間が解決できません" };
-        const passRoute = passRes.routes.reduce((a,b) => a.totalKm <= b.totalKm ? a : b);
+        const passRoute = passRes.routes.slice().sort((a,b) => a.transfers - b.transfers || a.totalKm - b.totalKm)[0];
         const passEdges = new Set();
         for (let i=0;i<passRoute.stations.length-1;i++) passEdges.add(pairKey(passRoute.stations[i], passRoute.stations[i+1]));
-        const coveredIdx = [];
-        let coveredKm = 0;
-        const segKm = [];
-        for (let i=0;i<route.stations.length-1;i++){
-          const opts = edgeMap.get(pairKey(route.stations[i], route.stations[i+1])) || [];
-          const km = opts.length ? opts[0].km : 0;
-          segKm.push(km);
-          if (passEdges.has(pairKey(route.stations[i], route.stations[i+1]))){ coveredIdx.push(i); coveredKm += km; }
+        function deductFor(r){
+          const segOp = [], segKm = [];
+          for (const leg of r.legs){
+            const op = opOf(leg.lineId);
+            for (let i=0;i<leg.stations.length-1;i++){
+              const o = edgeMap.get(pairKey(leg.stations[i], leg.stations[i+1])) || [];
+              const e = o.find(x => x.lineId === leg.lineId) || o[0];
+              segOp.push(op); segKm.push(e ? e.km : 0);
+            }
+          }
+          const coveredIdx = [];
+          let coveredKm = 0;
+          for (let i=0;i<r.stations.length-1;i++){
+            if (passEdges.has(pairKey(r.stations[i], r.stations[i+1]))){ coveredIdx.push(i); coveredKm += segKm[i] || 0; }
+          }
+          coveredKm = round1(coveredKm);
+          const chunks = [];
+          let run = 0, runOp = null;
+          const flush = () => { if (run > 0 && runOp){ chunks.push({ km: round1(run), op: runOp, opName: opInfo(runOp).name, fare: segFare(runOp, round1(run), { type:"ic" }) }); } run = 0; runOp = null; };
+          for (let i=0;i<segKm.length;i++){
+            const covered = passEdges.has(pairKey(r.stations[i], r.stations[i+1]));
+            if (covered){ flush(); continue; }
+            if (runOp !== null && segOp[i] !== runOp) flush();
+            runOp = segOp[i]; run += segKm[i];
+          }
+          flush();
+          const sum = chunks.reduce((sumC,c) => sumC + c.fare, 0);
+          const fareAfter = Math.min(sum, r.fare);
+          let coveredRange = null;
+          if (coveredIdx.length){
+            const first = Math.min(...coveredIdx), last = Math.max(...coveredIdx);
+            coveredRange = { fromStation: r.stations[first], toStation: r.stations[last+1], km: coveredKm };
+          }
+          return { route:r, fareBefore: r.fare, fareAfter, saved: r.fare - fareAfter,
+                   coveredKm, coveredRange, uncoveredChunks: chunks.map(c => c.km),
+                   uncoveredFareDetail: chunks, passRouteKm: passRoute.totalKm };
         }
-        coveredKm = round1(coveredKm);
-        // カバーされない連続区間ごとに運賃表を当てて合算（JRの分割計算の考え方）
-        const uncoveredChunks = [];
-        let run = 0;
-        for (let i=0;i<segKm.length;i++){
-          if (passEdges.has(pairKey(route.stations[i], route.stations[i+1]))){
-            if (run > 0){ uncoveredChunks.push(round1(run)); run = 0; }
-          } else run += segKm[i];
+        /* 候補経路の中で定期の効きが最も大きい経路で差し引く */
+        const tripRes = findRoutes(route.from, route.to, {});
+        const candidates = tripRes.error ? [route] : tripRes.routes;
+        let best = null;
+        for (const r of candidates){
+          const d = deductFor(r);
+          if (!best || d.saved > best.saved || (d.saved === best.saved && d.fareAfter < best.fareAfter)) best = d;
         }
-        if (run > 0) uncoveredChunks.push(round1(run));
-        // 分割計算の合算が通し運賃を超える場合は通し運賃を上限にする（差し引き額がマイナスにならないように）
-        const fareAfter = Math.min(uncoveredChunks.reduce((s, km) => s + calculateFare(km), 0), route.fare);
-        let coveredRange = null;
-        if (coveredIdx.length){
-          const first = Math.min(...coveredIdx), last = Math.max(...coveredIdx);
-          coveredRange = { fromStation: route.stations[first], toStation: route.stations[last+1], km: coveredKm };
-        }
-        return { fareBefore: route.fare, fareAfter, saved: route.fare - fareAfter,
-                 coveredKm, coveredRange, uncoveredChunks,
-                 uncoveredFareDetail: uncoveredChunks.map(km => ({ km, fare: calculateFare(km) })),
-                 passRouteKm: passRoute.totalKm };
+        return best;
       }
 
       /* --- 入出力 --- */
@@ -1018,7 +1563,6 @@
       }
       function parseJSON(text){
         const d = JSON.parse(text);
-        // stops が {station,km,minutes} 形式でも受け付ける
         for (const line of (d.lines||[])){
           line.stops = (line.stops||[]).map(s => Array.isArray(s) ? s : [s.station, +s.km||0, +s.minutes||0]);
           line.loop = !!line.loop;
@@ -1041,33 +1585,51 @@
       }
       function parseCSV(text){
         const data = { meta:{ name:"インポートデータ(CSV)", version:"-", source:"import-csv", note:"CSVから読み込んだデータ" },
-                       stations:{}, lines:[], fareTable:[], passTable:[], passRules:{ monthsFactor:{ "1":1, "3":2.85, "6":5.42 } } };
+                       stations:{}, lines:[], operators:{}, discounts:[], specialFares:[],
+                       fareTable:[], passTable:[], passRules:{ monthsFactor:{ "1":1, "3":2.85, "6":5.42 } } };
         let section = null; const lineStops = new Map();
+        const opTables = new Map(), opPass = new Map();
         for (const raw of text.split(/\r?\n/)){
           const line = raw.trim();
           if (!line || line.startsWith("#")) continue;
           const sec = line.match(/^\[(.+)\]$/);
           if (sec){ section = sec[1].toLowerCase(); continue; }
           const cells = splitCSVLine(line);
-          if (cells[0] === "id" || cells[0] === "line" || cells[0] === "maxKm") continue; // ヘッダ行
+          if (cells[0] === "id" || cells[0] === "line" || cells[0] === "maxKm" || cells[0] === "operator") continue;
           if (section === "stations" && cells.length >= 2) data.stations[cells[0]] = { name:cells[1], kana:cells[2]||"" };
           else if (section === "lines" && cells.length >= 3){
-            data.lines.push({ id:cells[0], name:cells[1], color:cells[2]||"#0071e3", loop:cells[3] === "1" || cells[3] === "true", stops:[] });
+            data.lines.push({ id:cells[0], name:cells[1], color:cells[2]||"#0071e3", loop:cells[3] === "1" || cells[3] === "true", op:cells[4]||"", stops:[] });
           }
           else if (section === "segments" && cells.length >= 5){
             if (!lineStops.has(cells[0])) lineStops.set(cells[0], []);
             lineStops.get(cells[0]).push([cells[1], cells[2], +cells[3]||0, +cells[4]||0]);
           }
-          else if (section === "fare" && cells.length >= 2) data.fareTable.push({ maxKm:+cells[0], fare:+cells[1] });
-          else if (section === "pass" && cells.length >= 3) data.passTable.push({ maxKm:+cells[0], commuter:+cells[1], student:+cells[2] });
+          else if (section === "fare" && cells.length >= 2){
+            if (cells.length >= 4){ if (!opTables.has(cells[0])) opTables.set(cells[0], []); opTables.get(cells[0]).push([+cells[1], +cells[2], +cells[3]]); }
+            else data.fareTable.push({ maxKm:+cells[0], fare:+cells[1] });
+          }
+          else if (section === "pass" && cells.length >= 3){
+            if (cells.length >= 4){ if (!opPass.has(cells[0])) opPass.set(cells[0], []); opPass.get(cells[0]).push([+cells[1], +cells[2], +cells[3]]); }
+            else data.passTable.push({ maxKm:+cells[0], commuter:+cells[1], student:+cells[2] });
+          }
+          else if (section === "operators" && cells.length >= 2){
+            data.operators[cells[0]] = { name:cells[1], color:"#888888", date:cells[2]||"-", src:cells[3]||"",
+              table:[], pass:{ c:26, s:10 }, months:[1,2.85,5.42], detour:"", through:"" };
+          }
         }
-        // segments（駅順リスト）から stops を構築
         for (const line of data.lines){
           const segs = (lineStops.get(line.id)||[]).slice();
           if (!segs.length) continue;
           const stops = segs.map(s => [s[0], s[2], s[3]]);
           stops.push([segs[segs.length-1][1], 0, 0]);
           line.stops = stops;
+        }
+        for (const [opId, rows] of opTables){
+          if (!data.operators[opId]) data.operators[opId] = { name:opId, color:"#888888", date:"-", src:"", pass:{ c:26, s:10 }, months:[1,2.85,5.42], detour:"", through:"" };
+          data.operators[opId].table = rows.sort((a,b) => a[0]-b[0]);
+        }
+        for (const [opId, rows] of opPass){
+          if (data.operators[opId]) data.operators[opId].pass = { table: rows.sort((a,b) => a[0]-b[0]) };
         }
         return data;
       }
@@ -1076,17 +1638,27 @@
         if (doc.querySelector("parsererror")) throw new Error("XMLの解析に失敗しました");
         const root = doc.querySelector("glasstransit") || doc.documentElement;
         const data = { meta:{ name:"インポートデータ(XML)", version:"-", source:"import-xml", note:"XMLから読み込んだデータ" },
-                       stations:{}, lines:[], fareTable:[], passTable:[], passRules:{ monthsFactor:{ "1":1, "3":2.85, "6":5.42 } } };
+                       stations:{}, lines:[], operators:{}, discounts:[], specialFares:[],
+                       fareTable:[], passTable:[], passRules:{ monthsFactor:{ "1":1, "3":2.85, "6":5.42 } } };
         const metaEl = root.querySelector("meta");
         if (metaEl){ data.meta.name = metaEl.getAttribute("name") || data.meta.name; data.meta.version = metaEl.getAttribute("version") || "-"; }
         root.querySelectorAll("stations > station").forEach(el => {
           data.stations[el.getAttribute("id")] = { name:el.getAttribute("name")||"", kana:el.getAttribute("kana")||"" };
         });
+        root.querySelectorAll("operators > operator").forEach(el => {
+          const op = { name:el.getAttribute("name")||el.getAttribute("id"), color:"#888888", date:el.getAttribute("date")||"-",
+                       src:el.getAttribute("src")||"", table:[], pass:{ c:26, s:10 }, months:[1,2.85,5.42], detour:"", through:"" };
+          el.querySelectorAll("fare").forEach(f => op.table.push([+f.getAttribute("maxKm"), +f.getAttribute("ic"), +f.getAttribute("ticket")]));
+          const pt = [];
+          el.querySelectorAll("pass").forEach(p => pt.push([+p.getAttribute("maxKm"), +p.getAttribute("commuter"), +p.getAttribute("student")]));
+          if (pt.length) op.pass = { table: pt };
+          data.operators[el.getAttribute("id")] = op;
+        });
         root.querySelectorAll("lines > line").forEach(el => {
           const stops = [];
           el.querySelectorAll("stop").forEach(s => stops.push([s.getAttribute("station"), +s.getAttribute("km")||0, +s.getAttribute("minutes")||0]));
           data.lines.push({ id:el.getAttribute("id"), name:el.getAttribute("name")||"", color:el.getAttribute("color")||"#0071e3",
-                            loop: el.getAttribute("loop") === "1" || el.getAttribute("loop") === "true", stops });
+                            op: el.getAttribute("operator") || "", loop: el.getAttribute("loop") === "1" || el.getAttribute("loop") === "true", stops });
         });
         root.querySelectorAll("fareTable > fare").forEach(el => data.fareTable.push({ maxKm:+el.getAttribute("maxKm"), fare:+el.getAttribute("price") }));
         root.querySelectorAll("passTable > pass").forEach(el => data.passTable.push({ maxKm:+el.getAttribute("maxKm"), commuter:+el.getAttribute("commuter"), student:+el.getAttribute("student") }));
@@ -1096,8 +1668,16 @@
         if (!d || typeof d !== "object") throw new Error("データが空です");
         if (!d.stations || !Object.keys(d.stations).length) throw new Error("stations（駅）がありません");
         if (!Array.isArray(d.lines) || !d.lines.length) throw new Error("lines（路線）がありません");
-        if (!Array.isArray(d.fareTable) || !d.fareTable.length) throw new Error("fareTable（運賃表）がありません");
-        if (!Array.isArray(d.passTable) || !d.passTable.length) throw new Error("passTable（定期料金表）がありません");
+        const hasOpTables = d.operators && Object.values(d.operators).some(o => o.table && o.table.length);
+        if (!hasOpTables && (!Array.isArray(d.fareTable) || !d.fareTable.length)) throw new Error("運賃表（fareTable または operators）がありません");
+        if (!Array.isArray(d.fareTable)) d.fareTable = [];
+        if (!Array.isArray(d.passTable)) d.passTable = [];
+        if (!d.fareTable.length && hasOpTables){
+          const first = Object.values(d.operators).find(o => o.table && o.table.length);
+          d.fareTable = first.table.map(r => ({ maxKm:r[0], fare:r[1] }));
+          const pt = (first.pass && first.pass.table) || [];
+          d.passTable = pt.map(r => ({ maxKm:r[0], commuter:r[1], student:r[2] }));
+        }
         for (const line of d.lines){
           if (!line.stops || line.stops.length < 2) throw new Error("路線「"+(line.name||line.id)+"」の停車駅が不足しています");
           for (const s of line.stops) if (!d.stations[s[0]]) throw new Error("路線「"+(line.name||line.id)+"」に未定義の駅「"+s[0]+"」があります");
@@ -1113,10 +1693,12 @@
         return toCSV(DB);
       }
       function toCSV(d){
-        const out = ["# GlassTransit CSV v1", "[stations]", "id,name,kana"];
+        const out = ["# GlassTransit CSV v2", "[stations]", "id,name,kana"];
         for (const [id,s] of Object.entries(d.stations)) out.push([id, s.name, s.kana||""].join(","));
-        out.push("", "[lines]", "id,name,color,loop");
-        for (const l of d.lines) out.push([l.id, l.name, l.color, l.loop ? 1 : 0].join(","));
+        out.push("", "[operators]", "id,name,date,src");
+        for (const [id,o] of Object.entries(d.operators||{})) out.push([id, o.name, o.date||"", (o.src||"").replace(/,/g,"、")].join(","));
+        out.push("", "[lines]", "id,name,color,loop,operator");
+        for (const l of d.lines) out.push([l.id, l.name, l.color, l.loop ? 1 : 0, l.op||""].join(","));
         out.push("", "[segments]", "line,from,to,km,minutes");
         for (const l of d.lines){
           const n = l.stops.length;
@@ -1127,10 +1709,14 @@
             out.push([l.id, cur[0], nxt[0], cur[1], cur[2]].join(","));
           }
         }
-        out.push("", "[fare]", "maxKm,fare");
-        for (const f of d.fareTable) out.push(f.maxKm+","+f.fare);
-        out.push("", "[pass]", "maxKm,commuter,student");
-        for (const p of d.passTable) out.push(p.maxKm+","+p.commuter+","+p.student);
+        out.push("", "[fare]", "operator,maxKm,ic,ticket");
+        for (const [id,o] of Object.entries(d.operators||{}))
+          for (const r of (o.table||[])) out.push([id, r[0], r[1], r[2]].join(","));
+        if (!(d.operators && Object.keys(d.operators).length))
+          for (const f of d.fareTable) out.push(f.maxKm+","+f.fare);
+        out.push("", "[pass]", "operator,maxKm,commuter,student");
+        for (const [id,o] of Object.entries(d.operators||{}))
+          if (o.pass && o.pass.table) for (const r of o.pass.table) out.push([id, r[0], r[1], r[2]].join(","));
         return out.join("\n");
       }
       function escXML(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
@@ -1139,24 +1725,28 @@
           '  <meta name="'+escXML(d.meta.name)+'" version="'+escXML(d.meta.version)+'"/>', "  <stations>"];
         for (const [id,s] of Object.entries(d.stations))
           out.push('    <station id="'+escXML(id)+'" name="'+escXML(s.name)+'" kana="'+escXML(s.kana||"")+'"/>');
-        out.push("  </stations>", "  <lines>");
+        out.push("  </stations>", "  <operators>");
+        for (const [id,o] of Object.entries(d.operators||{})){
+          out.push('    <operator id="'+escXML(id)+'" name="'+escXML(o.name||id)+'" date="'+escXML(o.date||"")+'" src="'+escXML(o.src||"")+'">');
+          for (const r of (o.table||[])) out.push('      <fare maxKm="'+r[0]+'" ic="'+r[1]+'" ticket="'+r[2]+'"/>');
+          if (o.pass && o.pass.table) for (const r of o.pass.table) out.push('      <pass maxKm="'+r[0]+'" commuter="'+r[1]+'" student="'+r[2]+'"/>');
+          out.push("    </operator>");
+        }
+        out.push("  </operators>", "  <lines>");
         for (const l of d.lines){
-          out.push('    <line id="'+escXML(l.id)+'" name="'+escXML(l.name)+'" color="'+escXML(l.color)+'" loop="'+(l.loop?1:0)+'">');
+          out.push('    <line id="'+escXML(l.id)+'" name="'+escXML(l.name)+'" color="'+escXML(l.color)+'" loop="'+(l.loop?1:0)+'" operator="'+escXML(l.op||"")+'">');
           for (const s of l.stops) out.push('      <stop station="'+escXML(s[0])+'" km="'+s[1]+'" minutes="'+s[2]+'"/>');
           out.push("    </line>");
         }
-        out.push("  </lines>", "  <fareTable>");
-        for (const f of d.fareTable) out.push('    <fare maxKm="'+f.maxKm+'" price="'+f.fare+'"/>');
-        out.push("  </fareTable>", "  <passTable>");
-        for (const p of d.passTable) out.push('    <pass maxKm="'+p.maxKm+'" commuter="'+p.commuter+'" student="'+p.student+'"/>');
-        out.push("  </passTable>", "</glasstransit>");
+        out.push("  </lines>", "</glasstransit>");
         return out.join("\n");
       }
 
-      return { setDataset, getDataset, getDatasetInfo, searchStations, getStation, stationLines,
-               findRoutes, findDetourRoutes, calculateFare, calculatePass, applyPassDeduction,
+      return { setDataset, getDataset, getDatasetInfo, getCoverage, searchStations, getStation, stationLines,
+               findRoutes, findDetourRoutes, calculateFare, fareBreakdown, calculatePass, applyPassDeduction,
                importData, exportData };
     })();
+    /*__API_END__*/
 
     /* ================================================================
        UI層 ― GlassTransitAPI だけを呼んで画面を描く
@@ -1265,6 +1855,8 @@
       return { get value(){ return isNaN(+value) || value === "" ? value : value; }, raw(){ return value; } };
     }
     const segSort = wireSeg("sortSeg", "sort", "time");
+    const segFareType = wireSeg("fareTypeSeg", "ftype", "ic");
+    const segRider = wireSeg("riderSeg", "rider", "adult");
     const segDetour = wireSeg("detourLevelSeg", "level", "2.5");
     const segPassType = wireSeg("passTypeSeg", "type", "commuter");
     const segPassMonths = wireSeg("passMonthsSeg", "months", "1");
@@ -1308,6 +1900,14 @@
       html += '</div>';
       html += '<details class="stations"><summary>停車駅をすべて見る（'+route.stations.length+'駅）</summary><div class="station-list">' +
         route.stations.map(id => "<span>"+esc(stName(id))+"</span>").join("") + '</div></details>';
+      if (route.breakdown && route.breakdown.items && route.breakdown.items.length){
+        const bd = route.breakdown;
+        html += '<div class="kv" style="margin-top:10px">' + bd.items.map(g =>
+          '<div class="row"><span class="k">'+esc(g.opName)+'（'+esc(stName(g.from))+' → '+esc(stName(g.to))+' ・ '+kmFmt(g.km)+'）</span><span class="v">'+yen(g.fare)+'</span></div>' +
+          (g.note ? '<div class="row"><span class="k" style="font-size:12px">'+esc(g.note)+'</span><span class="v"></span></div>' : "")).join("") +
+          bd.discounts.map(dx => '<div class="row"><span class="k">'+esc(dx.note)+'</span><span class="v accent">−'+yen(dx.amt)+'</span></div>').join("") +
+          '<div class="row"><span class="k">運賃種別</span><span class="v">'+(bd.type === "ticket" ? "きっぷ運賃" : "IC運賃")+(bd.child ? " ・ 小児" : " ・ 大人")+'</span></div></div>';
+      }
       if (opts.footer) html += opts.footer;
       html += '</div>';
       return html;
@@ -1320,12 +1920,12 @@
       const from = inFrom.resolve(), to = inTo.resolve();
       const box = $("searchResults");
       if (!from || !to){ box.innerHTML = '<div class="empty">出発駅と到着駅を選んでください（候補から選択すると確実です）。</div>'; return; }
-      const res = GlassTransitAPI.findRoutes(from, to, { sort: segSort.raw() });
+      const res = GlassTransitAPI.findRoutes(from, to, { sort: segSort.raw(), fareType: segFareType.raw(), child: segRider.raw() === "child" });
       if (res.error){ box.innerHTML = '<div class="empty">'+esc(res.error)+'</div>'; return; }
       box.innerHTML = res.routes.map((r, i) =>
         routeCardHTML(r, { extraMeta:
           (i === 0 ? '<span class="meta-chip" style="background:rgba(0,113,227,.14);color:var(--accent)">おすすめ</span>' : "") +
-          (r.totalKm > res.shortestKm ? '<span class="meta-chip">運賃は最短経路 '+kmFmt(res.shortestKm)+' 基準</span>' : "") })
+          (r.breakdown && r.breakdown.items.some(g => g.basisKm != null) ? '<span class="meta-chip">JR区間は近郊区間方式で最短運賃を適用</span>' : "") })
       ).join("");
     });
 
@@ -1362,7 +1962,7 @@
         if (res.error){ box.innerHTML = '<div class="empty">'+esc(res.error)+'</div>'; return; }
         const n = res.normal;
         let html = '<div class="note-box blue"><strong>通常経路（最短）</strong>：'+kmFmt(res.shortestKm)+' ・ '+n.totalMinutes+' 分 ・ 運賃 '+yen(res.shortestFare)+
-          '<br>大回りしても支払う運賃はこの最短運賃のままです（近郊区間方式・サンプルデータでの計算）。</div>';
+          '<br>大回りしても支払う運賃はこの最短運賃のままです（近郊区間方式・JR線内での計算）。</div>';
         if (!res.detours.length){
           html += '<div class="empty" style="margin-top:12px">条件を満たす大回り経路が見つかりませんでした。「遠回り度」を下げるか、別の駅の組み合わせで試してください。</div>';
         }
@@ -1406,11 +2006,12 @@
         '<div class="row"><span class="k">区間</span><span class="v">'+esc(stName(from))+' → '+esc(stName(to))+'</span></div>' +
         '<div class="row"><span class="k">営業キロ（最短経路）</span><span class="v">'+kmFmt(res.km)+'</span></div>' +
         '<div class="row"><span class="k">経由路線</span><span class="v">'+res.route.legs.map(l => esc(lineInfo(l.lineId).name)).join(" → ")+'</span></div>' +
+        (res.breakdown ? res.breakdown.map(b => '<div class="row"><span class="k">'+esc(b.opName)+'（'+esc(stName(b.from))+' → '+esc(stName(b.to))+' ・ '+kmFmt(b.km)+'）</span><span class="v">'+yen(b.price)+'</span></div>').join("") : "") +
         '<div class="row"><span class="k">1か月あたり</span><span class="v accent">'+yen(res.monthlyEquivalent)+'</span></div>' +
         '<div class="row"><span class="k">通常運賃（片道）</span><span class="v">'+yen(res.route.fare)+'</span></div>' +
         '<div class="row"><span class="k">往復×22日と比べた月あたりの差</span><span class="v">'+(dailySaving > 0 ? "約 "+yen(dailySaving)+" お得" : "—")+'</span></div>' +
         '</div>' +
-        '<div class="note-box">定期料金はサンプル料金表による目安です。実際の金額・発売条件は各事業者で確認してください。</div>';
+        '<div class="note-box">定期料金は各社の公表基準に基づく近似値です。実際の金額・発売条件は各事業者で確認してください。</div>';
     });
     $("passSaveBtn").addEventListener("click", () => {
       if (!lastPassCalc){ $("passCalcBtn").click(); }
@@ -1443,7 +2044,7 @@
       const res = GlassTransitAPI.findRoutes(from, to, {});
       if (res.error){ box.innerHTML = '<div class="empty">'+esc(res.error)+'</div>'; return; }
       // 差し引きは運賃の基準になる最短経路で計算する
-      const route = res.routes.reduce((a,b) => a.totalKm <= b.totalKm ? a : b);
+      const route = res.routes.find(r => r.isFareBasis) || res.routes[0];
       const d = GlassTransitAPI.applyPassDeduction(route, pass);
       if (d.error){ box.innerHTML = '<div class="empty">'+esc(d.error)+'</div>'; return; }
       let html = '<div style="margin-top:16px"><span class="price-big">'+yen(d.fareAfter)+'<small> ／ 差し引き後の実質運賃</small></span></div>' +
@@ -1454,12 +2055,12 @@
         '<div class="row"><span class="k">差し引き額</span><span class="v accent">'+yen(d.saved)+'</span></div>';
       if (d.uncoveredFareDetail.length){
         html += '<div class="row"><span class="k">カバー外区間の内訳</span><span class="v">' +
-          d.uncoveredFareDetail.map(c => kmFmt(c.km)+' → '+yen(c.fare)).join(" ＋ ") + '</span></div>';
+          d.uncoveredFareDetail.map(c => (c.opName ? esc(c.opName)+' ' : '')+kmFmt(c.km)+' → '+yen(c.fare)).join(" ＋ ") + '</span></div>';
       }
       html += '</div>';
       if (d.fareAfter === 0) html += '<div class="note-box blue">全区間が定期の範囲内です。追加運賃はかかりません。</div>';
-      else html += '<div class="note-box">計算方法：運賃の基準になる最短経路を対象に、定期区間と重なる部分を取り除き、残った区間ごとに運賃表を当てて合算しています（分割計算の考え方・サンプルデータ）。実際の精算方法は事業者により異なります。</div>';
-      html += '<div style="margin-top:14px">' + routeCardHTML(route, { fareOverride: d.fareAfter }) + '</div>';
+      else html += '<div class="note-box">計算方法：運賃の基準になる最短経路を対象に、定期区間と重なる部分を取り除き、残った区間を事業者ごとにまとめ、各社の基準で計算して合算しています。実際の精算方法は事業者により異なります。</div>';
+      html += '<div style="margin-top:14px">' + routeCardHTML(d.route || route, { fareOverride: d.fareAfter }) + '</div>';
       box.innerHTML = html;
     });
 
@@ -1469,15 +2070,27 @@
       $("statStations").textContent = info.stations;
       $("statLines").textContent = info.lines;
       $("statSegs").textContent = info.segments;
-      $("datasetMeta").innerHTML = "データセット：<strong>"+esc(info.name)+"</strong>（v"+esc(info.version)+" ／ 出所："+esc(info.source)+"）<br>"+esc(info.note||"");
-      $("dataStatus").textContent = "データ：" + info.name + "（駅 " + info.stations + " ・ 路線 " + info.lines + "）";
+      $("datasetMeta").innerHTML = "データセット：<strong>"+esc(info.name)+"</strong>（v"+esc(info.version)+" ／ 出所："+esc(info.source)+" ／ 事業者 "+(info.operators||0)+" 社）<br>"+esc(info.note||"");
+      $("dataStatus").textContent = "データ：" + info.name + "（駅 " + info.stations + " ・ 路線 " + info.lines + " ・ 事業者 " + (info.operators||0) + "）";
+      renderCoverage();
       renderStorageInfo();
+    }
+    function renderCoverage(){
+      const box = $("coverageBody");
+      if (!box || !GlassTransitAPI.getCoverage) return;
+      const cov = GlassTransitAPI.getCoverage();
+      let html = '<div class="kv">' + cov.operators.map(o =>
+        '<div class="row"><span class="k"><strong>' + esc(o.name) + '</strong>（' + o.lines + ' 路線 ・ ' + o.stations + ' 駅）<br>' +
+        '<span style="font-size:12px">運賃基準：' + esc(o.src) + '（基準日 ' + esc(o.date) + '）<br>直通・通算：' + esc(o.through) + '<br>大回り：' + esc(o.detour) + '</span></span></div>').join("") + '</div>';
+      html += '<h3 class="sec">未対応の関東路線（次段階で追加予定）</h3><div class="fav-chips">' +
+        cov.notCovered.map(n => '<span class="fav-chip">' + esc(n) + '</span>').join("") + '</div>';
+      box.innerHTML = html;
     }
     function renderStorageInfo(){
       const p = getMyPass();
       const ds = store.get(LS_KEYS.dataset, null);
       $("storageInfo").innerHTML = '<div class="kv">' +
-        '<div class="row"><span class="k">路線データ</span><span class="v">'+(ds ? "インポート済みデータを保存中" : "内蔵サンプルを使用中")+'</span></div>' +
+        '<div class="row"><span class="k">路線データ</span><span class="v">'+(ds ? "インポート済みデータを保存中" : "内蔵データを使用中")+'</span></div>' +
         '<div class="row"><span class="k">マイ定期</span><span class="v">'+(p ? esc(stName(p.from))+" → "+esc(stName(p.to)) : "未設定")+'</span></div>' +
         '<div class="row"><span class="k">お気に入り区間</span><span class="v">'+favs.length+' 件</span></div></div>';
     }
@@ -1530,8 +2143,8 @@
       GlassTransitAPI.setDataset(JSON.parse(JSON.stringify(SAMPLE_DATA)));
       store.del(LS_KEYS.dataset);
       refreshDataView();
-      $("importMsg").innerHTML = '<div class="note-box blue" style="margin-top:12px">内蔵サンプルデータに戻しました。</div>';
-      toast("サンプルデータに戻しました");
+      $("importMsg").innerHTML = '<div class="note-box blue" style="margin-top:12px">内蔵の関東エリアデータに戻しました。</div>';
+      toast("内蔵データに戻しました");
     });
     $("clearStorageBtn").addEventListener("click", () => {
       store.del(LS_KEYS.dataset); store.del(LS_KEYS.pass); store.del(LS_KEYS.favs);
@@ -1543,6 +2156,10 @@
 
     /* ---------- API仕様ビュー ---------- */
     const API_DOCS = [
+      { sig:"fareBreakdown(route, {type, child}) → {items:[{opName, from, to, km, fare}], discounts, total}", desc:"経路を事業者ごとに分割し、各社の運賃表・特定区間運賃・乗継割引を適用した内訳と合計を返します。type は ic / ticket、child は小児区分です。",
+        run:() => { const r = GlassTransitAPI.findRoutes("omiya", "yokohama", {}); return r.fareBreakdown; } },
+      { sig:"getCoverage() → {operators, notCovered, stations, lines}", desc:"対応済みの事業者（路線数・駅数・運賃基準の出典と基準日・直通時の扱い・大回り条件）と、未対応の関東路線一覧を返します。",
+        run:() => { const c = GlassTransitAPI.getCoverage(); return { operators: c.operators.length, stations: c.stations, lines: c.lines, notCovered: c.notCovered }; } },
       { sig:"searchStations(query, limit?) → [{id, name, kana}]", desc:"駅名・読みの部分一致で駅を検索します。完全一致→前方一致→部分一致の順に並びます。",
         run:() => GlassTransitAPI.searchStations("かわ", 5) },
       { sig:"findRoutes(fromId, toId, {sort}) → {routes, shortestKm, shortestFare}", desc:"通常の乗換検索。所要時間最短と距離最短の候補を返し、sort（time / fare / transfer）で並び替えます。各 route は legs（路線ごとの区間）・totalKm・totalMinutes・transfers・fare を持ちます。",
