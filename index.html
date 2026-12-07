@@ -1,0 +1,1593 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>GlassTransit</title>
+    <style>
+      :root{
+        --accent:#0071e3;
+        --accent-ink:#ffffff;
+        --ink:#1c1c1e;
+        --ink-2:#3a3a3c;
+        --ink-3:#6e6e73;
+        --glass-bg:rgba(255,255,255,.58);
+        --glass-bg-strong:rgba(255,255,255,.78);
+        --glass-border:rgba(255,255,255,.65);
+        --glass-shadow:0 18px 40px rgba(31,38,135,.14), 0 2px 8px rgba(31,38,135,.08);
+        --field-bg:rgba(255,255,255,.55);
+        --field-border:rgba(60,60,67,.14);
+        --chip-bg:rgba(120,120,128,.14);
+        --ok:#1d9e57;
+        --warn:#e8890c;
+        --bad:#d92c2c;
+        --page-bg:#eef2f7;
+        --seg-track:rgba(120,120,128,.16);
+        --hairline:rgba(60,60,67,.12);
+        --code-bg:rgba(30,30,34,.92);
+        --code-ink:#d7f5e3;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --ink:#f5f5f7;
+          --ink-2:#e8e8ed;
+          --ink-3:#a1a1a6;
+          --glass-bg:rgba(38,40,46,.55);
+          --glass-bg-strong:rgba(44,46,54,.78);
+          --glass-border:rgba(255,255,255,.16);
+          --glass-shadow:0 18px 40px rgba(0,0,0,.42), 0 2px 8px rgba(0,0,0,.3);
+          --field-bg:rgba(255,255,255,.07);
+          --field-border:rgba(255,255,255,.14);
+          --chip-bg:rgba(255,255,255,.12);
+          --page-bg:#0b0e14;
+          --seg-track:rgba(255,255,255,.14);
+          --hairline:rgba(255,255,255,.12);
+          --code-bg:rgba(0,0,0,.6);
+        }
+      }
+      *{ box-sizing:border-box; }
+      html{ -webkit-text-size-adjust:100%; }
+      body{
+        margin:0;
+        font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif;
+        color:var(--ink);
+        background:var(--page-bg);
+        min-height:100vh;
+        line-height:1.55;
+      }
+      /* Liquid Glass の背景：路線カラーを思わせる柔らかな色面の上にガラスを浮かせる */
+      body::before{
+        content:""; position:fixed; inset:0; z-index:-2;
+        background:
+          radial-gradient(560px 420px at 12% -6%, rgba(125,187,0,.34), transparent 62%),
+          radial-gradient(640px 480px at 96% 12%, rgba(0,178,229,.32), transparent 62%),
+          radial-gradient(700px 560px at 78% 88%, rgba(241,90,34,.26), transparent 62%),
+          radial-gradient(520px 420px at 8% 92%, rgba(0,172,155,.26), transparent 62%),
+          var(--page-bg);
+      }
+      body::after{
+        content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+        background-image:
+          linear-gradient(rgba(127,127,140,.05) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(127,127,140,.05) 1px, transparent 1px);
+        background-size:56px 56px;
+        mask-image:radial-gradient(ellipse at 50% 0%, black 30%, transparent 85%);
+      }
+      button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){ min-height:2rem; }
+      button{ font:inherit; cursor:pointer; }
+      input,select,textarea{ font:inherit; color:var(--ink); }
+      :focus-visible{ outline:3px solid rgba(0,113,227,.55); outline-offset:2px; border-radius:10px; }
+
+      .wrap{ max-width:860px; margin:0 auto; padding:18px 16px 132px; }
+      @media (min-width:760px){ .wrap{ padding-top:28px; } }
+
+      .glass{
+        background:var(--glass-bg);
+        -webkit-backdrop-filter:blur(22px) saturate(180%);
+        backdrop-filter:blur(22px) saturate(180%);
+        border:1px solid var(--glass-border);
+        border-radius:26px;
+        box-shadow:var(--glass-shadow);
+      }
+      .card{ padding:20px; margin-bottom:16px; }
+      .card h2{ font-size:19px; margin:0 0 4px; letter-spacing:.01em; display:flex; align-items:center; gap:9px; }
+      .card h2 svg{ flex:none; }
+      .card .sub{ color:var(--ink-3); font-size:13px; margin:0 0 14px; }
+      h3.sec{ font-size:15px; margin:20px 0 8px; }
+
+      .badge{
+        display:inline-flex; align-items:center; gap:5px;
+        font-size:11.5px; font-weight:600; padding:3px 9px; border-radius:999px;
+        background:rgba(232,137,12,.16); color:var(--warn);
+        border:1px solid rgba(232,137,12,.35);
+        vertical-align:middle;
+      }
+      .badge.blue{ background:rgba(0,113,227,.12); color:var(--accent); border-color:rgba(0,113,227,.3); }
+      .badge.green{ background:rgba(29,158,87,.13); color:var(--ok); border-color:rgba(29,158,87,.32); }
+
+      .statusline{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:2px 2px 14px; font-size:12.5px; color:var(--ink-3); }
+
+      /* ---- フォーム ---- */
+      .route-form{ display:grid; gap:10px; }
+      @media (min-width:640px){ .route-form{ grid-template-columns:1fr auto 1fr; align-items:end; } }
+      .field label{ display:block; font-size:12.5px; font-weight:600; color:var(--ink-3); margin:0 0 5px 4px; }
+      .station-input{ position:relative; }
+      .station-input input{
+        width:100%; padding:12px 14px; border-radius:16px;
+        background:var(--field-bg); border:1px solid var(--field-border);
+        font-size:16.5px; font-weight:600;
+        -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+      }
+      .station-input input::placeholder{ color:var(--ink-3); font-weight:400; }
+      .suggest{
+        position:absolute; left:0; right:0; top:calc(100% + 6px); z-index:40;
+        background:var(--glass-bg-strong);
+        -webkit-backdrop-filter:blur(26px) saturate(180%); backdrop-filter:blur(26px) saturate(180%);
+        border:1px solid var(--glass-border); border-radius:18px; box-shadow:var(--glass-shadow);
+        overflow:hidden; display:none; max-height:264px; overflow-y:auto;
+      }
+      .suggest.open{ display:block; }
+      .suggest button{
+        display:flex; width:100%; align-items:baseline; gap:8px; text-align:left;
+        background:none; border:none; padding:11px 14px; min-height:44px; color:var(--ink);
+        border-bottom:1px solid var(--hairline);
+      }
+      .suggest button:last-child{ border-bottom:none; }
+      .suggest button:active,.suggest button:hover{ background:rgba(0,113,227,.1); }
+      .suggest .kana{ color:var(--ink-3); font-size:12.5px; }
+      .suggest .lines{ margin-left:auto; display:flex; gap:4px; flex:none; }
+      .swap-btn{
+        width:46px; height:46px; border-radius:50%; border:1px solid var(--glass-border);
+        background:var(--glass-bg-strong); color:var(--accent);
+        display:flex; align-items:center; justify-content:center; justify-self:center;
+        box-shadow:0 6px 16px rgba(31,38,135,.16);
+        transition:transform .35s cubic-bezier(.2,.9,.3,1.4);
+      }
+      .swap-btn:active{ transform:rotate(180deg); }
+      @media (max-width:639px){ .swap-btn{ transform:rotate(90deg); } .swap-btn:active{ transform:rotate(270deg); } }
+
+      .seg{
+        display:flex; background:var(--seg-track); border-radius:999px; padding:3px; gap:2px;
+      }
+      .seg button{
+        flex:1; border:none; background:transparent; border-radius:999px; padding:7px 10px;
+        font-size:13.5px; font-weight:600; color:var(--ink-2); min-height:38px; white-space:nowrap;
+      }
+      .seg button[aria-pressed="true"]{
+        background:var(--glass-bg-strong); color:var(--ink);
+        box-shadow:0 3px 10px rgba(31,38,135,.18);
+      }
+      .seg-row{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:12px; }
+      .seg-row .seg{ flex:1; min-width:210px; }
+      .seg-label{ font-size:12.5px; font-weight:600; color:var(--ink-3); }
+
+      .primary-btn{
+        width:100%; margin-top:14px; border:none; border-radius:18px; padding:14px;
+        background:var(--accent); color:var(--accent-ink); font-size:16.5px; font-weight:700;
+        min-height:52px; box-shadow:0 10px 24px rgba(0,113,227,.32);
+        transition:transform .15s ease, box-shadow .15s ease;
+      }
+      .primary-btn:active{ transform:scale(.985); }
+      .ghost-btn{
+        border:1px solid var(--field-border); background:var(--field-bg); color:var(--ink);
+        border-radius:14px; padding:9px 14px; font-size:13.5px; font-weight:600; min-height:40px;
+        display:inline-flex; align-items:center; gap:7px;
+      }
+      .ghost-btn:active{ transform:scale(.97); }
+      .ghost-btn.danger{ color:var(--bad); }
+      .btn-row{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+
+      .fav-chips{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+      .fav-chip{
+        border:1px solid var(--glass-border); background:var(--glass-bg-strong); color:var(--ink);
+        border-radius:999px; padding:8px 13px; font-size:13px; font-weight:600; min-height:38px;
+        display:inline-flex; gap:6px; align-items:center; box-shadow:0 4px 12px rgba(31,38,135,.1);
+      }
+
+      /* ---- 経路結果 ---- */
+      .results{ margin-top:16px; display:grid; gap:14px; }
+      .route-card{ padding:18px; }
+      .route-head{ display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 14px; }
+      .route-head .time{ font-size:24px; font-weight:800; letter-spacing:-.01em; }
+      .route-head .time small{ font-size:13px; font-weight:600; color:var(--ink-3); }
+      .route-head .fare{ font-size:19px; font-weight:800; color:var(--accent); margin-left:auto; }
+      .route-meta{ display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+      .meta-chip{ font-size:12px; font-weight:600; background:var(--chip-bg); border-radius:999px; padding:4px 10px; color:var(--ink-2); }
+      .legs{ margin-top:14px; display:grid; gap:0; }
+      .leg{ display:grid; grid-template-columns:22px 1fr; gap:10px; }
+      .leg .rail{ display:flex; flex-direction:column; align-items:center; }
+      .leg .dot{ width:13px; height:13px; border-radius:50%; border:3px solid var(--ink-3); background:var(--glass-bg-strong); margin-top:4px; flex:none; z-index:1; }
+      .leg .dot.start{ border-color:var(--accent); }
+      .leg .dot.end{ border-color:var(--ok); }
+      .leg .bar{ width:5px; flex:1; border-radius:3px; margin:2px 0; min-height:26px; }
+      .leg .body{ padding-bottom:14px; }
+      .leg .st{ font-weight:700; font-size:15.5px; }
+      .leg .line-chip{
+        display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:700;
+        padding:3px 10px; border-radius:999px; color:#fff; margin:5px 0 3px;
+      }
+      .leg .line-chip.dark{ color:#1c1c1e; }
+      .leg .detail{ font-size:13px; color:var(--ink-3); }
+      details.stations{ margin-top:6px; }
+      details.stations summary{ font-size:13px; font-weight:600; color:var(--accent); cursor:pointer; padding:6px 0; list-style:none; }
+      details.stations summary::-webkit-details-marker{ display:none; }
+      .station-list{ font-size:13.5px; color:var(--ink-2); padding:6px 0 2px 2px; display:flex; flex-wrap:wrap; gap:4px 0; }
+      .station-list span::after{ content:"→"; margin:0 6px; color:var(--ink-3); }
+      .station-list span:last-child::after{ content:""; }
+
+      .compare{ display:grid; gap:7px; margin-top:12px; }
+      .compare .row{ display:grid; grid-template-columns:86px 1fr 1fr; gap:8px; font-size:13.5px; align-items:baseline; }
+      .compare .row .k{ color:var(--ink-3); font-weight:600; font-size:12.5px; }
+      .compare .row .delta{ font-weight:700; }
+      .check-list{ list-style:none; margin:12px 0 0; padding:0; display:grid; gap:8px; font-size:13.5px; }
+      .check-list li{ display:flex; gap:9px; align-items:flex-start; }
+      .check-list .ic{ flex:none; width:21px; height:21px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin-top:1px; }
+      .check-list .ic.ok{ background:rgba(29,158,87,.16); color:var(--ok); }
+      .check-list .ic.warn{ background:rgba(232,137,12,.16); color:var(--warn); }
+      .note-box{
+        margin-top:14px; font-size:13px; color:var(--ink-2);
+        background:rgba(232,137,12,.09); border:1px solid rgba(232,137,12,.28);
+        border-radius:16px; padding:12px 14px;
+      }
+      .note-box.blue{ background:rgba(0,113,227,.07); border-color:rgba(0,113,227,.24); }
+
+      /* ---- 定期 ---- */
+      .price-big{ font-size:34px; font-weight:800; letter-spacing:-.02em; }
+      .price-big small{ font-size:14px; color:var(--ink-3); font-weight:600; }
+      .kv{ display:grid; gap:7px; margin-top:12px; font-size:14px; }
+      .kv .row{ display:flex; justify-content:space-between; gap:14px; border-bottom:1px dashed var(--hairline); padding-bottom:7px; }
+      .kv .row:last-child{ border-bottom:none; }
+      .kv .k{ color:var(--ink-3); }
+      .kv .v{ font-weight:700; text-align:right; }
+      .kv .v.accent{ color:var(--accent); }
+      .kv .v.strike{ text-decoration:line-through; color:var(--ink-3); font-weight:600; }
+
+      /* ---- データ / API ---- */
+      textarea.code-in{
+        width:100%; min-height:130px; border-radius:16px; padding:12px 14px;
+        background:var(--field-bg); border:1px solid var(--field-border);
+        font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12.5px; resize:vertical;
+      }
+      select.sel{
+        padding:10px 12px; border-radius:14px; background:var(--field-bg);
+        border:1px solid var(--field-border); font-weight:600; min-height:44px;
+      }
+      pre.code{
+        background:var(--code-bg); color:var(--code-ink); border-radius:16px; padding:14px;
+        font-size:12px; line-height:1.6; overflow-x:auto; white-space:pre-wrap; word-break:break-word;
+        font-family:ui-monospace,SFMono-Regular,Menlo,monospace; margin:10px 0 0;
+      }
+      .api-fn{ border-top:1px solid var(--hairline); padding:14px 0 4px; }
+      .api-fn:first-of-type{ border-top:none; }
+      .api-fn code.sig{ font-family:ui-monospace,Menlo,monospace; font-size:13.5px; font-weight:700; color:var(--accent); }
+      .api-fn p{ margin:6px 0 8px; font-size:13.5px; color:var(--ink-2); }
+      .stat-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:6px; }
+      .stat{ background:var(--field-bg); border:1px solid var(--field-border); border-radius:18px; padding:12px; text-align:center; }
+      .stat .n{ font-size:22px; font-weight:800; }
+      .stat .l{ font-size:11.5px; color:var(--ink-3); font-weight:600; }
+
+      /* ---- タブバー ---- */
+      .tabbar{
+        position:fixed; left:50%; transform:translateX(-50%);
+        bottom:calc(14px + env(safe-area-inset-bottom)); z-index:60;
+        display:flex; gap:2px; padding:6px; border-radius:999px;
+        background:var(--glass-bg-strong);
+        -webkit-backdrop-filter:blur(28px) saturate(190%); backdrop-filter:blur(28px) saturate(190%);
+        border:1px solid var(--glass-border); box-shadow:0 16px 38px rgba(20,24,60,.28);
+        max-width:calc(100vw - 20px);
+      }
+      .tabbar button{
+        border:none; background:transparent; border-radius:999px; color:var(--ink-3);
+        padding:8px 10px; min-height:52px; display:flex; flex-direction:column; align-items:center; gap:2px;
+        font-size:10.5px; font-weight:700; transition:all .2s ease; white-space:nowrap; flex:none;
+      }
+      .tabbar button[aria-selected="true"]{ background:var(--accent); color:#fff; box-shadow:0 6px 16px rgba(0,113,227,.4); }
+      @media (min-width:640px){ .tabbar button{ padding:8px 20px; } }
+
+      .view{ display:none; }
+      .view.active{ display:block; animation:viewIn .38s cubic-bezier(.2,.8,.3,1); }
+      @keyframes viewIn{ from{ opacity:0; transform:translateY(10px) scale(.995); } to{ opacity:1; transform:none; } }
+      @media (prefers-reduced-motion: reduce){ .view.active{ animation:none; } .swap-btn{ transition:none; } }
+
+      .toast{
+        position:fixed; left:50%; transform:translate(-50%,20px); bottom:calc(96px + env(safe-area-inset-bottom));
+        z-index:80; background:var(--code-bg); color:#fff; font-size:13.5px; font-weight:600;
+        padding:11px 18px; border-radius:999px; opacity:0; pointer-events:none; transition:all .3s ease;
+        max-width:calc(100vw - 32px); text-align:center; box-shadow:0 12px 30px rgba(0,0,0,.3);
+      }
+      .toast.show{ opacity:1; transform:translate(-50%,0); }
+      .empty{ text-align:center; color:var(--ink-3); font-size:13.5px; padding:18px 8px; }
+      .hidden{ display:none !important; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="statusline">
+        <span class="badge">サンプルデータ</span>
+        <span id="dataStatus">内蔵サンプル路線網を読み込み中…</span>
+        <span class="badge blue">独自API・外部通信なし</span>
+      </div>
+
+      <!-- ============ 乗換検索 ============ -->
+      <section class="view active" id="view-search" aria-label="乗換検索">
+        <div class="glass card">
+          <h2><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#0071e3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="14" rx="3"/><path d="M4 10h16"/><path d="M8 21l1.5-4M16 21l-1.5-4"/><circle cx="8.5" cy="13.5" r=".6" fill="#0071e3"/><circle cx="15.5" cy="13.5" r=".6" fill="#0071e3"/></svg>乗換検索</h2>
+          <p class="sub">駅名または読みを入力すると候補が出ます。経路探索・運賃計算はすべて端末内の独自APIで処理します。</p>
+          <div class="route-form">
+            <div class="field">
+              <label for="fromInput">出発駅</label>
+              <div class="station-input">
+                <input id="fromInput" type="text" placeholder="例：新宿" autocomplete="off" />
+                <div class="suggest" id="fromSuggest"></div>
+              </div>
+            </div>
+            <button class="swap-btn" id="swapBtn" aria-label="出発駅と到着駅を入れ替え">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v13M4 13l3 4 3-4M17 20V7M14 11l3-4 3 4"/></svg>
+            </button>
+            <div class="field">
+              <label for="toInput">到着駅</label>
+              <div class="station-input">
+                <input id="toInput" type="text" placeholder="例：横浜" autocomplete="off" />
+                <div class="suggest" id="toSuggest"></div>
+              </div>
+            </div>
+          </div>
+          <div class="seg-row">
+            <span class="seg-label">並び順</span>
+            <div class="seg" role="group" aria-label="検索の優先順位" id="sortSeg">
+              <button type="button" data-sort="time" aria-pressed="true">所要時間</button>
+              <button type="button" data-sort="fare" aria-pressed="false">運賃</button>
+              <button type="button" data-sort="transfer" aria-pressed="false">乗換回数</button>
+            </div>
+          </div>
+          <button class="primary-btn" id="searchBtn">経路を検索</button>
+          <div class="btn-row">
+            <button class="ghost-btn" id="favAddBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>この区間をお気に入りに追加</button>
+          </div>
+          <div class="fav-chips" id="favChips"></div>
+          <div class="results" id="searchResults"></div>
+        </div>
+        <div class="glass card">
+          <h2>運賃の考え方</h2>
+          <p class="sub" style="margin-bottom:0">運賃は発着間の<strong>最短経路の営業キロ</strong>に運賃表を当てて計算します（大都市近郊区間方式の考え方をサンプルデータに適用）。運賃表そのものもデータとして差し替えできます。表示される金額はサンプルデータに基づく目安で、実際の運賃は各事業者の案内で確認してください。</p>
+        </div>
+      </section>
+
+      <!-- ============ 大回り ============ -->
+      <section class="view" id="view-detour" aria-label="大回り乗車">
+        <div class="glass card">
+          <h2><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#0071e3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8 17.5C12 14 5 10 10 7.5c2.4-1.2 4.5-1 5.8-.6"/></svg>大回り乗車プランナー</h2>
+          <p class="sub">同一駅を二度通らない「一筆書き」の遠回り経路を探します。近郊区間方式では、発着間の最短運賃のまま遠回りできるのが大回り乗車の醍醐味です。</p>
+          <div class="route-form">
+            <div class="field">
+              <label for="dFromInput">出発駅</label>
+              <div class="station-input">
+                <input id="dFromInput" type="text" placeholder="例：大宮" autocomplete="off" />
+                <div class="suggest" id="dFromSuggest"></div>
+              </div>
+            </div>
+            <button class="swap-btn" id="dSwapBtn" aria-label="出発駅と到着駅を入れ替え">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v13M4 13l3 4 3-4M17 20V7M14 11l3-4 3 4"/></svg>
+            </button>
+            <div class="field">
+              <label for="dToInput">到着駅</label>
+              <div class="station-input">
+                <input id="dToInput" type="text" placeholder="例：浦和" autocomplete="off" />
+                <div class="suggest" id="dToSuggest"></div>
+              </div>
+            </div>
+          </div>
+          <div class="seg-row">
+            <span class="seg-label">遠回り度</span>
+            <div class="seg" role="group" aria-label="遠回り度" id="detourLevelSeg">
+              <button type="button" data-level="1.6" aria-pressed="false">ほどほど（1.6倍〜）</button>
+              <button type="button" data-level="2.5" aria-pressed="true">しっかり（2.5倍〜）</button>
+              <button type="button" data-level="4" aria-pressed="false">限界まで（4倍〜）</button>
+            </div>
+          </div>
+          <button class="primary-btn" id="detourBtn">大回り経路を探す</button>
+          <div class="results" id="detourResults"></div>
+        </div>
+        <div class="glass card">
+          <h2>大回り乗車のルール（一般的な考え方）</h2>
+          <ul class="check-list">
+            <li><span class="ic ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></span><span><strong>同一駅を二度通らない</strong>ことが条件。同じ駅・同じ区間を重複して通ると、その時点で通常運賃の再計算や無効扱いになる場合があります。</span></li>
+            <li><span class="ic ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></span><span>大都市近郊区間内では、重複しない限り<strong>任意の経路を選べて、運賃は最短経路の営業キロで計算</strong>されます。これが最短運賃で遠回りできる根拠です。</span></li>
+            <li><span class="ic warn"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v9M12 18.5v.5"/></svg></span><span><strong>途中下車は原則不可</strong>（近距離きっぷ等）。改札を出ると前途無効になるのが基本です。食事や観光は改札内で。</span></li>
+            <li><span class="ic warn"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v9M12 18.5v.5"/></svg></span><span>近郊区間を<strong>はみ出す経路</strong>や、特急・新幹線を含む場合は別ルールになります。本アプリの判定はサンプル路線網の範囲内での目安です。</span></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ============ 定期・差引 ============ -->
+      <section class="view" id="view-pass" aria-label="定期計算と差し引き">
+        <div class="glass card">
+          <h2><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#0071e3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10.5h18"/><path d="M7 15.5h4"/></svg>定期代の計算</h2>
+          <p class="sub">区間の最短経路の営業キロから、定期料金表（サンプル）で計算します。</p>
+          <div class="route-form">
+            <div class="field">
+              <label for="pFromInput">定期の開始駅</label>
+              <div class="station-input">
+                <input id="pFromInput" type="text" placeholder="例：川口" autocomplete="off" />
+                <div class="suggest" id="pFromSuggest"></div>
+              </div>
+            </div>
+            <button class="swap-btn" id="pSwapBtn" aria-label="開始駅と終了駅を入れ替え">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v13M4 13l3 4 3-4M17 20V7M14 11l3-4 3 4"/></svg>
+            </button>
+            <div class="field">
+              <label for="pToInput">定期の終了駅</label>
+              <div class="station-input">
+                <input id="pToInput" type="text" placeholder="例：東京" autocomplete="off" />
+                <div class="suggest" id="pToSuggest"></div>
+              </div>
+            </div>
+          </div>
+          <div class="seg-row">
+            <span class="seg-label">種別</span>
+            <div class="seg" role="group" aria-label="定期の種別" id="passTypeSeg">
+              <button type="button" data-type="commuter" aria-pressed="true">通勤</button>
+              <button type="button" data-type="student" aria-pressed="false">通学</button>
+            </div>
+          </div>
+          <div class="seg-row">
+            <span class="seg-label">期間</span>
+            <div class="seg" role="group" aria-label="定期の期間" id="passMonthsSeg">
+              <button type="button" data-months="1" aria-pressed="true">1か月</button>
+              <button type="button" data-months="3" aria-pressed="false">3か月</button>
+              <button type="button" data-months="6" aria-pressed="false">6か月</button>
+            </div>
+          </div>
+          <button class="primary-btn" id="passCalcBtn">定期代を計算</button>
+          <div id="passResult"></div>
+          <div class="btn-row">
+            <button class="ghost-btn" id="passSaveBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 3h12l4 4v14H5z"/><path d="M8 3v5h8V3M8 21v-7h8v7"/></svg>この定期を「マイ定期」として保存</button>
+          </div>
+        </div>
+
+        <div class="glass card">
+          <h2>定期区間の差し引き</h2>
+          <p class="sub">マイ定期と重なる区間分を差し引いた、実質運賃を計算します。</p>
+          <div id="myPassInfo"></div>
+          <div class="route-form" style="margin-top:12px">
+            <div class="field">
+              <label for="tFromInput">乗車駅</label>
+              <div class="station-input">
+                <input id="tFromInput" type="text" placeholder="例：赤羽" autocomplete="off" />
+                <div class="suggest" id="tFromSuggest"></div>
+              </div>
+            </div>
+            <button class="swap-btn" id="tSwapBtn" aria-label="乗車駅と降車駅を入れ替え">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v13M4 13l3 4 3-4M17 20V7M14 11l3-4 3 4"/></svg>
+            </button>
+            <div class="field">
+              <label for="tToInput">降車駅</label>
+              <div class="station-input">
+                <input id="tToInput" type="text" placeholder="例：横浜" autocomplete="off" />
+                <div class="suggest" id="tToSuggest"></div>
+              </div>
+            </div>
+          </div>
+          <button class="primary-btn" id="deductBtn">差し引き運賃を計算</button>
+          <div id="deductResult"></div>
+        </div>
+      </section>
+
+      <!-- ============ データ ============ -->
+      <section class="view" id="view-data" aria-label="データ管理">
+        <div class="glass card">
+          <h2><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#0071e3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>路線データ</h2>
+          <p class="sub">駅・路線・区間・運賃表・定期料金表はすべてデータとして保持しています。JSON／CSV／XMLで書き出し・読み込みができ、実データへの差し替えもこの画面から行えます。読み込んだデータはこのブラウザに保存され、次回も復元されます。</p>
+          <div class="stat-grid">
+            <div class="stat"><div class="n" id="statStations">–</div><div class="l">駅</div></div>
+            <div class="stat"><div class="n" id="statLines">–</div><div class="l">路線</div></div>
+            <div class="stat"><div class="n" id="statSegs">–</div><div class="l">区間</div></div>
+          </div>
+          <p class="sub" id="datasetMeta" style="margin-top:12px"></p>
+          <h3 class="sec">書き出し（エクスポート）</h3>
+          <div class="btn-row" style="margin-top:4px">
+            <button class="ghost-btn" data-export="json">JSONで書き出し</button>
+            <button class="ghost-btn" data-export="csv">CSVで書き出し</button>
+            <button class="ghost-btn" data-export="xml">XMLで書き出し</button>
+          </div>
+          <h3 class="sec">テンプレート</h3>
+          <p class="sub">最小構成のひな形です。これを編集して読み込めば、自作の路線網に丸ごと差し替えられます。</p>
+          <div class="btn-row" style="margin-top:4px">
+            <button class="ghost-btn" data-template="json">JSONテンプレート</button>
+            <button class="ghost-btn" data-template="csv">CSVテンプレート</button>
+            <button class="ghost-btn" data-template="xml">XMLテンプレート</button>
+          </div>
+          <h3 class="sec">読み込み（インポート）</h3>
+          <div class="seg-row" style="margin-top:4px">
+            <span class="seg-label">形式</span>
+            <select class="sel" id="importFormat" aria-label="インポート形式">
+              <option value="auto">自動判定</option>
+              <option value="json">JSON</option>
+              <option value="csv">CSV</option>
+              <option value="xml">XML</option>
+            </select>
+            <label class="ghost-btn" for="importFile" style="margin:0">ファイルを選ぶ</label>
+            <input type="file" id="importFile" accept=".json,.csv,.xml,.txt" class="hidden" />
+          </div>
+          <textarea class="code-in" id="importText" placeholder="ここにJSON／CSV／XMLを貼り付けても読み込めます" style="margin-top:12px"></textarea>
+          <div class="btn-row">
+            <button class="ghost-btn" id="importBtn">貼り付け内容を読み込む</button>
+            <button class="ghost-btn danger" id="resetDataBtn">内蔵サンプルに戻す</button>
+          </div>
+          <div id="importMsg"></div>
+        </div>
+        <div class="glass card">
+          <h2>保存されているもの</h2>
+          <p class="sub" style="margin-bottom:6px">マイ定期・お気に入り区間・読み込んだ路線データは、この端末のブラウザ内（localStorage）にだけ保存されます。サーバーには送信されません。</p>
+          <div id="storageInfo"></div>
+          <div class="btn-row">
+            <button class="ghost-btn danger" id="clearStorageBtn">保存データをすべて消す</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ API仕様 ============ -->
+      <section class="view" id="view-api" aria-label="独自API仕様">
+        <div class="glass card">
+          <h2><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#0071e3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/></svg>独自API仕様</h2>
+          <p class="sub">UIはすべて内部の <code>GlassTransitAPI</code> を経由して動作します。外部の乗換APIには一切依存しません。将来サーバーへ移植する場合は、この関数群をそのままHTTP API化する想定の境界にしています。各関数は「実行例」でその場で試せます。</p>
+          <div id="apiList"></div>
+        </div>
+      </section>
+    </div>
+
+    <nav class="tabbar" role="tablist" aria-label="画面切り替え">
+      <button type="button" role="tab" data-view="search" aria-selected="true">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>検索
+      </button>
+      <button type="button" role="tab" data-view="detour" aria-selected="false">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8 17.5C12 14 5 10 10 7.5c2.4-1.2 4.5-1 5.8-.6"/></svg>大回り
+      </button>
+      <button type="button" role="tab" data-view="pass" aria-selected="false">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10.5h18"/><path d="M7 15.5h4"/></svg>定期
+      </button>
+      <button type="button" role="tab" data-view="data" aria-selected="false">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>データ
+      </button>
+      <button type="button" role="tab" data-view="api" aria-selected="false">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/></svg>API
+      </button>
+    </nav>
+    <div class="toast" id="toast" role="status"></div>
+
+    <script>
+    "use strict";
+    /* ================================================================
+       GlassTransit ― データ層
+       駅・路線・区間・運賃表・定期料金表をひとつのデータセットとして保持。
+       JSON / CSV / XML で差し替え可能。数値はサンプル（要確認）。
+       ================================================================ */
+    const SAMPLE_DATA = {
+      meta: { name: "首都圏サンプル路線網", version: "1.0.0", source: "builtin-sample",
+              note: "実在の路線網を簡略化したサンプルデータ。営業キロ・所要時間・運賃は目安であり、実際とは異なります。" },
+      stations: {
+        tokyo:{name:"東京",kana:"とうきょう"}, kanda:{name:"神田",kana:"かんだ"}, akihabara:{name:"秋葉原",kana:"あきはばら"},
+        okachimachi:{name:"御徒町",kana:"おかちまち"}, ueno:{name:"上野",kana:"うえの"}, uguisudani:{name:"鶯谷",kana:"うぐいすだに"},
+        nippori:{name:"日暮里",kana:"にっぽり"}, "nishi-nippori":{name:"西日暮里",kana:"にしにっぽり"}, tabata:{name:"田端",kana:"たばた"},
+        komagome:{name:"駒込",kana:"こまごめ"}, sugamo:{name:"巣鴨",kana:"すがも"}, otsuka:{name:"大塚",kana:"おおつか"},
+        ikebukuro:{name:"池袋",kana:"いけぶくろ"}, mejiro:{name:"目白",kana:"めじろ"}, takadanobaba:{name:"高田馬場",kana:"たかだのばば"},
+        "shin-okubo":{name:"新大久保",kana:"しんおおくぼ"}, shinjuku:{name:"新宿",kana:"しんじゅく"}, yoyogi:{name:"代々木",kana:"よよぎ"},
+        harajuku:{name:"原宿",kana:"はらじゅく"}, shibuya:{name:"渋谷",kana:"しぶや"}, ebisu:{name:"恵比寿",kana:"えびす"},
+        meguro:{name:"目黒",kana:"めぐろ"}, gotanda:{name:"五反田",kana:"ごたんだ"}, osaki:{name:"大崎",kana:"おおさき"},
+        shinagawa:{name:"品川",kana:"しながわ"}, tamachi:{name:"田町",kana:"たまち"}, hamamatsucho:{name:"浜松町",kana:"はままつちょう"},
+        shimbashi:{name:"新橋",kana:"しんばし"}, yurakucho:{name:"有楽町",kana:"ゆうらくちょう"}, ochanomizu:{name:"御茶ノ水",kana:"おちゃのみず"},
+        yotsuya:{name:"四ツ谷",kana:"よつや"}, nakano:{name:"中野",kana:"なかの"}, koenji:{name:"高円寺",kana:"こうえんじ"},
+        asagaya:{name:"阿佐ヶ谷",kana:"あさがや"}, ogikubo:{name:"荻窪",kana:"おぎくぼ"}, "nishi-ogikubo":{name:"西荻窪",kana:"にしおぎくぼ"},
+        kichijoji:{name:"吉祥寺",kana:"きちじょうじ"}, mitaka:{name:"三鷹",kana:"みたか"}, musashisakai:{name:"武蔵境",kana:"むさしさかい"},
+        "higashi-koganei":{name:"東小金井",kana:"ひがしこがねい"}, "musashi-koganei":{name:"武蔵小金井",kana:"むさしこがねい"},
+        kokubunji:{name:"国分寺",kana:"こくぶんじ"}, "nishi-kokubunji":{name:"西国分寺",kana:"にしこくぶんじ"}, kunitachi:{name:"国立",kana:"くにたち"},
+        tachikawa:{name:"立川",kana:"たちかわ"}, itabashi:{name:"板橋",kana:"いたばし"}, jujo:{name:"十条",kana:"じゅうじょう"},
+        akabane:{name:"赤羽",kana:"あかばね"}, "kita-akabane":{name:"北赤羽",kana:"きたあかばね"}, "ukima-funado":{name:"浮間舟渡",kana:"うきまふなど"},
+        "toda-koen":{name:"戸田公園",kana:"とだこうえん"}, toda:{name:"戸田",kana:"とだ"}, "kita-toda":{name:"北戸田",kana:"きたとだ"},
+        "musashi-urawa":{name:"武蔵浦和",kana:"むさしうらわ"}, "naka-urawa":{name:"中浦和",kana:"なかうらわ"}, "minami-yono":{name:"南与野",kana:"みなみよの"},
+        yonohommachi:{name:"与野本町",kana:"よのほんまち"}, "kita-yono":{name:"北与野",kana:"きたよの"}, omiya:{name:"大宮",kana:"おおみや"},
+        "saitama-shintoshin":{name:"さいたま新都心",kana:"さいたましんとしん"}, yono:{name:"与野",kana:"よの"}, "kita-urawa":{name:"北浦和",kana:"きたうらわ"},
+        urawa:{name:"浦和",kana:"うらわ"}, "minami-urawa":{name:"南浦和",kana:"みなみうらわ"}, warabi:{name:"蕨",kana:"わらび"},
+        "nishi-kawaguchi":{name:"西川口",kana:"にしかわぐち"}, kawaguchi:{name:"川口",kana:"かわぐち"}, "higashi-jujo":{name:"東十条",kana:"ひがしじゅうじょう"},
+        oji:{name:"王子",kana:"おうじ"}, "kami-nakazato":{name:"上中里",kana:"かみなかざと"}, oimachi:{name:"大井町",kana:"おおいまち"},
+        omori:{name:"大森",kana:"おおもり"}, kamata:{name:"蒲田",kana:"かまた"}, kawasaki:{name:"川崎",kana:"かわさき"},
+        tsurumi:{name:"鶴見",kana:"つるみ"}, "shin-koyasu":{name:"新子安",kana:"しんこやす"}, "higashi-kanagawa":{name:"東神奈川",kana:"ひがしかながわ"},
+        yokohama:{name:"横浜",kana:"よこはま"}, sakuragicho:{name:"桜木町",kana:"さくらぎちょう"}, kannai:{name:"関内",kana:"かんない"},
+        ishikawacho:{name:"石川町",kana:"いしかわちょう"}, yamate:{name:"山手",kana:"やまて"}, negishi:{name:"根岸",kana:"ねぎし"},
+        isogo:{name:"磯子",kana:"いそご"}, "shin-sugita":{name:"新杉田",kana:"しんすぎた"}, yokodai:{name:"洋光台",kana:"ようこうだい"},
+        konandai:{name:"港南台",kana:"こうなんだい"}, ofuna:{name:"大船",kana:"おおふな"}, "shin-nihombashi":{name:"新日本橋",kana:"しんにほんばし"},
+        bakurocho:{name:"馬喰町",kana:"ばくろちょう"}, kinshicho:{name:"錦糸町",kana:"きんしちょう"}, "shin-koiwa":{name:"新小岩",kana:"しんこいわ"},
+        ichikawa:{name:"市川",kana:"いちかわ"}, funabashi:{name:"船橋",kana:"ふなばし"}, tsudanuma:{name:"津田沼",kana:"つだぬま"},
+        inage:{name:"稲毛",kana:"いなげ"}, chiba:{name:"千葉",kana:"ちば"}, "nishi-oi":{name:"西大井",kana:"にしおおい"},
+        "musashi-kosugi":{name:"武蔵小杉",kana:"むさしこすぎ"}, "shin-kawasaki":{name:"新川崎",kana:"しんかわさき"}, hodogaya:{name:"保土ヶ谷",kana:"ほどがや"},
+        "higashi-totsuka":{name:"東戸塚",kana:"ひがしとつか"}, totsuka:{name:"戸塚",kana:"とつか"}, "kita-kamakura":{name:"北鎌倉",kana:"きたかまくら"},
+        kamakura:{name:"鎌倉",kana:"かまくら"}, mikawashima:{name:"三河島",kana:"みかわしま"}, "minami-senju":{name:"南千住",kana:"みなみせんじゅ"},
+        "kita-senju":{name:"北千住",kana:"きたせんじゅ"}, ayase:{name:"綾瀬",kana:"あやせ"}, kameari:{name:"亀有",kana:"かめあり"},
+        kanamachi:{name:"金町",kana:"かなまち"}, matsudo:{name:"松戸",kana:"まつど"}, kashiwa:{name:"柏",kana:"かしわ"},
+        abiko:{name:"我孫子",kana:"あびこ"}, tennodai:{name:"天王台",kana:"てんのうだい"}, toride:{name:"取手",kana:"とりで"},
+        oku:{name:"尾久",kana:"おく"}, miyahara:{name:"宮原",kana:"みやはら"}, ageo:{name:"上尾",kana:"あげお"},
+        kitamoto:{name:"北本",kana:"きたもと"}, okegawa:{name:"桶川",kana:"おけがわ"}, kumagaya:{name:"熊谷",kana:"くまがや"},
+        fujisawa:{name:"藤沢",kana:"ふじさわ"}, tsujido:{name:"辻堂",kana:"つじどう"}, chigasaki:{name:"茅ヶ崎",kana:"ちがさき"},
+        hiratsuka:{name:"平塚",kana:"ひらつか"}, "musashi-nakahara":{name:"武蔵中原",kana:"むさしなかはら"}, "musashi-shinjo":{name:"武蔵新城",kana:"むさししんじょう"},
+        "musashi-mizonokuchi":{name:"武蔵溝ノ口",kana:"むさしみぞのくち"}, noborito:{name:"登戸",kana:"のぼりと"}, "fuchu-hommachi":{name:"府中本町",kana:"ふちゅうほんまち"},
+        bubaigawara:{name:"分倍河原",kana:"ぶばいがわら"}
+      },
+      /* stops の km / minutes は「次の駅まで」の値。末尾は 0。loop:true は末尾→先頭も接続 */
+      lines: [
+        { id:"yamanote", name:"山手線", color:"#7DBB00", loop:true, stops:[
+          ["tokyo",1.3,2],["kanda",0.7,2],["akihabara",1.0,2],["okachimachi",0.6,2],["ueno",1.1,2],["uguisudani",1.1,2],
+          ["nippori",0.9,1],["nishi-nippori",0.8,2],["tabata",1.6,2],["komagome",0.7,2],["sugamo",1.1,2],["otsuka",1.8,3],
+          ["ikebukuro",1.2,2],["mejiro",0.9,2],["takadanobaba",1.4,2],["shin-okubo",1.3,3],["shinjuku",0.7,1],["yoyogi",1.5,2],
+          ["harajuku",1.2,2],["shibuya",1.6,3],["ebisu",1.5,2],["meguro",1.2,2],["gotanda",0.9,2],["osaki",2.0,3],
+          ["shinagawa",2.2,3],["tamachi",1.5,2],["hamamatsucho",1.9,3],["shimbashi",1.1,2],["yurakucho",0.8,2] ]},
+        { id:"chuo", name:"中央線快速", color:"#F15A22", loop:false, stops:[
+          ["tokyo",1.3,2],["kanda",1.3,3],["ochanomizu",3.7,5],["yotsuya",3.7,5],["shinjuku",4.4,5],["nakano",3.8,4],
+          ["koenji",1.2,2],["asagaya",1.4,2],["ogikubo",1.9,3],["nishi-ogikubo",1.9,3],["kichijoji",1.6,3],["mitaka",1.6,3],
+          ["musashisakai",1.7,2],["higashi-koganei",1.7,3],["musashi-koganei",2.3,3],["kokubunji",1.4,2],["nishi-kokubunji",1.7,2],
+          ["kunitachi",3.0,4],["tachikawa",0,0] ]},
+        { id:"saikyo", name:"埼京線", color:"#00AC9B", loop:false, stops:[
+          ["ikebukuro",1.8,2],["itabashi",1.7,2],["jujo",1.5,2],["akabane",1.5,2],["kita-akabane",1.6,2],["ukima-funado",1.3,2],
+          ["toda-koen",1.4,2],["toda",1.3,2],["kita-toda",2.4,3],["musashi-urawa",1.2,2],["naka-urawa",1.7,2],["minami-yono",1.6,2],
+          ["yonohommachi",1.1,2],["kita-yono",1.6,3],["omiya",0,0] ]},
+        { id:"keihintohoku", name:"京浜東北・根岸線", color:"#00B2E5", loop:false, stops:[
+          ["omiya",1.6,2],["saitama-shintoshin",1.6,2],["yono",1.8,2],["kita-urawa",1.3,2],["urawa",1.7,2],["minami-urawa",2.5,3],
+          ["warabi",2.0,2],["nishi-kawaguchi",1.9,3],["kawaguchi",2.6,3],["akabane",1.5,2],["higashi-jujo",1.6,2],["oji",1.1,2],
+          ["kami-nakazato",1.7,2],["tabata",0.8,1],["nishi-nippori",0.5,1],["nippori",1.1,2],["uguisudani",1.1,2],["ueno",0.6,1],
+          ["okachimachi",1.0,2],["akihabara",0.7,1],["kanda",1.3,2],["tokyo",0.8,1],["yurakucho",1.1,2],["shimbashi",1.2,2],
+          ["hamamatsucho",1.5,2],["tamachi",2.2,3],["shinagawa",2.4,3],["oimachi",2.2,3],["omori",3.0,4],["kamata",4.1,5],
+          ["kawasaki",3.1,4],["tsurumi",2.4,3],["shin-koyasu",2.2,3],["higashi-kanagawa",1.8,2],["yokohama",2.0,3],["sakuragicho",1.0,2],
+          ["kannai",0.8,1],["ishikawacho",0.9,2],["yamate",2.1,3],["negishi",3.6,4],["isogo",3.3,4],["shin-sugita",1.2,2],
+          ["yokodai",1.9,2],["konandai",2.3,3],["ofuna",0,0] ]},
+        { id:"sobu", name:"総武線快速", color:"#0075C2", loop:false, stops:[
+          ["tokyo",1.2,2],["shin-nihombashi",1.1,2],["bakurocho",2.5,3],["kinshicho",5.2,6],["shin-koiwa",5.4,6],["ichikawa",7.8,8],
+          ["funabashi",3.5,4],["tsudanuma",9.2,9],["inage",6.1,6],["chiba",0,0] ]},
+        { id:"yokosuka", name:"横須賀線", color:"#005BAC", loop:false, stops:[
+          ["tokyo",1.9,3],["shimbashi",4.9,6],["shinagawa",3.6,4],["nishi-oi",6.4,7],["musashi-kosugi",2.7,3],["shin-kawasaki",9.8,10],
+          ["yokohama",3.0,3],["hodogaya",2.9,3],["higashi-totsuka",2.2,2],["totsuka",5.6,6],["ofuna",2.3,3],["kita-kamakura",2.2,3],["kamakura",0,0] ]},
+        { id:"joban", name:"常磐線快速", color:"#00B261", loop:false, stops:[
+          ["ueno",2.2,3],["nippori",1.2,2],["mikawashima",2.2,3],["minami-senju",1.8,2],["kita-senju",2.5,3],["ayase",2.2,3],
+          ["kameari",1.9,2],["kanamachi",3.9,5],["matsudo",7.4,8],["kashiwa",4.4,5],["abiko",1.7,2],["tennodai",3.4,4],["toride",0,0] ]},
+        { id:"takasaki", name:"高崎線", color:"#D93A2B", loop:false, stops:[
+          ["ueno",4.8,5],["oku",5.0,5],["akabane",11.0,11],["urawa",4.5,5],["saitama-shintoshin",1.6,2],["omiya",4.0,4],
+          ["miyahara",4.5,5],["ageo",6.3,6],["kitamoto",3.4,4],["okegawa",10.2,10],["kumagaya",0,0] ]},
+        { id:"tokaido", name:"東海道線", color:"#F0862B", loop:false, stops:[
+          ["tokyo",1.9,3],["shimbashi",4.9,6],["shinagawa",8.9,9],["kawasaki",10.6,11],["yokohama",8.4,9],["totsuka",5.6,5],
+          ["ofuna",4.6,5],["fujisawa",3.7,4],["tsujido",5.2,5],["chigasaki",5.2,6],["hiratsuka",0,0] ]},
+        { id:"shonan", name:"湘南新宿ライン", color:"#27408B", loop:false, stops:[
+          ["omiya",6.1,6],["urawa",11.0,10],["akabane",9.0,9],["ikebukuro",4.8,6],["shinjuku",8.7,10],["osaki",3.6,4],
+          ["nishi-oi",6.4,7],["musashi-kosugi",12.5,12],["yokohama",8.4,8],["totsuka",5.6,6],["ofuna",0,0] ]},
+        { id:"nanbu", name:"南武線", color:"#C7A900", loop:false, stops:[
+          ["kawasaki",3.8,5],["musashi-kosugi",1.7,2],["musashi-nakahara",2.6,3],["musashi-shinjo",2.0,3],["musashi-mizonokuchi",5.5,6],
+          ["noborito",12.0,13],["fuchu-hommachi",1.0,2],["bubaigawara",8.6,9],["tachikawa",0,0] ]}
+      ],
+      fareTable: [
+        {maxKm:3,fare:150},{maxKm:6,fare:170},{maxKm:10,fare:200},{maxKm:15,fare:240},{maxKm:20,fare:270},
+        {maxKm:25,fare:320},{maxKm:30,fare:370},{maxKm:35,fare:420},{maxKm:40,fare:470},{maxKm:45,fare:510},
+        {maxKm:50,fare:550},{maxKm:60,fare:650},{maxKm:70,fare:760},{maxKm:80,fare:860},{maxKm:90,fare:970},
+        {maxKm:100,fare:1080},{maxKm:120,fare:1280},{maxKm:140,fare:1490},{maxKm:160,fare:1700},{maxKm:180,fare:1890},{maxKm:9999,fare:2090}
+      ],
+      passTable: [
+        {maxKm:3,commuter:5040,student:2140},{maxKm:6,commuter:5940,student:2500},{maxKm:10,commuter:7110,student:2990},
+        {maxKm:15,commuter:8180,student:3430},{maxKm:20,commuter:9530,student:3990},{maxKm:25,commuter:10490,student:4400},
+        {maxKm:30,commuter:11730,student:4920},{maxKm:35,commuter:12890,student:5410},{maxKm:40,commuter:14190,student:5950},
+        {maxKm:45,commuter:15010,student:6300},{maxKm:50,commuter:15840,student:6640},{maxKm:60,commuter:17790,student:7460},
+        {maxKm:70,commuter:19530,student:8190},{maxKm:80,commuter:21270,student:8920},{maxKm:90,commuter:23010,student:9650},
+        {maxKm:100,commuter:24750,student:10380},{maxKm:9999,commuter:26500,student:11110}
+      ],
+      passRules: { monthsFactor: { "1":1, "3":2.85, "6":5.42 } }
+    };
+
+    const TEMPLATE_DATA = {
+      meta: { name: "マイオリジナル路線網", version: "0.1.0", source: "template",
+              note: "テンプレート。駅と路線を書き換えて読み込んでください。" },
+      stations: {
+        alpha:{name:"アルファ",kana:"あるふぁ"}, beta:{name:"ベータ",kana:"べーた"},
+        gamma:{name:"ガンマ",kana:"がんま"}, delta:{name:"デルタ",kana:"でるた"}
+      },
+      lines: [
+        { id:"line1", name:"サンプル線", color:"#0071e3", loop:false,
+          stops:[["alpha",2.0,3],["beta",3.5,4],["gamma",2.5,3],["delta",0,0]] }
+      ],
+      fareTable: [ {maxKm:3,fare:150},{maxKm:6,fare:180},{maxKm:10,fare:210},{maxKm:9999,fare:300} ],
+      passTable: [ {maxKm:3,commuter:5000,student:2100},{maxKm:9999,commuter:9000,student:3800} ],
+      passRules: { monthsFactor: { "1":1, "3":2.85, "6":5.42 } }
+    };
+
+    /* ================================================================
+       GlassTransitAPI ― 独自API層
+       UIはこのオブジェクトだけを呼ぶ。サーバー移植時はこの境界を
+       HTTP API 化する想定。
+       ================================================================ */
+    const GlassTransitAPI = (() => {
+      let DB = null;
+      let graph = new Map();     // stationId -> [{to, lineId, km, minutes}]
+      let edgeMap = new Map();   // "a|b" -> [{lineId, km, minutes}]
+      let lineById = new Map();
+
+      const pairKey = (a,b) => a < b ? a+"|"+b : b+"|"+a;
+      const round1 = n => Math.round(n*10)/10;
+
+      function rebuild(){
+        graph = new Map(); edgeMap = new Map(); lineById = new Map();
+        for (const id of Object.keys(DB.stations)) graph.set(id, []);
+        for (const line of DB.lines){
+          lineById.set(line.id, line);
+          const n = line.stops.length;
+          const edges = [];
+          for (let i=0;i<n-1;i++) edges.push([line.stops[i], line.stops[i+1]]);
+          if (line.loop && n>1) edges.push([line.stops[n-1], line.stops[0]]);
+          for (const [s1, s2] of edges){
+            const km = +s1[1], minutes = +s1[2];
+            if (!graph.has(s1[0]) || !graph.has(s2[0])) continue;
+            graph.get(s1[0]).push({ to:s2[0], lineId:line.id, km, minutes });
+            graph.get(s2[0]).push({ to:s1[0], lineId:line.id, km, minutes });
+            const k = pairKey(s1[0], s2[0]);
+            if (!edgeMap.has(k)) edgeMap.set(k, []);
+            edgeMap.get(k).push({ lineId:line.id, km, minutes });
+          }
+        }
+      }
+
+      function setDataset(data){
+        DB = data; rebuild();
+      }
+      function getDataset(){ return DB; }
+      function getDatasetInfo(){
+        let segs = 0; for (const v of edgeMap.values()) segs += 1;
+        return { name: DB.meta.name, version: DB.meta.version, source: DB.meta.source, note: DB.meta.note,
+                 stations: Object.keys(DB.stations).length, lines: DB.lines.length, segments: segs };
+      }
+
+      /* --- 駅検索 --- */
+      function searchStations(query, limit){
+        limit = limit || 12;
+        const q = (query||"").trim();
+        const all = Object.entries(DB.stations).map(([id,s]) => ({ id, name:s.name, kana:s.kana||"" }));
+        if (!q) return all.slice(0, limit);
+        const scored = [];
+        for (const st of all){
+          let score = -1;
+          if (st.name === q || st.kana === q) score = 0;
+          else if (st.name.startsWith(q) || st.kana.startsWith(q)) score = 1;
+          else if (st.name.includes(q) || st.kana.includes(q)) score = 2;
+          if (score >= 0) scored.push({ st, score });
+        }
+        scored.sort((a,b) => a.score - b.score || a.st.name.localeCompare(b.st.name, "ja"));
+        return scored.slice(0, limit).map(x => x.st);
+      }
+      function getStation(id){ const s = DB.stations[id]; return s ? { id, name:s.name, kana:s.kana||"" } : null; }
+      function stationLines(id){
+        const set = new Set();
+        for (const e of (graph.get(id)||[])) set.add(e.lineId);
+        return [...set].map(lid => lineById.get(lid)).filter(Boolean);
+      }
+
+      /* --- 経路探索（ダイクストラ：駅×到着路線の状態空間で探索し、乗換にペナルティを与える） --- */
+      function dijkstra(src, dst, costKey, bannedNodes, bannedEdges){
+        if (!graph.has(src) || !graph.has(dst)) return null;
+        const penalty = costKey === "minutes" ? 3 : 0.001; // 乗換ペナルティ（時間は乗換時間の目安、距離はタイブレーク用）
+        const skey = (st, line) => st + "\u0001" + (line || "");
+        const dist = new Map(), prev = new Map(), visited = new Set();
+        const startKey = skey(src, null);
+        dist.set(startKey, 0);
+        const pq = [[0, src, null]];
+        let goalKey = null;
+        while (pq.length){
+          let bi = 0;
+          for (let i=1;i<pq.length;i++) if (pq[i][0] < pq[bi][0]) bi = i;
+          const [d, u, lineIn] = pq.splice(bi,1)[0];
+          const uk = skey(u, lineIn);
+          if (visited.has(uk)) continue;
+          visited.add(uk);
+          if (u === dst){ goalKey = uk; break; }
+          for (const e of (graph.get(u)||[])){
+            if (bannedNodes && bannedNodes.has(e.to)) continue;
+            if (bannedEdges && bannedEdges.has(u+">"+e.to)) continue;
+            const nd = d + e[costKey] + (lineIn && e.lineId !== lineIn ? penalty : 0);
+            const vk = skey(e.to, e.lineId);
+            if (nd < (dist.get(vk) ?? Infinity)){
+              dist.set(vk, nd);
+              prev.set(vk, { fromKey:uk, lineId:e.lineId });
+              pq.push([nd, e.to, e.lineId]);
+            }
+          }
+        }
+        if (!goalKey) return null;
+        const path = [], linesUsed = [];
+        let cur = goalKey;
+        while (cur !== startKey){
+          const p = prev.get(cur); if (!p) return null;
+          path.unshift(cur.split("\u0001")[0]);
+          linesUsed.unshift(p.lineId);
+          cur = p.fromKey;
+        }
+        path.unshift(src);
+        return buildRoute(path, linesUsed);
+      }
+
+      function buildRoute(path, linesUsed){
+        let km = 0, minutes = 0;
+        const legs = [];
+        for (let i=0;i<path.length-1;i++){
+          const opts = edgeMap.get(pairKey(path[i], path[i+1])) || [];
+          let chosen = opts.find(o => o.lineId === linesUsed[i]) || opts[0];
+          if (!chosen) return null;
+          km += chosen.km; minutes += chosen.minutes;
+          const last = legs[legs.length-1];
+          if (last && last.lineId === chosen.lineId){
+            last.stations.push(path[i+1]); last.km += chosen.km; last.minutes += chosen.minutes;
+          } else {
+            legs.push({ lineId:chosen.lineId, stations:[path[i], path[i+1]], km:chosen.km, minutes:chosen.minutes });
+          }
+        }
+        km = round1(km);
+        minutes += Math.max(0, legs.length - 1) * 3; // 乗換時間の目安（1回3分）を加算
+        return { from:path[0], to:path[path.length-1], stations:path.slice(), legs,
+                 totalKm:km, totalMinutes:minutes, transfers:Math.max(0, legs.length-1),
+                 fare: calculateFare(km) };
+      }
+
+      function pathFromNodes(path){
+        // 連続区間のうち「前のlegと同じ路線」を優先してleg化（乗換最小化の近似）
+        const linesUsed = [];
+        let prevLine = null;
+        for (let i=0;i<path.length-1;i++){
+          const opts = edgeMap.get(pairKey(path[i], path[i+1])) || [];
+          const cont = prevLine && opts.find(o => o.lineId === prevLine);
+          const chosen = cont || opts[0];
+          if (!chosen) return null;
+          linesUsed.push(chosen.lineId); prevLine = chosen.lineId;
+        }
+        return buildRoute(path, linesUsed);
+      }
+
+      /* 乗換回数を抑えた再評価：同じ駅列でも路線割当で変わるため、時間最短路を基本に採用 */
+      function findRoutes(fromId, toId, options){
+        options = options || {};
+        if (fromId === toId) return { error:"出発駅と到着駅が同じです" };
+        if (!graph.has(fromId) || !graph.has(toId)) return { error:"駅が見つかりません" };
+        const byTime = dijkstra(fromId, toId, "minutes");
+        const byKm = dijkstra(fromId, toId, "km");
+        if (!byTime) return { error:"経路が見つかりませんでした" };
+        const list = [];
+        const seen = new Set();
+        for (const r of [byTime, byKm]){
+          if (!r) continue;
+          const key = r.stations.join(">");
+          if (!seen.has(key)){ seen.add(key); list.push(r); }
+        }
+        const sort = options.sort || "time";
+        list.sort((a,b) =>
+          sort === "fare" ? (a.fare - b.fare || a.totalMinutes - b.totalMinutes) :
+          sort === "transfer" ? (a.transfers - b.transfers || a.totalMinutes - b.totalMinutes) :
+          (a.totalMinutes - b.totalMinutes || a.fare - b.fare));
+        // 近郊区間方式：運賃は実際に乗る経路ではなく発着間の最短経路キロで統一する
+        const shortestKm = byKm ? byKm.totalKm : byTime.totalKm;
+        const shortestFare = calculateFare(shortestKm);
+        for (const r of list) r.fare = shortestFare;
+        return { routes:list, shortestKm, shortestFare };
+      }
+
+      /* --- 大回り：Yen の K 最短単純路 → 長い順に候補化 --- */
+      function kShortestPaths(src, dst, K, costKey){
+        const first = dijkstra(src, dst, costKey);
+        if (!first) return [];
+        const A = [first.stations]; const results = [first]; const candidates = [];
+        const pathKey = p => p.join(">");
+        for (let k=1;k<K;k++){
+          const prevPath = A[k-1]; if (!prevPath) break;
+          for (let i=0;i<prevPath.length-1;i++){
+            const spur = prevPath[i];
+            const rootPath = prevPath.slice(0, i+1);
+            const bannedEdges = new Set();
+            for (const p of A){
+              if (p.length > i+1 && rootPath.every((n,j) => p[j] === n)){
+                bannedEdges.add(p[i]+">"+p[i+1]); bannedEdges.add(p[i+1]+">"+p[i]);
+              }
+            }
+            const bannedNodes = new Set(rootPath.slice(0,-1));
+            const spurRoute = dijkstra(spur, dst, costKey, bannedNodes, bannedEdges);
+            if (!spurRoute) continue;
+            const total = rootPath.concat(spurRoute.stations.slice(1));
+            const key = pathKey(total);
+            if (A.some(p => pathKey(p) === key) || candidates.some(c => pathKey(c) === key)) continue;
+            candidates.push(total);
+          }
+          if (!candidates.length) break;
+          let bestIdx = 0, bestCost = Infinity;
+          candidates.forEach((c, idx) => {
+            const r = pathFromNodes(c); const cost = r ? r.totalKm : Infinity;
+            if (cost < bestCost){ bestCost = cost; bestIdx = idx; }
+          });
+          const next = candidates.splice(bestIdx,1)[0];
+          A.push(next);
+          const r = pathFromNodes(next);
+          if (r) results.push(r);
+        }
+        return results;
+      }
+
+      function findDetourRoutes(fromId, toId, options){
+        options = options || {};
+        if (fromId === toId) return { error:"出発駅と到着駅が同じです" };
+        const base = findRoutes(fromId, toId, {});
+        if (base.error) return base;
+        const shortestKm = base.shortestKm, shortestFare = base.shortestFare;
+        const minRatio = options.minRatio || 2.5;
+        const raw = kShortestPaths(fromId, toId, 40, "km");
+        const seen = new Set();
+        const detours = [];
+        for (const r of raw){
+          if (new Set(r.stations).size !== r.stations.length) continue; // 一筆書き保証の再確認
+          if (r.totalKm < shortestKm * minRatio) continue;
+          const sig = r.legs.map(l => l.lineId).join(",");
+          if (seen.has(sig)) continue;
+          seen.add(sig);
+          detours.push({ route:r, ratio: round1(r.totalKm / shortestKm * 10) / 10,
+                         fareCharged: shortestFare, isSimplePath:true,
+                         extraKm: round1(r.totalKm - shortestKm),
+                         extraMinutes: r.totalMinutes - base.routes[0].totalMinutes });
+          if (detours.length >= 3) break;
+        }
+        detours.sort((a,b) => b.route.totalKm - a.route.totalKm);
+        return { normal: base.routes[0], shortestKm, shortestFare, detours };
+      }
+
+      /* --- 運賃・定期 --- */
+      function calculateFare(km){
+        if (km <= 0) return 0;
+        for (const row of DB.fareTable) if (km <= row.maxKm) return row.fare;
+        return DB.fareTable[DB.fareTable.length-1].fare;
+      }
+      function passBasePrice(km, type){
+        for (const row of DB.passTable) if (km <= row.maxKm) return type === "student" ? row.student : row.commuter;
+        const last = DB.passTable[DB.passTable.length-1];
+        return type === "student" ? last.student : last.commuter;
+      }
+      function calculatePass(fromId, toId, months, type){
+        const res = findRoutes(fromId, toId, {});
+        if (res.error) return res;
+        const route = res.routes.reduce((a,b) => a.totalKm <= b.totalKm ? a : b);
+        const km = route.totalKm;
+        const base = passBasePrice(km, type);
+        const factor = (DB.passRules && DB.passRules.monthsFactor && DB.passRules.monthsFactor[String(months)]) || months;
+        const price = Math.round(base * factor / 10) * 10;
+        return { from:fromId, to:toId, months, type, km, route,
+                 price, monthlyEquivalent: Math.round(price / months),
+                 oneMonthPrice: base };
+      }
+
+      /* --- 定期区間の差し引き --- */
+      function applyPassDeduction(route, pass){
+        // pass = {from, to} 。定期経路（最短路）の駅集合と重なる区間をカバー扱いにする
+        const passRes = findRoutes(pass.from, pass.to, {});
+        if (passRes.error) return { error:"定期区間が解決できません" };
+        const passRoute = passRes.routes.reduce((a,b) => a.totalKm <= b.totalKm ? a : b);
+        const passEdges = new Set();
+        for (let i=0;i<passRoute.stations.length-1;i++) passEdges.add(pairKey(passRoute.stations[i], passRoute.stations[i+1]));
+        const coveredIdx = [];
+        let coveredKm = 0;
+        const segKm = [];
+        for (let i=0;i<route.stations.length-1;i++){
+          const opts = edgeMap.get(pairKey(route.stations[i], route.stations[i+1])) || [];
+          const km = opts.length ? opts[0].km : 0;
+          segKm.push(km);
+          if (passEdges.has(pairKey(route.stations[i], route.stations[i+1]))){ coveredIdx.push(i); coveredKm += km; }
+        }
+        coveredKm = round1(coveredKm);
+        // カバーされない連続区間ごとに運賃表を当てて合算（JRの分割計算の考え方）
+        const uncoveredChunks = [];
+        let run = 0;
+        for (let i=0;i<segKm.length;i++){
+          if (passEdges.has(pairKey(route.stations[i], route.stations[i+1]))){
+            if (run > 0){ uncoveredChunks.push(round1(run)); run = 0; }
+          } else run += segKm[i];
+        }
+        if (run > 0) uncoveredChunks.push(round1(run));
+        // 分割計算の合算が通し運賃を超える場合は通し運賃を上限にする（差し引き額がマイナスにならないように）
+        const fareAfter = Math.min(uncoveredChunks.reduce((s, km) => s + calculateFare(km), 0), route.fare);
+        let coveredRange = null;
+        if (coveredIdx.length){
+          const first = Math.min(...coveredIdx), last = Math.max(...coveredIdx);
+          coveredRange = { fromStation: route.stations[first], toStation: route.stations[last+1], km: coveredKm };
+        }
+        return { fareBefore: route.fare, fareAfter, saved: route.fare - fareAfter,
+                 coveredKm, coveredRange, uncoveredChunks,
+                 uncoveredFareDetail: uncoveredChunks.map(km => ({ km, fare: calculateFare(km) })),
+                 passRouteKm: passRoute.totalKm };
+      }
+
+      /* --- 入出力 --- */
+      function detectFormat(text){
+        const t = (text||"").trim();
+        if (t.startsWith("{") || t.startsWith("[")) return "json";
+        if (t.startsWith("<")) return "xml";
+        return "csv";
+      }
+      function importData(text, format){
+        format = (!format || format === "auto") ? detectFormat(text) : format;
+        let data;
+        if (format === "json") data = parseJSON(text);
+        else if (format === "xml") data = parseXML(text);
+        else data = parseCSV(text);
+        validateDataset(data);
+        setDataset(data);
+        return getDatasetInfo();
+      }
+      function parseJSON(text){
+        const d = JSON.parse(text);
+        // stops が {station,km,minutes} 形式でも受け付ける
+        for (const line of (d.lines||[])){
+          line.stops = (line.stops||[]).map(s => Array.isArray(s) ? s : [s.station, +s.km||0, +s.minutes||0]);
+          line.loop = !!line.loop;
+        }
+        return d;
+      }
+      function splitCSVLine(line){
+        const out = []; let cur = "", inQ = false;
+        for (let i=0;i<line.length;i++){
+          const c = line[i];
+          if (inQ){
+            if (c === '"'){ if (line[i+1] === '"'){ cur += '"'; i++; } else inQ = false; }
+            else cur += c;
+          } else if (c === '"') inQ = true;
+          else if (c === ","){ out.push(cur.trim()); cur = ""; }
+          else cur += c;
+        }
+        out.push(cur.trim());
+        return out;
+      }
+      function parseCSV(text){
+        const data = { meta:{ name:"インポートデータ(CSV)", version:"-", source:"import-csv", note:"CSVから読み込んだデータ" },
+                       stations:{}, lines:[], fareTable:[], passTable:[], passRules:{ monthsFactor:{ "1":1, "3":2.85, "6":5.42 } } };
+        let section = null; const lineStops = new Map();
+        for (const raw of text.split(/\r?\n/)){
+          const line = raw.trim();
+          if (!line || line.startsWith("#")) continue;
+          const sec = line.match(/^\[(.+)\]$/);
+          if (sec){ section = sec[1].toLowerCase(); continue; }
+          const cells = splitCSVLine(line);
+          if (cells[0] === "id" || cells[0] === "line" || cells[0] === "maxKm") continue; // ヘッダ行
+          if (section === "stations" && cells.length >= 2) data.stations[cells[0]] = { name:cells[1], kana:cells[2]||"" };
+          else if (section === "lines" && cells.length >= 3){
+            data.lines.push({ id:cells[0], name:cells[1], color:cells[2]||"#0071e3", loop:cells[3] === "1" || cells[3] === "true", stops:[] });
+          }
+          else if (section === "segments" && cells.length >= 5){
+            if (!lineStops.has(cells[0])) lineStops.set(cells[0], []);
+            lineStops.get(cells[0]).push([cells[1], cells[2], +cells[3]||0, +cells[4]||0]);
+          }
+          else if (section === "fare" && cells.length >= 2) data.fareTable.push({ maxKm:+cells[0], fare:+cells[1] });
+          else if (section === "pass" && cells.length >= 3) data.passTable.push({ maxKm:+cells[0], commuter:+cells[1], student:+cells[2] });
+        }
+        // segments（駅順リスト）から stops を構築
+        for (const line of data.lines){
+          const segs = (lineStops.get(line.id)||[]).slice();
+          if (!segs.length) continue;
+          const stops = segs.map(s => [s[0], s[2], s[3]]);
+          stops.push([segs[segs.length-1][1], 0, 0]);
+          line.stops = stops;
+        }
+        return data;
+      }
+      function parseXML(text){
+        const doc = new DOMParser().parseFromString(text, "text/xml");
+        if (doc.querySelector("parsererror")) throw new Error("XMLの解析に失敗しました");
+        const root = doc.querySelector("glasstransit") || doc.documentElement;
+        const data = { meta:{ name:"インポートデータ(XML)", version:"-", source:"import-xml", note:"XMLから読み込んだデータ" },
+                       stations:{}, lines:[], fareTable:[], passTable:[], passRules:{ monthsFactor:{ "1":1, "3":2.85, "6":5.42 } } };
+        const metaEl = root.querySelector("meta");
+        if (metaEl){ data.meta.name = metaEl.getAttribute("name") || data.meta.name; data.meta.version = metaEl.getAttribute("version") || "-"; }
+        root.querySelectorAll("stations > station").forEach(el => {
+          data.stations[el.getAttribute("id")] = { name:el.getAttribute("name")||"", kana:el.getAttribute("kana")||"" };
+        });
+        root.querySelectorAll("lines > line").forEach(el => {
+          const stops = [];
+          el.querySelectorAll("stop").forEach(s => stops.push([s.getAttribute("station"), +s.getAttribute("km")||0, +s.getAttribute("minutes")||0]));
+          data.lines.push({ id:el.getAttribute("id"), name:el.getAttribute("name")||"", color:el.getAttribute("color")||"#0071e3",
+                            loop: el.getAttribute("loop") === "1" || el.getAttribute("loop") === "true", stops });
+        });
+        root.querySelectorAll("fareTable > fare").forEach(el => data.fareTable.push({ maxKm:+el.getAttribute("maxKm"), fare:+el.getAttribute("price") }));
+        root.querySelectorAll("passTable > pass").forEach(el => data.passTable.push({ maxKm:+el.getAttribute("maxKm"), commuter:+el.getAttribute("commuter"), student:+el.getAttribute("student") }));
+        return data;
+      }
+      function validateDataset(d){
+        if (!d || typeof d !== "object") throw new Error("データが空です");
+        if (!d.stations || !Object.keys(d.stations).length) throw new Error("stations（駅）がありません");
+        if (!Array.isArray(d.lines) || !d.lines.length) throw new Error("lines（路線）がありません");
+        if (!Array.isArray(d.fareTable) || !d.fareTable.length) throw new Error("fareTable（運賃表）がありません");
+        if (!Array.isArray(d.passTable) || !d.passTable.length) throw new Error("passTable（定期料金表）がありません");
+        for (const line of d.lines){
+          if (!line.stops || line.stops.length < 2) throw new Error("路線「"+(line.name||line.id)+"」の停車駅が不足しています");
+          for (const s of line.stops) if (!d.stations[s[0]]) throw new Error("路線「"+(line.name||line.id)+"」に未定義の駅「"+s[0]+"」があります");
+        }
+        d.meta = Object.assign({ name:"インポートデータ", version:"-", source:"import", note:"" }, d.meta||{});
+        d.passRules = d.passRules || { monthsFactor:{ "1":1, "3":2.85, "6":5.42 } };
+        d.fareTable.sort((a,b) => a.maxKm - b.maxKm);
+        d.passTable.sort((a,b) => a.maxKm - b.maxKm);
+      }
+      function exportData(format){
+        if (format === "json") return JSON.stringify(DB, null, 2);
+        if (format === "xml") return toXML(DB);
+        return toCSV(DB);
+      }
+      function toCSV(d){
+        const out = ["# GlassTransit CSV v1", "[stations]", "id,name,kana"];
+        for (const [id,s] of Object.entries(d.stations)) out.push([id, s.name, s.kana||""].join(","));
+        out.push("", "[lines]", "id,name,color,loop");
+        for (const l of d.lines) out.push([l.id, l.name, l.color, l.loop ? 1 : 0].join(","));
+        out.push("", "[segments]", "line,from,to,km,minutes");
+        for (const l of d.lines){
+          const n = l.stops.length;
+          for (let i=0;i<n;i++){
+            const cur = l.stops[i];
+            const nxt = l.stops[(i+1)%n];
+            if (i === n-1 && !l.loop) break;
+            out.push([l.id, cur[0], nxt[0], cur[1], cur[2]].join(","));
+          }
+        }
+        out.push("", "[fare]", "maxKm,fare");
+        for (const f of d.fareTable) out.push(f.maxKm+","+f.fare);
+        out.push("", "[pass]", "maxKm,commuter,student");
+        for (const p of d.passTable) out.push(p.maxKm+","+p.commuter+","+p.student);
+        return out.join("\n");
+      }
+      function escXML(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+      function toXML(d){
+        const out = ['<?xml version="1.0" encoding="UTF-8"?>', "<glasstransit>",
+          '  <meta name="'+escXML(d.meta.name)+'" version="'+escXML(d.meta.version)+'"/>', "  <stations>"];
+        for (const [id,s] of Object.entries(d.stations))
+          out.push('    <station id="'+escXML(id)+'" name="'+escXML(s.name)+'" kana="'+escXML(s.kana||"")+'"/>');
+        out.push("  </stations>", "  <lines>");
+        for (const l of d.lines){
+          out.push('    <line id="'+escXML(l.id)+'" name="'+escXML(l.name)+'" color="'+escXML(l.color)+'" loop="'+(l.loop?1:0)+'">');
+          for (const s of l.stops) out.push('      <stop station="'+escXML(s[0])+'" km="'+s[1]+'" minutes="'+s[2]+'"/>');
+          out.push("    </line>");
+        }
+        out.push("  </lines>", "  <fareTable>");
+        for (const f of d.fareTable) out.push('    <fare maxKm="'+f.maxKm+'" price="'+f.fare+'"/>');
+        out.push("  </fareTable>", "  <passTable>");
+        for (const p of d.passTable) out.push('    <pass maxKm="'+p.maxKm+'" commuter="'+p.commuter+'" student="'+p.student+'"/>');
+        out.push("  </passTable>", "</glasstransit>");
+        return out.join("\n");
+      }
+
+      return { setDataset, getDataset, getDatasetInfo, searchStations, getStation, stationLines,
+               findRoutes, findDetourRoutes, calculateFare, calculatePass, applyPassDeduction,
+               importData, exportData };
+    })();
+
+    /* ================================================================
+       UI層 ― GlassTransitAPI だけを呼んで画面を描く
+       ================================================================ */
+    const $ = id => document.getElementById(id);
+    const LS_KEYS = { dataset:"glasstransit.dataset.v1", pass:"glasstransit.pass.v1", favs:"glasstransit.favs.v1" };
+    const store = {
+      get(k, fallback){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fallback; } catch(e){ return fallback; } },
+      set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} },
+      del(k){ try { localStorage.removeItem(k); } catch(e){} }
+    };
+    const yen = n => "¥" + Math.round(n).toLocaleString("ja-JP");
+    const kmFmt = n => (Math.round(n*10)/10).toFixed(1) + " km";
+    function toast(msg){
+      const t = $("toast"); t.textContent = msg; t.classList.add("show");
+      clearTimeout(toast._h); toast._h = setTimeout(() => t.classList.remove("show"), 2600);
+    }
+    function esc(s){ return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
+
+    /* ---------- データ初期化（保存済みデータがあれば復元） ---------- */
+    const savedDataset = store.get(LS_KEYS.dataset, null);
+    if (savedDataset){
+      try { GlassTransitAPI.setDataset(savedDataset); }
+      catch(e){ GlassTransitAPI.setDataset(JSON.parse(JSON.stringify(SAMPLE_DATA))); }
+    } else {
+      GlassTransitAPI.setDataset(JSON.parse(JSON.stringify(SAMPLE_DATA)));
+    }
+
+    /* ---------- 駅入力（サジェスト付き） ---------- */
+    function setupStationInput(inputId, suggestId){
+      const input = $(inputId), box = $(suggestId);
+      const state = { id:null };
+      function close(){ box.classList.remove("open"); box.innerHTML = ""; }
+      function open(){
+        const list = GlassTransitAPI.searchStations(input.value, 12);
+        if (!list.length){ close(); return; }
+        box.innerHTML = list.map(st => {
+          const lines = GlassTransitAPI.stationLines(st.id)
+            .map(l => '<span style="display:inline-block;width:9px;height:9px;border-radius:3px;background:'+esc(l.color)+'"></span>').join("");
+          return '<button type="button" data-id="'+esc(st.id)+'"><span>'+esc(st.name)+'</span><span class="kana">'+esc(st.kana)+'</span><span class="lines">'+lines+'</span></button>';
+        }).join("");
+        box.classList.add("open");
+        box.querySelectorAll("button").forEach(btn => btn.addEventListener("click", () => {
+          select(btn.dataset.id);
+        }));
+      }
+      function select(id){
+        const st = GlassTransitAPI.getStation(id);
+        if (!st) return;
+        state.id = id; input.value = st.name; close();
+      }
+      input.addEventListener("input", () => { state.id = null; open(); });
+      input.addEventListener("focus", open);
+      input.addEventListener("blur", () => setTimeout(close, 160));
+      input.addEventListener("keydown", e => {
+        if (e.key === "Enter"){ const first = box.querySelector("button"); if (first){ select(first.dataset.id); } }
+        if (e.key === "Escape") close();
+      });
+      return {
+        get id(){ return state.id; },
+        setById(id){ if (id) select(id); },
+        resolve(){
+          if (state.id) return state.id;
+          const hit = GlassTransitAPI.searchStations(input.value, 1);
+          if (hit.length && (hit[0].name === input.value.trim() || hit[0].kana === input.value.trim())){ select(hit[0].id); return hit[0].id; }
+          if (hit.length){ select(hit[0].id); return hit[0].id; }
+          return null;
+        },
+        clear(){ state.id = null; input.value = ""; }
+      };
+    }
+    const inFrom = setupStationInput("fromInput","fromSuggest");
+    const inTo = setupStationInput("toInput","toSuggest");
+    const inDFrom = setupStationInput("dFromInput","dFromSuggest");
+    const inDTo = setupStationInput("dToInput","dToSuggest");
+    const inPFrom = setupStationInput("pFromInput","pFromSuggest");
+    const inPTo = setupStationInput("pToInput","pToSuggest");
+    const inTFrom = setupStationInput("tFromInput","tFromSuggest");
+    const inTTo = setupStationInput("tToInput","tToSuggest");
+
+    function wireSwap(btnId, a, b){
+      $(btnId).addEventListener("click", () => {
+        const ia = a.id, ib = b.id;
+        const na = ia ? GlassTransitAPI.getStation(ia) : null;
+        const nb = ib ? GlassTransitAPI.getStation(ib) : null;
+        a.clear(); b.clear();
+        if (nb) a.setById(nb.id);
+        if (na) b.setById(na.id);
+      });
+    }
+    wireSwap("swapBtn", inFrom, inTo);
+    wireSwap("dSwapBtn", inDFrom, inDTo);
+    wireSwap("pSwapBtn", inPFrom, inPTo);
+    wireSwap("tSwapBtn", inTFrom, inTTo);
+
+    function wireSeg(id, attr, initial, onChange){
+      const el = $(id); let value = initial;
+      el.querySelectorAll("button").forEach(btn => {
+        btn.setAttribute("aria-pressed", String(btn.dataset[attr] === String(initial)));
+        btn.addEventListener("click", () => {
+          value = btn.dataset[attr];
+          el.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+          if (onChange) onChange(value);
+        });
+      });
+      return { get value(){ return isNaN(+value) || value === "" ? value : value; }, raw(){ return value; } };
+    }
+    const segSort = wireSeg("sortSeg", "sort", "time");
+    const segDetour = wireSeg("detourLevelSeg", "level", "2.5");
+    const segPassType = wireSeg("passTypeSeg", "type", "commuter");
+    const segPassMonths = wireSeg("passMonthsSeg", "months", "1");
+
+    /* ---------- 経路カード描画 ---------- */
+    function lineInfo(lineId){
+      const d = GlassTransitAPI.getDataset();
+      return d.lines.find(l => l.id === lineId) || { name:lineId, color:"#888" };
+    }
+    function stName(id){ const s = GlassTransitAPI.getStation(id); return s ? s.name : id; }
+    function isLightColor(hex){
+      const m = /^#?([0-9a-f]{6})$/i.exec(hex||""); if (!m) return false;
+      const n = parseInt(m[1], 16);
+      const r = (n>>16)&255, g = (n>>8)&255, b = n&255;
+      return (0.299*r + 0.587*g + 0.114*b) > 165;
+    }
+    function routeCardHTML(route, opts){
+      opts = opts || {};
+      const legs = route.legs;
+      let html = '<div class="glass route-card">';
+      html += '<div class="route-head"><span class="time">'+route.totalMinutes+'<small> 分</small></span>' +
+              '<span class="fare">'+yen(opts.fareOverride != null ? opts.fareOverride : route.fare)+'</span></div>';
+      html += '<div class="route-meta">' +
+        '<span class="meta-chip">'+kmFmt(route.totalKm)+'</span>' +
+        '<span class="meta-chip">乗換 '+route.transfers+' 回</span>' +
+        '<span class="meta-chip">'+route.stations.length+' 駅</span>' +
+        (opts.extraMeta || "") + '</div>';
+      html += '<div class="legs">';
+      legs.forEach((leg, i) => {
+        const line = lineInfo(leg.lineId);
+        const from = leg.stations[0], to = leg.stations[leg.stations.length-1];
+        const dark = isLightColor(line.color) ? " dark" : "";
+        html += '<div class="leg"><div class="rail"><span class="dot'+(i===0?" start":"")+'"></span><span class="bar" style="background:'+esc(line.color)+'"></span></div>' +
+          '<div class="body"><div class="st">'+esc(stName(from))+'</div>' +
+          '<span class="line-chip'+dark+'" style="background:'+esc(line.color)+'">'+esc(line.name)+'</span>' +
+          '<div class="detail">'+(leg.stations.length-1)+' 駅 ・ '+leg.minutes+' 分 ・ '+kmFmt(leg.km)+'</div></div></div>';
+        if (i === legs.length-1){
+          html += '<div class="leg"><div class="rail"><span class="dot end"></span></div><div class="body"><div class="st">'+esc(stName(to))+'</div></div></div>';
+        }
+      });
+      html += '</div>';
+      html += '<details class="stations"><summary>停車駅をすべて見る（'+route.stations.length+'駅）</summary><div class="station-list">' +
+        route.stations.map(id => "<span>"+esc(stName(id))+"</span>").join("") + '</div></details>';
+      if (opts.footer) html += opts.footer;
+      html += '</div>';
+      return html;
+    }
+    const checkSVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>';
+    const warnSVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v9M12 18.5v.5"/></svg>';
+
+    /* ---------- 検索 ---------- */
+    $("searchBtn").addEventListener("click", () => {
+      const from = inFrom.resolve(), to = inTo.resolve();
+      const box = $("searchResults");
+      if (!from || !to){ box.innerHTML = '<div class="empty">出発駅と到着駅を選んでください（候補から選択すると確実です）。</div>'; return; }
+      const res = GlassTransitAPI.findRoutes(from, to, { sort: segSort.raw() });
+      if (res.error){ box.innerHTML = '<div class="empty">'+esc(res.error)+'</div>'; return; }
+      box.innerHTML = res.routes.map((r, i) =>
+        routeCardHTML(r, { extraMeta:
+          (i === 0 ? '<span class="meta-chip" style="background:rgba(0,113,227,.14);color:var(--accent)">おすすめ</span>' : "") +
+          (r.totalKm > res.shortestKm ? '<span class="meta-chip">運賃は最短経路 '+kmFmt(res.shortestKm)+' 基準</span>' : "") })
+      ).join("");
+    });
+
+    /* ---------- お気に入り ---------- */
+    let favs = store.get(LS_KEYS.favs, []);
+    function renderFavs(){
+      const box = $("favChips");
+      if (!favs.length){ box.innerHTML = ""; return; }
+      box.innerHTML = favs.map((f, i) =>
+        '<button type="button" class="fav-chip" data-i="'+i+'">★ '+esc(stName(f.from))+' → '+esc(stName(f.to))+'</button>'
+      ).join("");
+      box.querySelectorAll("button").forEach(btn => btn.addEventListener("click", () => {
+        const f = favs[+btn.dataset.i];
+        inFrom.setById(f.from); inTo.setById(f.to);
+        $("searchBtn").click();
+      }));
+    }
+    $("favAddBtn").addEventListener("click", () => {
+      const from = inFrom.resolve(), to = inTo.resolve();
+      if (!from || !to){ toast("まず出発駅と到着駅を選んでください"); return; }
+      if (favs.some(f => f.from === from && f.to === to)){ toast("すでにお気に入りにあります"); return; }
+      favs.push({ from, to }); store.set(LS_KEYS.favs, favs); renderFavs(); renderStorageInfo();
+      toast("お気に入りに追加しました");
+    });
+
+    /* ---------- 大回り ---------- */
+    $("detourBtn").addEventListener("click", () => {
+      const from = inDFrom.resolve(), to = inDTo.resolve();
+      const box = $("detourResults");
+      if (!from || !to){ box.innerHTML = '<div class="empty">出発駅と到着駅を選んでください。</div>'; return; }
+      box.innerHTML = '<div class="empty">一筆書きの遠回り経路を探索中…</div>';
+      setTimeout(() => {
+        const res = GlassTransitAPI.findDetourRoutes(from, to, { minRatio: parseFloat(segDetour.raw()) });
+        if (res.error){ box.innerHTML = '<div class="empty">'+esc(res.error)+'</div>'; return; }
+        const n = res.normal;
+        let html = '<div class="note-box blue"><strong>通常経路（最短）</strong>：'+kmFmt(res.shortestKm)+' ・ '+n.totalMinutes+' 分 ・ 運賃 '+yen(res.shortestFare)+
+          '<br>大回りしても支払う運賃はこの最短運賃のままです（近郊区間方式・サンプルデータでの計算）。</div>';
+        if (!res.detours.length){
+          html += '<div class="empty" style="margin-top:12px">条件を満たす大回り経路が見つかりませんでした。「遠回り度」を下げるか、別の駅の組み合わせで試してください。</div>';
+        }
+        for (const d of res.detours){
+          const r = d.route;
+          const checks =
+            '<ul class="check-list">' +
+            '<li><span class="ic ok">'+checkSVG+'</span><span>同一駅を二度通らない一筆書き経路です（通過駅 '+r.stations.length+' 駅・重複なし）</span></li>' +
+            '<li><span class="ic ok">'+checkSVG+'</span><span>運賃は最短経路（'+kmFmt(res.shortestKm)+'）の '+yen(res.shortestFare)+' が適用される想定です</span></li>' +
+            '<li><span class="ic warn">'+warnSVG+'</span><span>途中下車はできません。改札を出ると前途無効になる前提で計画してください</span></li>' +
+            '<li><span class="ic warn">'+warnSVG+'</span><span>実際に乗る距離は '+kmFmt(r.totalKm)+'。乗り遅れ・遅延時の振替可否は各事業者の案内で要確認です</span></li></ul>';
+          const compare =
+            '<div class="compare">' +
+            '<div class="row"><span class="k">距離</span><span>通常 '+kmFmt(res.shortestKm)+'</span><span class="delta">大回り '+kmFmt(r.totalKm)+'（'+d.ratio+'倍）</span></div>' +
+            '<div class="row"><span class="k">所要時間</span><span>通常 '+n.totalMinutes+' 分</span><span class="delta">大回り '+r.totalMinutes+' 分（+'+d.extraMinutes+'分）</span></div>' +
+            '<div class="row"><span class="k">運賃</span><span>'+yen(res.shortestFare)+'</span><span class="delta">'+yen(d.fareCharged)+'（差額 ¥0）</span></div></div>';
+          html += routeCardHTML(r, { fareOverride: d.fareCharged,
+            extraMeta:'<span class="meta-chip" style="background:rgba(29,158,87,.15);color:var(--ok)">大回り '+d.ratio+'倍</span>',
+            footer: compare + checks });
+        }
+        box.innerHTML = html;
+      }, 30);
+    });
+
+    /* ---------- 定期 ---------- */
+    let lastPassCalc = null;
+    $("passCalcBtn").addEventListener("click", () => {
+      const from = inPFrom.resolve(), to = inPTo.resolve();
+      const box = $("passResult");
+      if (!from || !to){ box.innerHTML = '<div class="empty">定期の開始駅と終了駅を選んでください。</div>'; lastPassCalc = null; return; }
+      const months = parseInt(segPassMonths.raw(), 10);
+      const type = segPassType.raw();
+      const res = GlassTransitAPI.calculatePass(from, to, months, type);
+      if (res.error){ box.innerHTML = '<div class="empty">'+esc(res.error)+'</div>'; lastPassCalc = null; return; }
+      lastPassCalc = res;
+      const typeLabel = type === "student" ? "通学" : "通勤";
+      const dailySaving = Math.max(0, res.route.fare * 2 * 22 - res.monthlyEquivalent);
+      box.innerHTML =
+        '<div style="margin-top:16px"><span class="price-big">'+yen(res.price)+'<small> ／ '+months+'か月（'+typeLabel+'）</small></span></div>' +
+        '<div class="kv">' +
+        '<div class="row"><span class="k">区間</span><span class="v">'+esc(stName(from))+' → '+esc(stName(to))+'</span></div>' +
+        '<div class="row"><span class="k">営業キロ（最短経路）</span><span class="v">'+kmFmt(res.km)+'</span></div>' +
+        '<div class="row"><span class="k">経由路線</span><span class="v">'+res.route.legs.map(l => esc(lineInfo(l.lineId).name)).join(" → ")+'</span></div>' +
+        '<div class="row"><span class="k">1か月あたり</span><span class="v accent">'+yen(res.monthlyEquivalent)+'</span></div>' +
+        '<div class="row"><span class="k">通常運賃（片道）</span><span class="v">'+yen(res.route.fare)+'</span></div>' +
+        '<div class="row"><span class="k">往復×22日と比べた月あたりの差</span><span class="v">'+(dailySaving > 0 ? "約 "+yen(dailySaving)+" お得" : "—")+'</span></div>' +
+        '</div>' +
+        '<div class="note-box">定期料金はサンプル料金表による目安です。実際の金額・発売条件は各事業者で確認してください。</div>';
+    });
+    $("passSaveBtn").addEventListener("click", () => {
+      if (!lastPassCalc){ $("passCalcBtn").click(); }
+      if (!lastPassCalc){ toast("まず定期代を計算してください"); return; }
+      const p = { from:lastPassCalc.from, to:lastPassCalc.to, months:lastPassCalc.months, type:lastPassCalc.type };
+      store.set(LS_KEYS.pass, p);
+      renderMyPass(); renderStorageInfo();
+      toast("マイ定期を保存しました");
+    });
+    function getMyPass(){ return store.get(LS_KEYS.pass, null); }
+    function renderMyPass(){
+      const p = getMyPass(); const box = $("myPassInfo");
+      if (!p){
+        box.innerHTML = '<div class="note-box">マイ定期が未設定です。上の「定期代の計算」で計算して保存すると、ここで差し引き計算に使えます。</div>';
+        return;
+      }
+      const calc = GlassTransitAPI.calculatePass(p.from, p.to, p.months, p.type);
+      const price = calc && !calc.error ? yen(calc.price) : "—";
+      box.innerHTML = '<div class="kv"><div class="row"><span class="k">マイ定期</span><span class="v">'+esc(stName(p.from))+' → '+esc(stName(p.to))+
+        '（'+(p.type === "student" ? "通学" : "通勤")+' '+p.months+'か月 ・ '+price+'）</span></div></div>';
+    }
+
+    /* ---------- 差し引き ---------- */
+    $("deductBtn").addEventListener("click", () => {
+      const box = $("deductResult");
+      const pass = getMyPass();
+      if (!pass){ box.innerHTML = '<div class="empty">先にマイ定期を保存してください。</div>'; return; }
+      const from = inTFrom.resolve(), to = inTTo.resolve();
+      if (!from || !to){ box.innerHTML = '<div class="empty">乗車駅と降車駅を選んでください。</div>'; return; }
+      const res = GlassTransitAPI.findRoutes(from, to, {});
+      if (res.error){ box.innerHTML = '<div class="empty">'+esc(res.error)+'</div>'; return; }
+      // 差し引きは運賃の基準になる最短経路で計算する
+      const route = res.routes.reduce((a,b) => a.totalKm <= b.totalKm ? a : b);
+      const d = GlassTransitAPI.applyPassDeduction(route, pass);
+      if (d.error){ box.innerHTML = '<div class="empty">'+esc(d.error)+'</div>'; return; }
+      let html = '<div style="margin-top:16px"><span class="price-big">'+yen(d.fareAfter)+'<small> ／ 差し引き後の実質運賃</small></span></div>' +
+        '<div class="kv">' +
+        '<div class="row"><span class="k">差し引き前の運賃</span><span class="v strike">'+yen(d.fareBefore)+'</span></div>' +
+        '<div class="row"><span class="k">定期でカバーされる区間</span><span class="v">' +
+          (d.coveredRange ? esc(stName(d.coveredRange.fromStation))+' → '+esc(stName(d.coveredRange.toStation))+'（'+kmFmt(d.coveredKm)+'）' : 'なし') + '</span></div>' +
+        '<div class="row"><span class="k">差し引き額</span><span class="v accent">'+yen(d.saved)+'</span></div>';
+      if (d.uncoveredFareDetail.length){
+        html += '<div class="row"><span class="k">カバー外区間の内訳</span><span class="v">' +
+          d.uncoveredFareDetail.map(c => kmFmt(c.km)+' → '+yen(c.fare)).join(" ＋ ") + '</span></div>';
+      }
+      html += '</div>';
+      if (d.fareAfter === 0) html += '<div class="note-box blue">全区間が定期の範囲内です。追加運賃はかかりません。</div>';
+      else html += '<div class="note-box">計算方法：運賃の基準になる最短経路を対象に、定期区間と重なる部分を取り除き、残った区間ごとに運賃表を当てて合算しています（分割計算の考え方・サンプルデータ）。実際の精算方法は事業者により異なります。</div>';
+      html += '<div style="margin-top:14px">' + routeCardHTML(route, { fareOverride: d.fareAfter }) + '</div>';
+      box.innerHTML = html;
+    });
+
+    /* ---------- データ管理 ---------- */
+    function refreshDataView(){
+      const info = GlassTransitAPI.getDatasetInfo();
+      $("statStations").textContent = info.stations;
+      $("statLines").textContent = info.lines;
+      $("statSegs").textContent = info.segments;
+      $("datasetMeta").innerHTML = "データセット：<strong>"+esc(info.name)+"</strong>（v"+esc(info.version)+" ／ 出所："+esc(info.source)+"）<br>"+esc(info.note||"");
+      $("dataStatus").textContent = "データ：" + info.name + "（駅 " + info.stations + " ・ 路線 " + info.lines + "）";
+      renderStorageInfo();
+    }
+    function renderStorageInfo(){
+      const p = getMyPass();
+      const ds = store.get(LS_KEYS.dataset, null);
+      $("storageInfo").innerHTML = '<div class="kv">' +
+        '<div class="row"><span class="k">路線データ</span><span class="v">'+(ds ? "インポート済みデータを保存中" : "内蔵サンプルを使用中")+'</span></div>' +
+        '<div class="row"><span class="k">マイ定期</span><span class="v">'+(p ? esc(stName(p.from))+" → "+esc(stName(p.to)) : "未設定")+'</span></div>' +
+        '<div class="row"><span class="k">お気に入り区間</span><span class="v">'+favs.length+' 件</span></div></div>';
+    }
+    function download(filename, text, mime){
+      const blob = new Blob([text], { type: mime || "text/plain;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = filename;
+      document.body.appendChild(a); a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+    }
+    document.querySelectorAll("[data-export]").forEach(btn => btn.addEventListener("click", () => {
+      const f = btn.dataset.export;
+      download("glasstransit-data."+f, GlassTransitAPI.exportData(f), f === "json" ? "application/json" : f === "xml" ? "application/xml" : "text/csv");
+      toast(f.toUpperCase()+" で書き出しました");
+    }));
+    document.querySelectorAll("[data-template]").forEach(btn => btn.addEventListener("click", () => {
+      const f = btn.dataset.template;
+      const cur = GlassTransitAPI.getDataset();
+      GlassTransitAPI.setDataset(JSON.parse(JSON.stringify(TEMPLATE_DATA)));
+      const text = GlassTransitAPI.exportData(f);
+      GlassTransitAPI.setDataset(cur);
+      download("glasstransit-template."+f, text, f === "json" ? "application/json" : f === "xml" ? "application/xml" : "text/csv");
+      toast("テンプレートを書き出しました");
+    }));
+    function doImport(text, format){
+      const msg = $("importMsg");
+      try {
+        const info = GlassTransitAPI.importData(text, format);
+        store.set(LS_KEYS.dataset, GlassTransitAPI.getDataset());
+        refreshDataView();
+        msg.innerHTML = '<div class="note-box blue" style="margin-top:12px">読み込みました：'+esc(info.name)+'（駅 '+info.stations+' ・ 路線 '+info.lines+'）。このブラウザに保存されました。</div>';
+        toast("データを読み込みました");
+      } catch(e){
+        msg.innerHTML = '<div class="note-box" style="margin-top:12px">読み込みに失敗しました：'+esc(e.message||e)+'</div>';
+      }
+    }
+    $("importBtn").addEventListener("click", () => {
+      const text = $("importText").value;
+      if (!text.trim()){ toast("読み込む内容を貼り付けてください"); return; }
+      doImport(text, $("importFormat").value);
+    });
+    $("importFile").addEventListener("change", e => {
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => doImport(String(reader.result), $("importFormat").value);
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+    $("resetDataBtn").addEventListener("click", () => {
+      GlassTransitAPI.setDataset(JSON.parse(JSON.stringify(SAMPLE_DATA)));
+      store.del(LS_KEYS.dataset);
+      refreshDataView();
+      $("importMsg").innerHTML = '<div class="note-box blue" style="margin-top:12px">内蔵サンプルデータに戻しました。</div>';
+      toast("サンプルデータに戻しました");
+    });
+    $("clearStorageBtn").addEventListener("click", () => {
+      store.del(LS_KEYS.dataset); store.del(LS_KEYS.pass); store.del(LS_KEYS.favs);
+      favs = []; renderFavs(); renderMyPass();
+      GlassTransitAPI.setDataset(JSON.parse(JSON.stringify(SAMPLE_DATA)));
+      refreshDataView();
+      toast("保存データをすべて消しました");
+    });
+
+    /* ---------- API仕様ビュー ---------- */
+    const API_DOCS = [
+      { sig:"searchStations(query, limit?) → [{id, name, kana}]", desc:"駅名・読みの部分一致で駅を検索します。完全一致→前方一致→部分一致の順に並びます。",
+        run:() => GlassTransitAPI.searchStations("かわ", 5) },
+      { sig:"findRoutes(fromId, toId, {sort}) → {routes, shortestKm, shortestFare}", desc:"通常の乗換検索。所要時間最短と距離最短の候補を返し、sort（time / fare / transfer）で並び替えます。各 route は legs（路線ごとの区間）・totalKm・totalMinutes・transfers・fare を持ちます。",
+        run:() => GlassTransitAPI.findRoutes("shinjuku", "yokohama", { sort:"time" }) },
+      { sig:"findDetourRoutes(fromId, toId, {minRatio}) → {normal, shortestKm, shortestFare, detours}", desc:"大回り専用。K最短単純路（Yen法）から、同一駅を二度通らず最短距離の minRatio 倍以上になる経路を抽出します。detours[].fareCharged は最短運賃（近郊区間方式で大回りしても変わらない想定額）です。",
+        run:() => GlassTransitAPI.findDetourRoutes("omiya", "urawa", { minRatio:2.5 }) },
+      { sig:"calculateFare(km) → number（円）", desc:"営業キロに運賃表（データ内の fareTable）を当てて運賃を返します。",
+        run:() => ({ "10.0km": GlassTransitAPI.calculateFare(10), "27.3km": GlassTransitAPI.calculateFare(27.3), "63.8km": GlassTransitAPI.calculateFare(63.8) }) },
+      { sig:"calculatePass(fromId, toId, months, type) → {price, km, monthlyEquivalent, route}", desc:"定期代。months は 1 / 3 / 6、type は commuter（通勤）/ student（通学）。料金表と期間係数（passRules.monthsFactor）から算出します。",
+        run:() => { const r = GlassTransitAPI.calculatePass("kawaguchi", "tokyo", 3, "commuter"); return { price:r.price, km:r.km, monthlyEquivalent:r.monthlyEquivalent }; } },
+      { sig:"applyPassDeduction(route, pass{from,to}) → {fareBefore, fareAfter, saved, coveredRange, uncoveredChunks}", desc:"定期区間の差し引き。経路のうち定期経路と重なる区間を取り除き、残区間ごとに運賃表を当てて合算します。",
+        run:() => { const r = GlassTransitAPI.findRoutes("kawaguchi", "yokohama", {}).routes.reduce((a,b) => a.totalKm <= b.totalKm ? a : b); return GlassTransitAPI.applyPassDeduction(r, { from:"kawaguchi", to:"tokyo" }); } },
+      { sig:"importData(text, format) / exportData(format) → string", desc:"データセットの入出力。format は json / csv / xml（import は auto で自動判定）。読み込み時は駅・路線・運賃表の整合性を検証します。",
+        run:() => GlassTransitAPI.exportData("csv").split("\n").slice(0, 8).join("\n") + "\n…" }
+    ];
+    $("apiList").innerHTML = API_DOCS.map((d, i) =>
+      '<div class="api-fn"><code class="sig">'+esc(d.sig)+'</code><p>'+esc(d.desc)+'</p>' +
+      '<button type="button" class="ghost-btn" data-api-run="'+i+'">実行例を見る</button><div id="apiOut'+i+'"></div></div>'
+    ).join("");
+    document.querySelectorAll("[data-api-run]").forEach(btn => btn.addEventListener("click", () => {
+      const i = +btn.dataset.apiRun;
+      try {
+        const out = API_DOCS[i].run();
+        $("apiOut"+i).innerHTML = '<pre class="code">'+esc(typeof out === "string" ? out : JSON.stringify(out, null, 2))+'</pre>';
+      } catch(e){
+        $("apiOut"+i).innerHTML = '<pre class="code">Error: '+esc(e.message||e)+'</pre>';
+      }
+    }));
+
+    /* ---------- タブ切り替え ---------- */
+    document.querySelectorAll(".tabbar button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tabbar button").forEach(b => b.setAttribute("aria-selected", String(b === btn)));
+        document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + btn.dataset.view));
+        window.scrollTo(0, 0);
+      });
+    });
+
+    /* ---------- 初期表示 ---------- */
+    inFrom.setById("shinjuku"); inTo.setById("yokohama");
+    inDFrom.setById("omiya"); inDTo.setById("urawa");
+    inPFrom.setById("kawaguchi"); inPTo.setById("tokyo");
+    inTFrom.setById("akabane"); inTTo.setById("yokohama");
+    renderFavs(); renderMyPass(); refreshDataView();
+    $("searchBtn").click();
+    </script>
+  </body>
+</html>
