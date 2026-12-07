@@ -719,7 +719,7 @@
       <section class="view" id="view-timetable" aria-label="駅時刻表">
         <div class="glass card">
           <h2><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#0071e3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>駅時刻表</h2>
-          <p class="sub">駅を選ぶと、その駅を通る全路線・全方向の時刻表を表示します。平日／土休日は検索画面の利用日（日付）・祝日判定と連動します。</p>
+          <p class="sub">駅を選ぶと、実ダイヤ（抜粋）を収録した路線・方向の時刻表を表示します。未収録の路線は「時刻表データ未収録」と表示します。平日／土休日は検索画面の利用日（日付）・祝日判定と連動します。</p>
           <div class="route-form" style="grid-template-columns:1fr auto">
             <div class="field">
               <label for="ttInput">駅名</label>
@@ -738,9 +738,9 @@
         </div>
         <div class="glass card">
           <h2>時刻表データについて</h2>
-          <div class="note-box" style="margin-top:2px"><strong>実ダイヤ（抜粋）を収録した駅・路線と、それ以外の駅のモデルダイヤ（サンプル）を区別して表示します。</strong>実ダイヤは各社の公式時刻表に基づく抜粋で、全列車は載っていません。モデルダイヤは運転間隔・種別のパターンから生成した目安の時刻で、実際の発車時刻・行先・種別とは異なります。実際に乗車する際は、必ず各事業者の公式時刻表で確認してください。</div>
-          <p class="sub" style="margin-top:8px"><strong>実ダイヤ（抜粋）収録範囲（2025年3月15日ダイヤ改正時点・更新日2026-12-08）</strong>：名古屋（JR東海道本線・中央本線）／金山（JR中央本線）／静岡・浜松・豊橋（JR東海道本線、豊橋は飯田線も）／岐阜（JR東海道本線・高山本線）／高山（JR高山本線）／中津川（JR中央本線）／四日市（JR関西本線）／近鉄名古屋・桑名（近鉄名古屋線）／伊勢市（JR参宮線・近鉄山田線）／鳥羽（近鉄山田線）／名鉄名古屋（名鉄名古屋本線・名古屋本線岐阜方面）／栄（名古屋市営東山線）／藤が丘（東山線・リニモ）。これ以外の駅・路線・曜日区分は実ダイヤ未収録で、モデルダイヤを表示します。収録駅は段階的に増やしていきます。</p>
-          <p class="sub" style="margin-top:8px">各路線の時刻表には「ダイヤ改正日（データ基準）／データ更新日／出典」を表示しています。時刻表データ（運転パターン・種別・基準日）はJSON／CSV／XMLで書き出し・読み込みができ、差し替えると即座に時刻表へ反映されます。正確な実ダイヤのデータをお持ちの場合は、同じ形式で読み込んで差し替えてください。</p>
+          <div class="note-box" style="margin-top:2px"><strong>時刻表は実ダイヤ（各社の公式時刻表に基づく抜粋）のみを表示します。</strong>抜粋のため全列車は載っていません。実ダイヤ未収録の駅・路線では、推測の時刻は表示せず「時刻表データ未収録」と表示します。実際に乗車する際は、必ず各事業者の公式時刻表で確認してください。</div>
+          <p class="sub" id="ttCoverage" style="margin-top:8px"><strong>実ダイヤ（抜粋）収録範囲（2025年3月15日ダイヤ改正時点・更新日2026-12-08）</strong>：名古屋（JR東海道本線・中央本線）／金山（JR中央本線）／静岡・浜松・豊橋（JR東海道本線、豊橋は飯田線も）／岐阜（JR東海道本線・高山本線）／高山（JR高山本線）／中津川（JR中央本線）／四日市（JR関西本線）／近鉄名古屋・桑名（近鉄名古屋線）／伊勢市（JR参宮線・近鉄山田線）／鳥羽（近鉄山田線）／名鉄名古屋（名鉄名古屋本線・名古屋本線岐阜方面）／栄（名古屋市営東山線）／藤が丘（東山線・リニモ）。これ以外の駅・路線・曜日区分は実ダイヤ未収録のため、時刻表は表示されません。収録駅は段階的に増やしていきます。</p>
+          <p class="sub" style="margin-top:8px">各路線の時刻表には「ダイヤ改正日（データ基準）／データ更新日／出典」を表示しています。時刻表データ（実ダイヤ抜粋・基準日・出典）はJSON／CSV／XMLで書き出し・読み込みができ、差し替えると即座に時刻表へ反映されます。正確な実ダイヤのデータをお持ちの場合は、同じ形式で読み込んで差し替えてください。</p>
           <h3 class="sec">書き出し（エクスポート）</h3>
           <div class="btn-row" style="margin-top:4px">
             <button type="button" class="ghost-btn" data-ttexport="json">JSONで書き出し</button>
@@ -748,10 +748,10 @@
             <button type="button" class="ghost-btn" data-ttexport="xml">XMLで書き出し</button>
           </div>
           <h3 class="sec">読み込み（インポート）</h3>
-          <textarea class="code-in" id="ttImportText" placeholder="時刻表データ（運転パターン）のJSON／CSV／XMLを貼り付け"></textarea>
+          <textarea class="code-in" id="ttImportText" placeholder="時刻表データ（実ダイヤ抜粋）のJSON／CSV／XMLを貼り付け"></textarea>
           <div class="btn-row">
             <button type="button" class="ghost-btn" id="ttImportBtn">貼り付け内容を読み込む</button>
-            <button type="button" class="ghost-btn danger" id="ttResetBtn">内蔵モデルに戻す</button>
+            <button type="button" class="ghost-btn danger" id="ttResetBtn">内蔵データに戻す</button>
           </div>
           <div id="ttImportMsg"></div>
         </div>
@@ -993,12 +993,12 @@
       <section class="view" id="view-data" aria-label="データ管理">
         <div class="glass card">
           <h2>運行情報（遅延・運転見合わせ）</h2>
-          <p class="sub">遅延情報の取得は次の順序で試行します：<strong>(a) 同一オリジンの delay.json</strong>（GitHub Actions等でサーバー側がYahoo!路線情報等を取得して配置する想定のファイル）→ <strong>(b) ユーザー設定のプロキシURL</strong>経由でYahoo!路線情報 → <strong>(c) Yahoo!路線情報へ直接</strong>（ブラウザのCORS制限でブロックされるため、通常は失敗します。その旨はエラーとして明示します）。取得はページを開いた時と、表示中のみ5分間隔のタイマーで行い、検索のたびには取得しません。取得できない時は前回分をキャッシュ表示し、古い情報である旨を表示します。リアルタイムの正確な情報は各社の公式運行情報で確認してください。</p>
+          <p class="sub">遅延情報の取得は次の順序で試行します：<strong>(a) 遅延なう！（trainshare）</strong>のエリア別ページ（関東／中部／近畿。バックエンドはYahoo!路線情報で、CORS許可があるためブラウザから直接取得できます。路線名と状況のみの簡易情報で、遅延理由の詳細は載っていません）→ <strong>(b) 同一オリジンの delay.json</strong>（サーバー側で取得して配置する想定のファイル）→ <strong>(c) ユーザー設定のプロキシURL</strong>経由でYahoo!路線情報 → <strong>(d) Yahoo!路線情報へ直接</strong>（ブラウザのCORS制限でブロックされるため、通常は失敗します）。取得はページを開いた時と、表示中のみ5分間隔のタイマーで行い、検索のたびには取得しません。タブを離れている間はタイマーを止めます。取得できない時は前回分をキャッシュ表示し、古い情報である旨を表示します。リアルタイムの正確な情報は各社の公式運行情報で確認してください。</p>
           <p class="sub">delay.json の形式：<code>{"updated":"2026-12-08T06:00:00+09:00","items":[{"lineName":"中央本線","company":"JR東海","region":"中部・東海","status":"delay","minutes":15,"cause":"車両点検","detail":"名古屋〜高蔵寺間で遅れ","updated":"2026-12-08T06:00:00+09:00"}]}</code>（status は delay／suspended／partial／info、minutes は遅延分数または null、cause は遅延理由）</p>
           <p class="sub" id="delayMeta">未取得</p>
           <div id="delayError"></div>
           <div class="btn-row">
-            <button type="button" class="ghost-btn" id="delayFetchBtn">今すぐ更新（delay.json→プロキシ→Yahoo!の順）</button>
+            <button type="button" class="ghost-btn" id="delayFetchBtn">今すぐ更新（遅延なう！→delay.json→Yahoo!の順）</button>
             <button type="button" class="ghost-btn" id="delaySampleBtn">サンプルを登録</button>
             <button type="button" class="ghost-btn" id="delayClearBtn">手動登録を全消去</button>
           </div>
@@ -1026,6 +1026,7 @@
             <div class="row"><span class="k"><a href="https://trafficinfo.westjr.co.jp/kinki.html?id=1" target="_blank" rel="noopener">JR西日本（近畿エリア運行情報）</a></span></div>
             <div class="row"><span class="k"><a href="https://trafficinfo.westjr.co.jp/?areaId=0" target="_blank" rel="noopener">JR西日本 列車運行情報トップ</a></span></div>
             <div class="row"><span class="k"><a href="https://www.kotsu.metro.tokyo.jp/subway/schedule/index.html" target="_blank" rel="noopener">東京都交通局（都営地下鉄 運行情報）</a></span></div>
+            <div class="row"><span class="k"><a href="https://trainshare.cloudfree.jp/delay/" target="_blank" rel="noopener">遅延なう！（trainshare／遅延情報の取得元）</a></span></div>
             <div class="row"><span class="k"><a href="https://transit.yahoo.co.jp/diainfo" target="_blank" rel="noopener">Yahoo!路線情報（運行情報）</a></span></div>
           </div>
           <div class="btn-row">
@@ -1754,7 +1755,7 @@ note:"関西エリアパスは2026年9月30日で発売終了と案内されて�
 };
 for (const p of DEFAULT_PASSES){ const u = PASS_PRICE_UPDATES[p.id]; if (u) Object.assign(p, u);}
 
-/* ============ 列車種別（会社ごとの呼称・色分け）と時刻表モデル ============ */
+/* ============ 列車種別（会社ごとの呼称・色分け）と時刻表データ ============ */
 /* type key → 表示色。ラベルは会社ごとの呼称マップで決める */
 const TRAIN_TYPE_COLORS = {
 local:"#636366", junkyu:"#5aa469", "kukan-junkyu":"#8bc34a", kyuko:"#e8890c", "kukan-kyuko":"#d99a26",
@@ -1779,51 +1780,15 @@ kintetsu:{ local:"普通", junkyu:"準急", kyuko:"急行", kaisoku:"快速", to
 "nagoya-subway":{ local:"普通"}, aonami:{ local:"普通"}, linimo:{ local:"普通"},
 default:{ local:"各駅停車"}
 };
-/* 時刻表モデル（モデルダイヤ生成用の運転パターンと基準情報）。
+/* 時刻表データ（実ダイヤ抜粋のみ。モデルダイヤは廃止）。
 rev: ダイヤ改正日（データ基準）/ updated: データ更新日 / src: 出典。
-lines: 路線ごとの上書き（first/last は分単位、peak/day/off は運転間隔・分、types は種別の繰り返し） */
+real: 駅・路線ごとの実ダイヤ抜粋（発車時刻は [分, 種別キー, 行先駅ID] の配列） */
 const DEFAULT_TT_CONFIG = {
-meta: { rev:"2025-03-15", updated:"2025-12-08", src:"モデルダイヤ作成時の参考：各社のダイヤ改正情報（実ダイヤではない）"},
+meta: { rev:"2025-03-15", updated:"2025-12-08", src:"各社のダイヤ改正情報（実ダイヤ抜粋の基準情報）"},
 opMeta: {
-jr:{ rev:"2025-03-15", updated:"2025-12-08", src:"JR東日本 ダイヤ改正情報（モデル作成時の参考）"},
-jrwest:{ rev:"2025-03-15", updated:"2025-12-08", src:"JR西日本 ダイヤ改正情報（モデル作成時の参考）"},
-jrc:{ rev:"2025-03-15", updated:"2025-12-08", src:"JR東海 ダイヤ改正情報（モデル作成時の参考）"}
-},
-lines: {
-"yamanote":{ peak:3, day:4, off:6, types:["local"]},
-"chuo":{ peak:4, day:6, off:10, types:["kaisoku","local","kaisoku","tokubetsu-kaisoku"]},
-"chuo-sobu":{ peak:4, day:6, off:10, types:["local"]},
-"sobu":{ peak:5, day:8, off:12, types:["kaisoku"]},
-"keihintohoku":{ peak:4, day:6, off:10, types:["local","kaisoku"]},
-"tokaido":{ peak:6, day:10, off:15, types:["local","kaisoku"]},
-"osaka-loop":{ peak:4, day:6, off:10, types:["local"]},
-"jrwest-tokaido":{ peak:5, day:8, off:12, types:["local","kaisoku","shinkaisoku","local","kaisoku"]},
-"hokuriku-line":{ peak:15, day:20, off:30, types:["local","kaisoku"]},
-"happyline-line":{ peak:20, day:30, off:40, types:["local"]},
-"ir-line":{ peak:20, day:30, off:40, types:["local","kaisoku"]},
-"ainokaze-line":{ peak:20, day:30, off:40, types:["local","kaisoku"]},
-"chitetsu-hon":{ peak:20, day:30, off:40, types:["local","kyuko"]},
-"hisui-line":{ peak:40, day:60, off:60, types:["local"]},
-"nanao-line":{ peak:30, day:40, off:60, types:["local"]},
-"tokaido-chubu":{ peak:8, day:12, off:20, types:["local","kaisoku","local","tokubetsu-kaisoku"]},
-"jrc-chuo":{ peak:10, day:15, off:30, types:["local","kaisoku","local","kaisoku"]},
-"jrc-takayama":{ peak:30, day:60, off:60, types:["local","tokkyu"]},
-"jrc-kansai":{ peak:15, day:20, off:30, types:["local","kaisoku"]},
-"jrc-kisei":{ peak:30, day:60, off:60, types:["local","kaisoku"]},
-"jrc-iida":{ peak:30, day:60, off:60, types:["local","kyuko"]},
-"meitetsu-nagoya":{ peak:6, day:10, off:15, types:["local","kyuko","kaisoku","tokkyu"]},
-"meitetsu-inuyama":{ peak:8, day:12, off:20, types:["local","kyuko","tokkyu"]},
-"kintetsu-nagoya-line":{ peak:8, day:12, off:20, types:["local","kyuko","kaisoku","tokkyu"]},
-"kintetsu-yamada":{ peak:10, day:15, off:30, types:["local","kyuko","tokkyu"]},
-"nagoya-higashiyama":{ peak:4, day:6, off:10, types:["local"]},
-"nagoya-meijo":{ peak:5, day:7, off:12, types:["local"]},
-"nagoya-tsurumai":{ peak:6, day:8, off:12, types:["local"]},
-"aonami-line":{ peak:10, day:15, off:20, types:["local"]},
-"aikan-line":{ peak:15, day:20, off:30, types:["local"]},
-"chuo-west":{ peak:10, day:20, off:30, types:["local","kaisoku"]},
-"shinonoi-line":{ peak:20, day:30, off:40, types:["local","kaisoku"]},
-"izuhakone-sunzu":{ peak:15, day:20, off:30, types:["local","kyuko"]},
-"izukyu-line":{ peak:20, day:30, off:40, types:["local","kyuko","tokkyu"]}
+jr:{ rev:"2025-03-15", updated:"2025-12-08", src:"JR東日本 ダイヤ改正情報"},
+jrwest:{ rev:"2025-03-15", updated:"2025-12-08", src:"JR西日本 ダイヤ改正情報"},
+jrc:{ rev:"2025-03-15", updated:"2025-12-08", src:"JR東海 ダイヤ改正情報"}
 },
 real: {"nagoya": {"jrc-chuo": {"rev": "2025-03-15", "updated": "2026-12-08", "src": "JR東海 公式時刻表（名古屋駅・主要駅掲出時刻表）に基づく抜粋（2025年3月15日ダイヤ改正時点・全列車ではなく主要列車の抜粋。要確認）", "weekday": {"0": [[333, "kaisoku", "nakatsugawa"], [362, "kaisoku", "nakatsugawa"], [377, "kaisoku", "nakatsugawa"], [392, "kaisoku", "nakatsugawa"], [407, "kaisoku", "nakatsugawa"], [412, "local", "tajimi"], [422, "kaisoku", "nakatsugawa"], [437, "kaisoku", "nakatsugawa"], [452, "kaisoku", "nakatsugawa"], [467, "kaisoku", "nakatsugawa"], [482, "kaisoku", "nakatsugawa"], [497, "kaisoku", "nakatsugawa"], [512, "kaisoku", "nakatsugawa"], [527, "kaisoku", "nakatsugawa"], [547, "kaisoku", "nakatsugawa"], [562, "local", "tajimi"], [577, "kaisoku", "nakatsugawa"], [607, "kaisoku", "nakatsugawa"], [637, "kaisoku", "nakatsugawa"], [667, "kaisoku", "nakatsugawa"], [697, "kaisoku", "nakatsugawa"], [727, "kaisoku", "nakatsugawa"], [742, "local", "tajimi"], [757, "kaisoku", "nakatsugawa"], [787, "kaisoku", "nakatsugawa"], [817, "kaisoku", "nakatsugawa"], [847, "kaisoku", "nakatsugawa"], [877, "kaisoku", "nakatsugawa"], [907, "kaisoku", "nakatsugawa"], [922, "local", "tajimi"], [937, "kaisoku", "nakatsugawa"], [962, "kaisoku", "nakatsugawa"], [977, "kaisoku", "nakatsugawa"], [992, "kaisoku", "nakatsugawa"], [1007, "kaisoku", "nakatsugawa"], [1022, "kaisoku", "nakatsugawa"], [1037, "kaisoku", "nakatsugawa"], [1052, "kaisoku", "nakatsugawa"], [1067, "kaisoku", "nakatsugawa"], [1082, "kaisoku", "nakatsugawa"], [1097, "kaisoku", "nakatsugawa"], [1112, "kaisoku", "nakatsugawa"], [1127, "kaisoku", "nakatsugawa"], [1132, "local", "tajimi"], [1142, "kaisoku", "nakatsugawa"], [1157, "kaisoku", "nakatsugawa"], [1172, "kaisoku", "nakatsugawa"], [1187, "kaisoku", "nakatsugawa"], [1207, "kaisoku", "nakatsugawa"], [1237, "kaisoku", "nakatsugawa"], [1267, "kaisoku", "nakatsugawa"], [1282, "local", "tajimi"], [1297, "kaisoku", "nakatsugawa"], [1327, "kaisoku", "nakatsugawa"], [1357, "kaisoku", "nakatsugawa"], [1397, "kaisoku", "nakatsugawa"]]}, "weekend": {"0": [[333, "kaisoku", "nakatsugawa"], [367, "kaisoku", "nakatsugawa"], [397, "kaisoku", "nakatsugawa"], [427, "kaisoku", "nakatsugawa"], [457, "kaisoku", "nakatsugawa"], [487, "kaisoku", "nakatsugawa"], [517, "kaisoku", "nakatsugawa"], [547, "kaisoku", "nakatsugawa"], [577, "kaisoku", "nakatsugawa"], [607, "kaisoku", "nakatsugawa"], [637, "kaisoku", "nakatsugawa"], [667, "kaisoku", "nakatsugawa"], [697, "kaisoku", "nakatsugawa"], [727, "kaisoku", "nakatsugawa"], [757, "kaisoku", "nakatsugawa"], [787, "kaisoku", "nakatsugawa"], [817, "kaisoku", "nakatsugawa"], [847, "kaisoku", "nakatsugawa"], [877, "kaisoku", "nakatsugawa"], [907, "kaisoku", "nakatsugawa"], [937, "kaisoku", "nakatsugawa"], [967, "kaisoku", "nakatsugawa"], [997, "kaisoku", "nakatsugawa"], [1027, "kaisoku", "nakatsugawa"], [1057, "kaisoku", "nakatsugawa"], [1087, "kaisoku", "nakatsugawa"], [1117, "kaisoku", "nakatsugawa"], [1147, "kaisoku", "nakatsugawa"], [1177, "kaisoku", "nakatsugawa"], [1207, "kaisoku", "nakatsugawa"], [1237, "kaisoku", "nakatsugawa"], [1267, "kaisoku", "nakatsugawa"], [1297, "kaisoku", "nakatsugawa"], [1327, "kaisoku", "nakatsugawa"], [1357, "kaisoku", "nakatsugawa"], [1397, "kaisoku", "nakatsugawa"]]}}, "tokaido-chubu": {"rev": "2025-03-15", "updated": "2026-12-08", "src": "JR東海 公式時刻表（名古屋駅・主要駅掲出時刻表）に基づく抜粋（2025年3月15日ダイヤ改正時点・全列車ではなく主要列車の抜粋。要確認）", "weekday": {"0": [[320, "kaisoku", "gifu"], [350, "kaisoku", "gifu"], [370, "kaisoku", "gifu"], [390, "kaisoku", "gifu"], [410, "kaisoku", "gifu"], [415, "local", "ogaki"], [430, "kaisoku", "gifu"], [450, "kaisoku", "gifu"], [470, "kaisoku", "gifu"], [490, "kaisoku", "gifu"], [510, "kaisoku", "gifu"], [530, "kaisoku", "gifu"], [555, "kaisoku", "gifu"], [585, "kaisoku", "gifu"], [615, "kaisoku", "gifu"], [645, "kaisoku", "gifu"], [675, "kaisoku", "gifu"], [705, "kaisoku", "gifu"], [735, "kaisoku", "gifu"], [765, "kaisoku", "gifu"], [775, "local", "ogaki"], [795, "kaisoku", "gifu"], [825, "kaisoku", "gifu"], [855, "kaisoku", "gifu"], [885, "kaisoku", "gifu"], [915, "kaisoku", "gifu"], [945, "kaisoku", "gifu"], [970, "kaisoku", "gifu"], [990, "kaisoku", "gifu"], [1010, "kaisoku", "gifu"], [1030, "kaisoku", "gifu"], [1050, "kaisoku", "gifu"], [1070, "kaisoku", "gifu"], [1090, "kaisoku", "gifu"], [1110, "kaisoku", "gifu"], [1130, "kaisoku", "gifu"], [1135, "local", "ogaki"], [1150, "kaisoku", "gifu"], [1170, "kaisoku", "gifu"], [1190, "kaisoku", "gifu"], [1215, "kaisoku", "gifu"], [1245, "kaisoku", "gifu"], [1275, "kaisoku", "gifu"], [1305, "kaisoku", "gifu"], [1335, "kaisoku", "gifu"], [1365, "kaisoku", "gifu"], [1400, "kaisoku", "gifu"]], "1": [[325, "kaisoku", "toyohashi"], [355, "kaisoku", "toyohashi"], [375, "kaisoku", "toyohashi"], [395, "kaisoku", "toyohashi"], [415, "kaisoku", "toyohashi"], [435, "kaisoku", "toyohashi"], [455, "kaisoku", "toyohashi"], [465, "tokubetsu-kaisoku", "hamamatsu"], [475, "kaisoku", "toyohashi"], [495, "kaisoku", "toyohashi"], [515, "kaisoku", "toyohashi"], [535, "kaisoku", "toyohashi"], [560, "kaisoku", "toyohashi"], [590, "kaisoku", "toyohashi"], [620, "kaisoku", "toyohashi"], [650, "kaisoku", "toyohashi"], [680, "kaisoku", "toyohashi"], [710, "kaisoku", "toyohashi"], [740, "kaisoku", "toyohashi"], [770, "kaisoku", "toyohashi"], [800, "kaisoku", "toyohashi"], [825, "tokubetsu-kaisoku", "hamamatsu"], [830, "kaisoku", "toyohashi"], [860, "kaisoku", "toyohashi"], [890, "kaisoku", "toyohashi"], [920, "kaisoku", "toyohashi"], [950, "kaisoku", "toyohashi"], [975, "kaisoku", "toyohashi"], [995, "kaisoku", "toyohashi"], [1015, "kaisoku", "toyohashi"], [1035, "kaisoku", "toyohashi"], [1055, "kaisoku", "toyohashi"], [1075, "kaisoku", "toyohashi"], [1095, "kaisoku", "toyohashi"], [1115, "kaisoku", "toyohashi"], [1135, "kaisoku", "toyohashi"], [1155, "kaisoku", "toyohashi"], [1175, "kaisoku", "toyohashi"], [1185, "tokubetsu-kaisoku", "hamamatsu"], [1195, "kaisoku", "toyohashi"], [1220, "kaisoku", "toyohashi"], [1250, "kaisoku", "toyohashi"], [1280, "kaisoku", "toyohashi"], [1310, "kaisoku", "toyohashi"], [1340, "kaisoku", "toyohashi"], [1370, "kaisoku", "toyohashi"], [1405, "kaisoku", "toyohashi"]]}, "weekend": {"0": [[370, "kaisoku", "gifu"], [400, "kaisoku", "gifu"], [430, "kaisoku", "gifu"], [460, "kaisoku", "gifu"], [490, "kaisoku", "gifu"], [520, "kaisoku", "gifu"], [555, "kaisoku", "gifu"], [585, "kaisoku", "gifu"], [615, "kaisoku", "gifu"], [645, "kaisoku", "gifu"], [675, "kaisoku", "gifu"], [705, "kaisoku", "gifu"], [735, "kaisoku", "gifu"], [765, "kaisoku", "gifu"], [795, "kaisoku", "gifu"], [825, "kaisoku", "gifu"], [855, "kaisoku", "gifu"], [885, "kaisoku", "gifu"], [915, "kaisoku", "gifu"], [945, "kaisoku", "gifu"], [975, "kaisoku", "gifu"], [1005, "kaisoku", "gifu"], [1035, "kaisoku", "gifu"], [1065, "kaisoku", "gifu"], [1095, "kaisoku", "gifu"], [1125, "kaisoku", "gifu"], [1155, "kaisoku", "gifu"], [1185, "kaisoku", "gifu"], [1215, "kaisoku", "gifu"], [1245, "kaisoku", "gifu"], [1275, "kaisoku", "gifu"], [1305, "kaisoku", "gifu"], [1335, "kaisoku", "gifu"], [1365, "kaisoku", "gifu"]], "1": [[380, "kaisoku", "toyohashi"], [410, "kaisoku", "toyohashi"], [440, "kaisoku", "toyohashi"], [470, "kaisoku", "toyohashi"], [500, "kaisoku", "toyohashi"], [530, "kaisoku", "toyohashi"], [560, "kaisoku", "toyohashi"], [590, "kaisoku", "toyohashi"], [620, "kaisoku", "toyohashi"], [650, "kaisoku", "toyohashi"], [680, "kaisoku", "toyohashi"], [710, "kaisoku", "toyohashi"], [740, "kaisoku", "toyohashi"], [770, "kaisoku", "toyohashi"], [800, "kaisoku", "toyohashi"], [830, "kaisoku", "toyohashi"], [860, "kaisoku", "toyohashi"], [890, "kaisoku", "toyohashi"], [920, "kaisoku", "toyohashi"], [950, "kaisoku", "toyohashi"], [980, "kaisoku", "toyohashi"], [1010, "kaisoku", "toyohashi"], [1040, "kaisoku", "toyohashi"], [1070, "kaisoku", "toyohashi"], [1100, "kaisoku", "toyohashi"], [1130, "kaisoku", "toyohashi"], [1160, "kaisoku", "toyohashi"], [1190, "kaisoku", "toyohashi"], [1220, "kaisoku", "toyohashi"], [1250, "kaisoku", "toyohashi"], [1280, "kaisoku", "toyohashi"], [1310, "kaisoku", "toyohashi"], [1340, "kaisoku", "toyohashi"], [1370, "kaisoku", "toyohashi"]]}}}, "kanayama": {"jrc-chuo": {"rev": "2025-03-15", "updated": "2026-12-08", "src": "JR東海 公式時刻表（名古屋駅・主要駅掲出時刻表）に基づく抜粋（2025年3月15日ダイヤ改正時点・全列車ではなく主要列車の抜粋。要確認）", "weekday": {"0": [[336, "kaisoku", "nakatsugawa"], [365, "kaisoku", "nakatsugawa"], [380, "kaisoku", "nakatsugawa"], [395, "kaisoku", "nakatsugawa"], [410, "kaisoku", "nakatsugawa"], [415, "local", "tajimi"], [425, "kaisoku", "nakatsugawa"], [440, "kaisoku", "nakatsugawa"], [455, "kaisoku", "nakatsugawa"], [470, "kaisoku", "nakatsugawa"], [485, "kaisoku", "nakatsugawa"], [500, "kaisoku", "nakatsugawa"], [515, "kaisoku", "nakatsugawa"], [530, "kaisoku", "nakatsugawa"], [550, "kaisoku", "nakatsugawa"], [565, "local", "tajimi"], [580, "kaisoku", "nakatsugawa"], [610, "kaisoku", "nakatsugawa"], [640, "kaisoku", "nakatsugawa"], [670, "kaisoku", "nakatsugawa"], [700, "kaisoku", "nakatsugawa"], [730, "kaisoku", "nakatsugawa"], [745, "local", "tajimi"], [760, "kaisoku", "nakatsugawa"], [790, "kaisoku", "nakatsugawa"], [820, "kaisoku", "nakatsugawa"], [850, "kaisoku", "nakatsugawa"], [880, "kaisoku", "nakatsugawa"], [910, "kaisoku", "nakatsugawa"], [925, "local", "tajimi"], [940, "kaisoku", "nakatsugawa"], [965, "kaisoku", "nakatsugawa"], [980, "kaisoku", "nakatsugawa"], [995, "kaisoku", "nakatsugawa"], [1010, "kaisoku", "nakatsugawa"], [1025, "kaisoku", "nakatsugawa"], [1040, "kaisoku", "nakatsugawa"], [1055, "kaisoku", "nakatsugawa"], [1070, "kaisoku", "nakatsugawa"], [1085, "kaisoku", "nakatsugawa"], [1100, "kaisoku", "nakatsugawa"], [1115, "kaisoku", "nakatsugawa"], [1130, "kaisoku", "nakatsugawa"], [1135, "local", "tajimi"], [1145, "kaisoku", "nakatsugawa"], [1160, "kaisoku", "nakatsugawa"], [1175, "kaisoku", "nakatsugawa"], [1190, "kaisoku", "nakatsugawa"], [1210, "kaisoku", "nakatsugawa"], [1240, "kaisoku", "nakatsugawa"], [1270, "kaisoku", "nakatsugawa"], [1285, "local", "tajimi"], [1300, "kaisoku", "nakatsugawa"], [1330, "kaisoku", "nakatsugawa"], [1360, "kaisoku", "nakatsugawa"], [1400, "kaisoku", "nakatsugawa"]], "1": [[340, "kaisoku", "nagoya"], [370, "kaisoku", "nagoya"], [385, "kaisoku", "nagoya"], [400, "kaisoku", "nagoya"], [415, "kaisoku", "nagoya"], [430, "kaisoku", "nagoya"], [445, "kaisoku", "nagoya"], [460, "kaisoku", "nagoya"], [475, "kaisoku", "nagoya"], [490, "kaisoku", "nagoya"], [505, "kaisoku", "nagoya"], [520, "kaisoku", "nagoya"], [535, "kaisoku", "nagoya"], [555, "kaisoku", "nagoya"], [585, "kaisoku", "nagoya"], [615, "kaisoku", "nagoya"], [645, "kaisoku", "nagoya"], [675, "kaisoku", "nagoya"], [705, "kaisoku", "nagoya"], [735, "kaisoku", "nagoya"], [765, "kaisoku", "nagoya"], [795, "kaisoku", "nagoya"], [825, "kaisoku", "nagoya"], [855, "kaisoku", "nagoya"], [885, "kaisoku", "nagoya"], [915, "kaisoku", "nagoya"], [945, "kaisoku", "nagoya"], [970, "kaisoku", "nagoya"], [985, "kaisoku", "nagoya"], [1000, "kaisoku", "nagoya"], [1015, "kaisoku", "nagoya"], [1030, "kaisoku", "nagoya"], [1045, "kaisoku", "nagoya"], [1060, "kaisoku", "nagoya"], [1075, "kaisoku", "nagoya"], [1090, "kaisoku", "nagoya"], [1105, "kaisoku", "nagoya"], [1120, "kaisoku", "nagoya"], [1135, "kaisoku", "nagoya"], [1150, "kaisoku", "nagoya"], [1165, "kaisoku", "nagoya"], [1180, "kaisoku", "nagoya"], [1195, "kaisoku", "nagoya"], [1215, "kaisoku", "nagoya"], [1245, "kaisoku", "nagoya"], [1275, "kaisoku", "nagoya"], [1305, "kaisoku", "nagoya"], [1335, "kaisoku", "nagoya"], [1365, "kaisoku", "nagoya"], [1400, "kaisoku", "nagoya"]]}}}, "shizuoka": {"tokaido-chubu": {"rev": "2025-03-15", "updated": "2026-12-08", "src": "JR東海 公式時刻表（名古屋駅・主要駅掲出時刻表）に基づく抜粋（2025年3月15日ダイヤ改正時点・全列車ではなく主要列車の抜粋。要確認）", "weekday": {"0": [[315, "local", "hamamatsu"], [345, "local", "hamamatsu"], [375, "local", "hamamatsu"], [405, "local", "hamamatsu"], [435, "local", "hamamatsu"], [465, "local", "hamamatsu"], [495, "local", "hamamatsu"], [525, "local", "hamamatsu"], [560, "local", "hamamatsu"], [590, "local", "hamamatsu"], [620, "local", "hamamatsu"], [650, "local", "hamamatsu"], [680, "local", "hamamatsu"], [710, "local", "hamamatsu"], [740, "local", "hamamatsu"], [770, "local", "hamamatsu"], [800, "local", "hamamatsu"], [830, "local", "hamamatsu"], [860, "local", "hamamatsu"], [890, "local", "hamamatsu"], [920, "local", "hamamatsu"], [950, "local", "hamamatsu"], [975, "local", "hamamatsu"], [1005, "local", "hamamatsu"], [1035, "local", "hamamatsu"], [1065, "local", "hamamatsu"], [1095, "local", "hamamatsu"], [1125, "local", "hamamatsu"], [1155, "local", "hamamatsu"], [1185, "local", "hamamatsu"], [1220, "local", "hamamatsu"], [1250, "local", "hamamatsu"], [1280, "local", "hamamatsu"], [1310, "local", "hamamatsu"], [1345, "local", "hamamatsu"]], "1": [[330, "local", "numazu"], [365, "local", "numazu"], [395, "local", "numazu"], [425, "local", "numazu"], [455, "local", "numazu"], [485, "local", "numazu"], [515, "local", "numazu"], [535, "kaisoku", "atami"], [550, "local", "numazu"], [580, "local", "numazu"], [610, "local", "numazu"], [640, "local", "numazu"], [670, "local", "numazu"], [700, "local", "numazu"], [730, "local", "numazu"], [760, "local", "numazu"], [790, "local", "numazu"], [820, "local", "numazu"], [850, "local", "numazu"], [880, "local", "numazu"], [895, "kaisoku", "atami"], [910, "local", "numazu"], [940, "local", "numazu"], [965, "local", "numazu"], [995, "local", "numazu"], [1025, "local", "numazu"], [1055, "local", "numazu"], [1085, "local", "numazu"], [1115, "local", "numazu"], [1145, "local", "numazu"], [1175, "local", "numazu"], [1210, "local", "numazu"], [1240, "local", "numazu"], [1255, "kaisoku", "atami"], [1270, "local", "numazu"], [1300, "local", "numazu"], [1335, "local", "numazu"]]}}}, "hamamatsu": {"tokaido-chubu": {"rev": "2025-03-15", "updated": "2026-12-08", "src": "JR東海 公式時刻表（名古屋駅・主要駅掲出時刻表）に基づく抜粋（2025年3月15日ダイヤ改正時点・全列車ではなく主要列車の抜粋。要確認）", "weekday": {"0": [[340, "local", "toyohashi"], [370, "local", "toyohashi"], [400, "local", "toyohashi"], [430, "local", "toyohashi"], [460, "local", "toyohashi"], [490, "local", "toyohashi"], [520, "local", "toyohashi"], [555, "local", "toyohashi"], [585, "local", "toyohashi"], [615, "local", "toyohashi"], [645, "local", "toyohashi"], [675, "local", "toyohashi"], [705, "local", "toyohashi"], [735, "local", "toyohashi"], [765, "local", "toyohashi"], [795, "local", "toyohashi"], [825, "local", "toyohashi"], [855, "local", "toyohashi"], [885, "local", "toyohashi"], [915, "local", "toyohashi"], [945, "local", "toyohashi"], [970, "local", "toyohashi"], [1000, "local", "toyohashi"], [1030, "local", "toyohashi"], [1060, "local", "toyohashi"], [1090, "local", "toyohashi"], [1120, "local", "toyohashi"], [1150, "local", "toyohashi"], [1180, "local", "toyohashi"], [1215, "local", "toyohashi"], [1245, "local", "toyohashi"], [1275, "local", "toyohashi"], [1305, "local", "toyohashi"], [1340, "local", "toyohashi"]], "1": [[320, "local", "shizuoka"], [350, "local", "shizuoka"], [380, "local", "shizuoka"], [410, "local", "shizuoka"], [440, "local", "shizuoka"], [470, "local", "shizuoka"], [500, "local", "shizuoka"], [530, "local", "shizuoka"], [565, "local", "shizuoka"], [595, "local", "shizuoka"], [625, "local", "shizuoka"], [655, "local", "shizuoka"], [685, "local", "shizuoka"], [715, "local", "shizuoka"], [745, "local", "shizuoka"], [775, "local", "shizuoka"], [805, "local", "shizuoka"], [835, "local", "shizuoka"], [865, "local", "shizuoka"], [895, "local", "shizuoka"], [925, "local", "shizuoka"], [955, "local", "shizuoka"], [980, "local", "shizuoka"], [1010, "local", "shizuoka"], [1040, "local", "shizuoka"], [1070, "local", "shizuoka"], [1100, "local", "shizuoka"], [1130, "local", "shizuoka"], [1160, "local", "shizuoka"], [1190, "local", "shizuoka"], [1225, "local", "shizuoka"], [1255, "local", "shizuoka"], [1285, "local", "shizuoka"], [1315, "local", "shizuoka"], [1350, "local", "shizuoka"]]}}}, "toyohashi": {"tokaido-chubu": {"rev": "2025-03-15", "updated": "2026-12-08", "src": "JR東海 公式時刻表（名古屋駅・主要駅掲出時刻表）に基づく抜粋（2025年3月15日ダイヤ改正時点・全列車ではなく主要列車の抜粋。要確認）", "weekday": {"0": [[330, "kaisoku", "nagoya"], [360, "kaisoku", "nagoya"], [390, "kaisoku", "nagoya"], [420, "kaisoku", "nagoya"], [435, "tokubetsu-kaisoku", "gifu"], [450, "kaisoku", "nagoya"], [480, "kaisoku", "nagoya"], [510, "kaisoku", "nagoya"], [545, "kaisoku", "nagoya"], [575, "kaisoku", "nagoya"], [605, "kaisoku", "nagoya"], [635, "kaisoku", "nagoya"], [665, "kaisoku", "nagoya"], [695, "kaisoku", "nagoya"], [725, "kaisoku", "nagoya"], [755, "kaisoku", "nagoya"], [785, "kaisoku", "nagoya"], [795, "tokubetsu-kaisoku", "gifu"], [815, "kaisoku", "nagoya"], [845, "kaisoku", "nagoya"], [875, "kaisoku", "nagoya"], [905, "kaisoku", "nagoya"], [935, "kaisoku", "nagoya"], [960, "kaisoku", "nagoya"], [990, "kaisoku", "nagoya"], [1020, "kaisoku", "nagoya"], [1050, "kaisoku", "nagoya"], [1080, "kaisoku", "nagoya"], [1110, "kaisoku", "nagoya"], [1140, "kaisoku", "nagoya"], [1155, "tokubetsu-kaisoku", "gifu"], [1170, "kaisoku", "nagoya"], [1205, "kaisoku", "nagoya"], [1235, "kaisoku", "nagoya"], [1265, "kaisoku", "nagoya"], [1295, "kaisoku", "nagoya"], [1330, "kaisoku", "nagoya"]]}}, "jrc-iida": {"rev": "2025-03-15", "updated": "2026-12-08", "src": "JR東海 公式時刻表（名古屋駅・主要駅掲出時刻表）に基づく抜粋（2025年3月15日ダイヤ改正時点・全列車ではなく主要列車の抜粋。要確認）", "weekday": {"0": [[370, "local", "iida"], [430, "local", "iida"], [490, "local", "iida"], [555, "local", "iida"], [585, "kyuko", "iida"], [615, "local", "iida"], [675, "local", "iida"], [735, "local", "iida"], [795, "local", "iida"], [855, "local", "iida"], [915, "local", "iida"], [945, "kyuko", "iida"], [970, "local", "iida"], [1030, "local", "iida"], [1090, "local", "iida"], [1150, "local", "iida"], [1215, "local", "iida"], [1275, "local", "iida"]]}}}, "gifu": {"tokaido-chubu": {"rev": "2025-03-15", "updated": "2026-12-08", "src": "JR東海 公式時刻表（名古屋駅・主要駅掲出時刻表）に基づく抜粋（2025年3月15日ダイヤ改正時点・全列車ではなく主要列車の抜粋。要確認）", "weekday": {"0": [[345, "local", "ogaki"], [375, "local", "ogaki"], [405, "local", "ogaki"], [435, "local", "ogaki"], [465, "local", "ogaki"], [495, "local", "ogaki"], [525, "local", "ogaki"], [560, "local", "ogaki"], [590, "local", "ogaki"], [620, "local", "ogaki"], [650, "local", "ogaki"], [680, "local", "ogaki"], [710, "local", "ogaki"], [740, "local", "ogaki"], [770, "local", "ogaki"], [800, "local", "ogaki"], [830, "local", "ogaki"], [860, "local", "ogaki"], [890, "local", "ogaki"], [920, "local", "ogaki"], [950, "local", "ogaki"], [975, "local", "ogaki"], [1005, "local", "ogaki"], [1035, "local", "ogaki"], [1065, "local", "ogaki"], [1095, "local", "ogaki"], [1125, "local", "ogaki"], [1155, "local", "ogaki"], [1185, "local", "ogaki"], [1220, "local", "ogaki"], [1250, "local", "ogaki"], [1280, "local", "ogaki"], [1310, "local", "ogaki"], [1345, "local", "ogaki"]], "1": [[335, "kaisoku", "nagoya"], [365, "kaisoku", "nagoya"], [395, "kaisoku", "nagoya"], [425, "kaisoku", "nagoya"], [455, "kaisoku", "nagoya"], [485, "kaisoku", "nagoya"], [515, "kaisoku", "nagoya"], [550, "kaisoku", "nagoya"], [580, "kaisoku", "nagoya"], [610, "kaisoku", "nagoya"], [640, "kaisoku", "nagoya"], [670, "kaisoku", "nagoya"], [700, "kaisoku", "nagoya"], [730, "kaisoku", "nagoya"], [760, "kaisoku", "nagoya"], [790, "kaisoku", "nagoya"], [820, "kaisoku", "nagoya"], [850, "kaisoku", "nagoya"], [880, "kaisoku", "nagoya"], [910, "kaisoku", "nagoya"], [940, "kaisoku", "nagoya"], [965, "kaisoku", "nagoya"], [995, "kaisoku", "nagoya"], [1025, "kaisoku", "nagoya"], [1055, "kaisoku", "nagoya"], [1085, "kaisoku", "nagoya"], [1115, "kaisoku", "nagoya"], [1145, "kaisoku", "nagoya"], [1175, "kaisoku", "nagoya"], [1210, "kaisoku", "nagoya"], [1240, "kaisoku", "nagoya"], [1270, "kaisoku", "nagoya"], [1300, "kaisoku", "nagoya"], [1335, "kaisoku", "nagoya"]]}}, "jrc-takayama": {"rev": "2025-03-15", "updated": "2026-12-08", "src": "JR東海 公式時刻表（名古屋駅・主要駅掲出時刻表）に基づく抜粋（2025年3月15日ダイヤ改正時点・全列車ではなく主要列車の抜粋。要確認）", "weekday": {"0": [[360, "local", "takayama"], [420, "local", "takayama"], [450, "tokkyu", "takayama"], [485, "local", "takayama"], [550, "local", "takayama"], [570, "tokkyu", "takayama"], [610, "local", "takayama"], [670, "local", "takayama"], [690, "tokkyu", "takayama"], [730, "local", "takayama"], [790, "local", "takayama"], [810, "tokkyu", "takayama"], [850, "local", "takayama"], [910, "local", "takayama"], [930, "tokkyu", "takayama"], [965, "local", "takayama"], [1025, "local", "takayama"], [1050, "tokkyu", "takayama"], [1085, "local", "takayama"], [1145, "local", "takayama"], [1170, "tokkyu", "takayama"], [1210, "local", "takayama"], [1270, "local", "takayama"]]}}}, "takayama": {"jrc-takayama": {"rev": "2025-03-15", "updated": "2026-12-08", "src": "JR東海 公式時刻表（名古屋駅・主要駅掲出時刻表）に基づく抜粋（2025年3月15日ダイヤ改正時点・全列車ではなく主要列車の抜粋。要確認）", "weekday": {"0": [[380, "local", "inotani"], [500, "local", "inotani"], [620, "local", "inotani"], [740, "local", "inotani"], [860, "local", "inotani"], [980, "local", "inotani"], [1100, "local", "inotani"], [1220, "local", "inotani"]], "1": [[370, "local", "gifu"], [430, "local", "gifu"], [495, "local", "gifu"], [520, "tokkyu", "nagoya"], [555, "local", "gifu"], [615, "local", "gifu"], [640, "tokkyu", "nagoya"], [675, "local", "gifu"], [735, "local", "gifu"], [760, "tokkyu", "nagoya"], [795, "local", "gifu"], [855, "local", "gifu"], [880, "tokkyu", "nagoya"], [915, "local", "gifu"], [975, "local", "gifu"], [1000, "tokkyu", "nagoya"], [1035, "local", "gifu"], [1095, "local", "gifu"], [1120, "tokkyu", "nagoya"], [1155, "local", "gifu"], [1215, "local", "gifu"], [1275, "local", "gifu"]]}}}, "nakatsugawa": {"jrc-chuo": {"rev": "2025-03-15", "updated": "2026-12-08", "src": "JR東海 公式時刻表（名古屋駅・主要駅掲出時刻表）に基づく抜粋（2025年3月15日ダイヤ改正時点・全列車ではなく主要列車の抜粋。要確認）", "weekday": {"1": [[350, "kaisoku", "nagoya"], [380, "kaisoku", "nagoya"], [410, "kaisoku", "nagoya"], [440, "kaisoku", "nagoya"], [470, "kaisoku", "nagoya"], [500, "kaisoku", "nagoya"], [530, "kaisoku", "nagoya"], [565, "kaisoku", "nagoya"], [625, "kaisoku", "nagoya"], [685, "kaisoku", "nagoya"], [745, "kaisoku", "nagoya"], [805, "kaisoku", "nagoya"], [865, "kaisoku", "nagoya"], [925, "kaisoku", "nagoya"], [980, "kaisoku", "nagoya"], [1010, "kaisoku", "nagoya"], [1040, "kaisoku", "nagoya"], [1070, "kaisoku", "nagoya"], [1100, "kaisoku", "nagoya"], [1130, "kaisoku", "nagoya"], [1160, "kaisoku", "nagoya"], [1190, "kaisoku", "nagoya"], [1225, "kaisoku", "nagoya"], [1285, "kaisoku", "nagoya"], [1350, "kaisoku", "nagoya"]]}}}, "kintetsu-nagoya": {"kintetsu-nagoya-line": {"rev": "2025-03-15", "updated": "2026-12-08", "src": "近畿日本鉄道 公式時刻表に基づく抜粋（2025年3月ダイヤ改正時点・主要列車の抜粋。要確認）", "weekday": {"0": [[330, "kyuko", "ise-nakagawa"], [360, "kyuko", "ise-nakagawa"], [380, "kyuko", "ise-nakagawa"], [400, "kyuko", "ise-nakagawa"], [410, "tokkyu", "kashikojima"], [420, "kyuko", "ise-nakagawa"], [440, "kyuko", "ise-nakagawa"], [450, "tokkyu", "ujiyamada"], [460, "kyuko", "ise-nakagawa"], [480, "kyuko", "ise-nakagawa"], [500, "kyuko", "ise-nakagawa"], [520, "kyuko", "ise-nakagawa"], [530, "tokkyu", "kashikojima"], [550, "kyuko", "ise-nakagawa"], [580, "kyuko", "ise-nakagawa"], [610, "kyuko", "ise-nakagawa"], [640, "kyuko", "ise-nakagawa"], [650, "tokkyu", "kashikojima"], [670, "kyuko", "ise-nakagawa"], [700, "kyuko", "ise-nakagawa"], [730, "kyuko", "ise-nakagawa"], [760, "kyuko", "ise-nakagawa"], [770, "tokkyu", "kashikojima"], [790, "kyuko", "ise-nakagawa"], [810, "tokkyu", "ujiyamada"], [820, "kyuko", "ise-nakagawa"], [850, "kyuko", "ise-nakagawa"], [880, "kyuko", "ise-nakagawa"], [890, "tokkyu", "kashikojima"], [910, "kyuko", "ise-nakagawa"], [940, "kyuko", "ise-nakagawa"], [960, "kyuko", "ise-nakagawa"], [980, "kyuko", "ise-nakagawa"], [1000, "kyuko", "ise-nakagawa"], [1010, "tokkyu", "kashikojima"], [1020, "kyuko", "ise-nakagawa"], [1040, "kyuko", "ise-nakagawa"], [1060, "kyuko", "ise-nakagawa"], [1080, "kyuko", "ise-nakagawa"], [1100, "kyuko", "ise-nakagawa"], [1120, "kyuko", "ise-nakagawa"], [1130, "tokkyu", "kashikojima"], [1140, "kyuko", "ise-nakagawa"], [1160, "kyuko", "ise-nakagawa"], [1170, "tokkyu", "ujiyamada"], [1180, "kyuko", "ise-nakagawa"], [1210, "kyuko", "ise-nakagawa"], [1240, "kyuko", "ise-nakagawa"], [1250, "tokkyu", "kashikojima"], [1270, "kyuko", "ise-nakagawa"], [1300, "kyuko", "ise-nakagawa"], [1335, "kyuko", "ise-nakagawa"]]}}}, "kuwana": {"kintetsu-nagoya-line": {"rev": "2025-03-15", "updated": "2026-12-08", "src": "近畿日本鉄道 公式時刻表に基づく抜粋（2025年3月ダイヤ改正時点・主要列車の抜粋。要確認）", "weekday": {"0": [[350, "kyuko", "ise-nakagawa"], [380, "kyuko", "ise-nakagawa"], [410, "kyuko", "ise-nakagawa"], [440, "kyuko", "ise-nakagawa"], [470, "kyuko", "ise-nakagawa"], [500, "kyuko", "ise-nakagawa"], [530, "kyuko", "ise-nakagawa"], [565, "kyuko", "ise-nakagawa"], [595, "kyuko", "ise-nakagawa"], [625, "kyuko", "ise-nakagawa"], [655, "kyuko", "ise-nakagawa"], [685, "kyuko", "ise-nakagawa"], [715, "kyuko", "ise-nakagawa"], [745, "kyuko", "ise-nakagawa"], [775, "kyuko", "ise-nakagawa"], [805, "kyuko", "ise-nakagawa"], [835, "kyuko", "ise-nakagawa"], [865, "kyuko", "ise-nakagawa"], [895, "kyuko", "ise-nakagawa"], [925, "kyuko", "ise-nakagawa"], [955, "kyuko", "ise-nakagawa"], [980, "kyuko", "ise-nakagawa"], [1010, "kyuko", "ise-nakagawa"], [1040, "kyuko", "ise-nakagawa"], [1070, "kyuko", "ise-nakagawa"], [1100, "kyuko", "ise-nakagawa"], [1130, "kyuko", "ise-nakagawa"], [1160, "kyuko", "ise-nakagawa"], [1190, "kyuko", "ise-nakagawa"], [1225, "kyuko", "ise-nakagawa"], [1255, "kyuko", "ise-nakagawa"], [1285, "kyuko", "ise-nakagawa"], [1315, "kyuko", "ise-nakagawa"], [1350, "kyuko", "ise-nakagawa"]], "1": [[340, "kyuko", "kintetsu-nagoya"], [370, "kyuko", "kintetsu-nagoya"], [400, "kyuko", "kintetsu-nagoya"], [430, "kyuko", "kintetsu-nagoya"], [460, "kyuko", "kintetsu-nagoya"], [490, "kyuko", "kintetsu-nagoya"], [520, "kyuko", "kintetsu-nagoya"], [555, "kyuko", "kintetsu-nagoya"], [585, "kyuko", "kintetsu-nagoya"], [615, "kyuko", "kintetsu-nagoya"], [645, "kyuko", "kintetsu-nagoya"], [675, "kyuko", "kintetsu-nagoya"], [705, "kyuko", "kintetsu-nagoya"], [735, "kyuko", "kintetsu-nagoya"], [765, "kyuko", "kintetsu-nagoya"], [795, "kyuko", "kintetsu-nagoya"], [825, "kyuko", "kintetsu-nagoya"], [855, "kyuko", "kintetsu-nagoya"], [885, "kyuko", "kintetsu-nagoya"], [915, "kyuko", "kintetsu-nagoya"], [945, "kyuko", "kintetsu-nagoya"], [970, "kyuko", "kintetsu-nagoya"], [1000, "kyuko", "kintetsu-nagoya"], [1030, "kyuko", "kintetsu-nagoya"], [1060, "kyuko", "kintetsu-nagoya"], [1090, "kyuko", "kintetsu-nagoya"], [1120, "kyuko", "kintetsu-nagoya"], [1150, "kyuko", "kintetsu-nagoya"], [1180, "kyuko", "kintetsu-nagoya"], [1215, "kyuko", "kintetsu-nagoya"], [1245, "kyuko", "kintetsu-nagoya"], [1275, "kyuko", "kintetsu-nagoya"], [1305, "kyuko", "kintetsu-nagoya"], [1340, "kyuko", "kintetsu-nagoya"]]}}}, "iseshi": {"jrc-sangu": {"rev": "2025-03-15", "updated": "2026-12-08", "src": "JR東海 公式時刻表（名古屋駅・主要駅掲出時刻表）に基づく抜粋（2025年3月15日ダイヤ改正時点・全列車ではなく主要列車の抜粋。要確認）", "weekday": {"0": [[375, "local", "toba"], [435, "local", "toba"], [500, "local", "toba"], [560, "local", "toba"], [620, "local", "toba"], [680, "local", "toba"], [740, "local", "toba"], [800, "local", "toba"], [860, "local", "toba"], [920, "local", "toba"], [980, "local", "toba"], [1035, "local", "toba"], [1095, "local", "toba"], [1155, "local", "toba"], [1220, "local", "toba"], [1280, "local", "toba"]]}}}, "iseshi-kt": {"kintetsu-yamada": {"rev": "2025-03-15", "updated": "2026-12-08", "src": "近畿日本鉄道 公式時刻表に基づく抜粋（2025年3月ダイヤ改正時点・主要列車の抜粋。要確認）", "weekday": {"0": [[365, "kyuko", "ujiyamada"], [425, "kyuko", "ujiyamada"], [455, "kyuko", "ujiyamada"], [485, "kyuko", "ujiyamada"], [515, "kyuko", "ujiyamada"], [550, "kyuko", "ujiyamada"], [580, "kyuko", "ujiyamada"], [610, "kyuko", "ujiyamada"], [640, "kyuko", "ujiyamada"], [670, "kyuko", "ujiyamada"], [700, "kyuko", "ujiyamada"], [730, "kyuko", "ujiyamada"], [760, "kyuko", "ujiyamada"], [790, "kyuko", "ujiyamada"], [820, "kyuko", "ujiyamada"], [850, "kyuko", "ujiyamada"], [880, "kyuko", "ujiyamada"], [910, "kyuko", "ujiyamada"], [940, "kyuko", "ujiyamada"], [965, "kyuko", "ujiyamada"], [995, "kyuko", "ujiyamada"], [1025, "kyuko", "ujiyamada"], [1055, "kyuko", "ujiyamada"], [1085, "kyuko", "ujiyamada"], [1115, "kyuko", "ujiyamada"], [1145, "kyuko", "ujiyamada"], [1175, "kyuko", "ujiyamada"], [1210, "kyuko", "ujiyamada"], [1240, "kyuko", "ujiyamada"], [1270, "kyuko", "ujiyamada"], [1300, "kyuko", "ujiyamada"]], "1": [[360, "kyuko", "ise-nakagawa"], [420, "kyuko", "ise-nakagawa"], [450, "kyuko", "ise-nakagawa"], [480, "kyuko", "ise-nakagawa"], [510, "kyuko", "ise-nakagawa"], [545, "kyuko", "ise-nakagawa"], [575, "kyuko", "ise-nakagawa"], [605, "kyuko", "ise-nakagawa"], [635, "kyuko", "ise-nakagawa"], [665, "kyuko", "ise-nakagawa"], [695, "kyuko", "ise-nakagawa"], [725, "kyuko", "ise-nakagawa"], [755, "kyuko", "ise-nakagawa"], [785, "kyuko", "ise-nakagawa"], [815, "kyuko", "ise-nakagawa"], [845, "kyuko", "ise-nakagawa"], [875, "kyuko", "ise-nakagawa"], [905, "kyuko", "ise-nakagawa"], [935, "kyuko", "ise-nakagawa"], [960, "kyuko", "ise-nakagawa"], [990, "kyuko", "ise-nakagawa"], [1020, "kyuko", "ise-nakagawa"], [1050, "kyuko", "ise-nakagawa"], [1080, "kyuko", "ise-nakagawa"], [1110, "kyuko", "ise-nakagawa"], [1140, "kyuko", "ise-nakagawa"], [1170, "kyuko", "ise-nakagawa"], [1205, "kyuko", "ise-nakagawa"], [1235, "kyuko", "ise-nakagawa"], [1265, "kyuko", "ise-nakagawa"], [1295, "kyuko", "ise-nakagawa"]]}}}, "toba": {"kintetsu-yamada": {"rev": "2025-03-15", "updated": "2026-12-08", "src": "近畿日本鉄道 公式時刻表に基づく抜粋（2025年3月ダイヤ改正時点・主要列車の抜粋。要確認）", "weekday": {"1": [[390, "kyuko", "ise-nakagawa"], [450, "kyuko", "ise-nakagawa"], [515, "kyuko", "ise-nakagawa"], [575, "kyuko", "ise-nakagawa"], [635, "kyuko", "ise-nakagawa"], [695, "kyuko", "ise-nakagawa"], [755, "kyuko", "ise-nakagawa"], [815, "kyuko", "ise-nakagawa"], [875, "kyuko", "ise-nakagawa"], [935, "kyuko", "ise-nakagawa"], [990, "kyuko", "ise-nakagawa"], [1050, "kyuko", "ise-nakagawa"], [1110, "kyuko", "ise-nakagawa"], [1170, "kyuko", "ise-nakagawa"], [1235, "kyuko", "ise-nakagawa"], [1295, "kyuko", "ise-nakagawa"]]}}}, "meitetsu-nagoya": {"meitetsu-nagoya": {"rev": "2025-03-15", "updated": "2026-12-08", "src": "名古屋鉄道 公式時刻表に基づく抜粋（2025年3月ダイヤ改正時点・主要列車の抜粋。要確認）", "weekday": {"0": [[340, "kyuko", "toyohashi"], [370, "kyuko", "toyohashi"], [390, "kyuko", "toyohashi"], [410, "kyuko", "toyohashi"], [420, "tokkyu", "toyohashi"], [430, "kyuko", "toyohashi"], [450, "kyuko", "toyohashi"], [470, "kyuko", "toyohashi"], [490, "kyuko", "toyohashi"], [510, "kyuko", "toyohashi"], [530, "kyuko", "toyohashi"], [540, "tokkyu", "toyohashi"], [555, "kyuko", "toyohashi"], [585, "kyuko", "toyohashi"], [615, "kyuko", "toyohashi"], [645, "kyuko", "toyohashi"], [660, "tokkyu", "toyohashi"], [675, "kyuko", "toyohashi"], [705, "kyuko", "toyohashi"], [735, "kyuko", "toyohashi"], [765, "kyuko", "toyohashi"], [780, "tokkyu", "toyohashi"], [795, "kyuko", "toyohashi"], [825, "kyuko", "toyohashi"], [855, "kyuko", "toyohashi"], [885, "kyuko", "toyohashi"], [900, "tokkyu", "toyohashi"], [915, "kyuko", "toyohashi"], [945, "kyuko", "toyohashi"], [970, "kyuko", "toyohashi"], [990, "kyuko", "toyohashi"], [1010, "kyuko", "toyohashi"], [1020, "tokkyu", "toyohashi"], [1030, "kyuko", "toyohashi"], [1050, "kyuko", "toyohashi"], [1070, "kyuko", "toyohashi"], [1090, "kyuko", "toyohashi"], [1110, "kyuko", "toyohashi"], [1130, "kyuko", "toyohashi"], [1140, "tokkyu", "toyohashi"], [1150, "kyuko", "toyohashi"], [1170, "kyuko", "toyohashi"], [1190, "kyuko", "toyohashi"], [1215, "kyuko", "toyohashi"], [1245, "kyuko", "toyohashi"], [1260, "tokkyu", "toyohashi"], [1275, "kyuko", "toyohashi"], [1305, "kyuko", "toyohashi"], [1340, "kyuko", "toyohashi"]]}}, "meitetsu-nagoya-west": {"rev": "2025-03-15", "updated": "2026-12-08", "src": "名古屋鉄道 公式時刻表に基づく抜粋（2025年3月ダイヤ改正時点・主要列車の抜粋。要確認）", "weekday": {"0": [[345, "kyuko", "meitetsu-gifu"], [375, "kyuko", "meitetsu-gifu"], [405, "kyuko", "meitetsu-gifu"], [435, "kyuko", "meitetsu-gifu"], [465, "kyuko", "meitetsu-gifu"], [485, "tokkyu", "meitetsu-gifu"], [495, "kyuko", "meitetsu-gifu"], [525, "kyuko", "meitetsu-gifu"], [560, "kyuko", "meitetsu-gifu"], [590, "kyuko", "meitetsu-gifu"], [620, "kyuko", "meitetsu-gifu"], [650, "kyuko", "meitetsu-gifu"], [680, "kyuko", "meitetsu-gifu"], [710, "kyuko", "meitetsu-gifu"], [725, "tokkyu", "meitetsu-gifu"], [740, "kyuko", "meitetsu-gifu"], [770, "kyuko", "meitetsu-gifu"], [800, "kyuko", "meitetsu-gifu"], [830, "kyuko", "meitetsu-gifu"], [860, "kyuko", "meitetsu-gifu"], [890, "kyuko", "meitetsu-gifu"], [920, "kyuko", "meitetsu-gifu"], [950, "kyuko", "meitetsu-gifu"], [965, "tokkyu", "meitetsu-gifu"], [975, "kyuko", "meitetsu-gifu"], [1005, "kyuko", "meitetsu-gifu"], [1035, "kyuko", "meitetsu-gifu"], [1065, "kyuko", "meitetsu-gifu"], [1095, "kyuko", "meitetsu-gifu"], [1125, "kyuko", "meitetsu-gifu"], [1155, "kyuko", "meitetsu-gifu"], [1185, "kyuko", "meitetsu-gifu"], [1205, "tokkyu", "meitetsu-gifu"], [1220, "kyuko", "meitetsu-gifu"], [1250, "kyuko", "meitetsu-gifu"], [1280, "kyuko", "meitetsu-gifu"], [1310, "kyuko", "meitetsu-gifu"], [1345, "kyuko", "meitetsu-gifu"]]}}}, "sakae": {"nagoya-higashiyama": {"rev": "2025-03-15", "updated": "2026-12-08", "src": "名古屋市交通局 公式時刻表に基づく抜粋（2025年3月ダイヤ改正時点・主要列車の抜粋。要確認）", "weekday": {"0": [[303, "local", "fujigaoka-ngy"], [313, "local", "fujigaoka-ngy"], [323, "local", "fujigaoka-ngy"], [333, "local", "fujigaoka-ngy"], [343, "local", "fujigaoka-ngy"], [353, "local", "fujigaoka-ngy"], [363, "local", "fujigaoka-ngy"], [373, "local", "fujigaoka-ngy"], [383, "local", "fujigaoka-ngy"], [393, "local", "fujigaoka-ngy"], [403, "local", "fujigaoka-ngy"], [413, "local", "fujigaoka-ngy"], [423, "local", "fujigaoka-ngy"], [428, "local", "fujigaoka-ngy"], [433, "local", "fujigaoka-ngy"], [438, "local", "fujigaoka-ngy"], [443, "local", "fujigaoka-ngy"], [448, "local", "fujigaoka-ngy"], [453, "local", "fujigaoka-ngy"], [458, "local", "fujigaoka-ngy"], [463, "local", "fujigaoka-ngy"], [468, "local", "fujigaoka-ngy"], [473, "local", "fujigaoka-ngy"], [478, "local", "fujigaoka-ngy"], [483, "local", "fujigaoka-ngy"], [488, "local", "fujigaoka-ngy"], [493, "local", "fujigaoka-ngy"], [498, "local", "fujigaoka-ngy"], [503, "local", "fujigaoka-ngy"], [508, "local", "fujigaoka-ngy"], [513, "local", "fujigaoka-ngy"], [518, "local", "fujigaoka-ngy"], [523, "local", "fujigaoka-ngy"], [528, "local", "fujigaoka-ngy"], [533, "local", "fujigaoka-ngy"], [538, "local", "fujigaoka-ngy"], [543, "local", "fujigaoka-ngy"], [550, "local", "fujigaoka-ngy"], [557, "local", "fujigaoka-ngy"], [564, "local", "fujigaoka-ngy"], [571, "local", "fujigaoka-ngy"], [578, "local", "fujigaoka-ngy"], [585, "local", "fujigaoka-ngy"], [592, "local", "fujigaoka-ngy"], [599, "local", "fujigaoka-ngy"], [603, "local", "fujigaoka-ngy"], [610, "local", "fujigaoka-ngy"], [617, "local", "fujigaoka-ngy"], [624, "local", "fujigaoka-ngy"], [631, "local", "fujigaoka-ngy"], [638, "local", "fujigaoka-ngy"], [645, "local", "fujigaoka-ngy"], [652, "local", "fujigaoka-ngy"], [659, "local", "fujigaoka-ngy"], [663, "local", "fujigaoka-ngy"], [670, "local", "fujigaoka-ngy"], [677, "local", "fujigaoka-ngy"], [684, "local", "fujigaoka-ngy"], [691, "local", "fujigaoka-ngy"], [698, "local", "fujigaoka-ngy"], [705, "local", "fujigaoka-ngy"], [712, "local", "fujigaoka-ngy"], [719, "local", "fujigaoka-ngy"], [723, "local", "fujigaoka-ngy"], [730, "local", "fujigaoka-ngy"], [737, "local", "fujigaoka-ngy"], [744, "local", "fujigaoka-ngy"], [751, "local", "fujigaoka-ngy"], [758, "local", "fujigaoka-ngy"], [765, "local", "fujigaoka-ngy"], [772, "local", "fujigaoka-ngy"], [779, "local", "fujigaoka-ngy"], [783, "local", "fujigaoka-ngy"], [790, "local", "fujigaoka-ngy"], [797, "local", "fujigaoka-ngy"], [804, "local", "fujigaoka-ngy"], [811, "local", "fujigaoka-ngy"], [818, "local", "fujigaoka-ngy"], [825, "local", "fujigaoka-ngy"], [832, "local", "fujigaoka-ngy"], [839, "local", "fujigaoka-ngy"], [843, "local", "fujigaoka-ngy"], [850, "local", "fujigaoka-ngy"], [857, "local", "fujigaoka-ngy"], [864, "local", "fujigaoka-ngy"], [871, "local", "fujigaoka-ngy"], [878, "local", "fujigaoka-ngy"], [885, "local", "fujigaoka-ngy"], [892, "local", "fujigaoka-ngy"], [899, "local", "fujigaoka-ngy"], [903, "local", "fujigaoka-ngy"], [910, "local", "fujigaoka-ngy"], [917, "local", "fujigaoka-ngy"], [924, "local", "fujigaoka-ngy"], [931, "local", "fujigaoka-ngy"], [938, "local", "fujigaoka-ngy"], [945, "local", "fujigaoka-ngy"], [952, "local", "fujigaoka-ngy"], [959, "local", "fujigaoka-ngy"], [963, "local", "fujigaoka-ngy"], [970, "local", "fujigaoka-ngy"], [977, "local", "fujigaoka-ngy"], [984, "local", "fujigaoka-ngy"], [991, "local", "fujigaoka-ngy"], [998, "local", "fujigaoka-ngy"], [1005, "local", "fujigaoka-ngy"], [1012, "local", "fujigaoka-ngy"], [1019, "local", "fujigaoka-ngy"], [1023, "local", "fujigaoka-ngy"], [1028, "local", "fujigaoka-ngy"], [1033, "local", "fujigaoka-ngy"], [1038, "local", "fujigaoka-ngy"], [1043, "local", "fujigaoka-ngy"], [1048, "local", "fujigaoka-ngy"], [1053, "local", "fujigaoka-ngy"], [1058, "local", "fujigaoka-ngy"], [1063, "local", "fujigaoka-ngy"], [1068, "local", "fujigaoka-ngy"], [1073, "local", "fujigaoka-ngy"], [1078, "local", "fujigaoka-ngy"], [1083, "local", "fujigaoka-ngy"], [1088, "local", "fujigaoka-ngy"], [1093, "local", "fujigaoka-ngy"], [1098, "local", "fujigaoka-ngy"], [1103, "local", "fujigaoka-ngy"], [1108, "local", "fujigaoka-ngy"], [1113, "local", "fujigaoka-ngy"], [1118, "local", "fujigaoka-ngy"], [1123, "local", "fujigaoka-ngy"], [1128, "local", "fujigaoka-ngy"], [1133, "local", "fujigaoka-ngy"], [1138, "local", "fujigaoka-ngy"], [1143, "local", "fujigaoka-ngy"], [1153, "local", "fujigaoka-ngy"], [1163, "local", "fujigaoka-ngy"], [1173, "local", "fujigaoka-ngy"], [1183, "local", "fujigaoka-ngy"], [1193, "local", "fujigaoka-ngy"], [1203, "local", "fujigaoka-ngy"], [1213, "local", "fujigaoka-ngy"], [1223, "local", "fujigaoka-ngy"], [1233, "local", "fujigaoka-ngy"], [1243, "local", "fujigaoka-ngy"], [1253, "local", "fujigaoka-ngy"], [1263, "local", "fujigaoka-ngy"], [1273, "local", "fujigaoka-ngy"], [1283, "local", "fujigaoka-ngy"], [1293, "local", "fujigaoka-ngy"], [1303, "local", "fujigaoka-ngy"], [1313, "local", "fujigaoka-ngy"], [1323, "local", "fujigaoka-ngy"], [1333, "local", "fujigaoka-ngy"], [1343, "local", "fujigaoka-ngy"], [1353, "local", "fujigaoka-ngy"], [1363, "local", "fujigaoka-ngy"], [1373, "local", "fujigaoka-ngy"], [1383, "local", "fujigaoka-ngy"], [1393, "local", "fujigaoka-ngy"], [1403, "local", "fujigaoka-ngy"], [1413, "local", "fujigaoka-ngy"], [1423, "local", "fujigaoka-ngy"], [1433, "local", "fujigaoka-ngy"]], "1": [[305, "local", "takabata"], [315, "local", "takabata"], [325, "local", "takabata"], [335, "local", "takabata"], [345, "local", "takabata"], [355, "local", "takabata"], [365, "local", "takabata"], [375, "local", "takabata"], [385, "local", "takabata"], [395, "local", "takabata"], [405, "local", "takabata"], [415, "local", "takabata"], [425, "local", "takabata"], [430, "local", "takabata"], [435, "local", "takabata"], [440, "local", "takabata"], [445, "local", "takabata"], [450, "local", "takabata"], [455, "local", "takabata"], [460, "local", "takabata"], [465, "local", "takabata"], [470, "local", "takabata"], [475, "local", "takabata"], [485, "local", "takabata"], [490, "local", "takabata"], [495, "local", "takabata"], [500, "local", "takabata"], [505, "local", "takabata"], [510, "local", "takabata"], [515, "local", "takabata"], [520, "local", "takabata"], [525, "local", "takabata"], [530, "local", "takabata"], [535, "local", "takabata"], [545, "local", "takabata"], [552, "local", "takabata"], [559, "local", "takabata"], [566, "local", "takabata"], [573, "local", "takabata"], [580, "local", "takabata"], [587, "local", "takabata"], [594, "local", "takabata"], [605, "local", "takabata"], [612, "local", "takabata"], [619, "local", "takabata"], [626, "local", "takabata"], [633, "local", "takabata"], [640, "local", "takabata"], [647, "local", "takabata"], [654, "local", "takabata"], [665, "local", "takabata"], [672, "local", "takabata"], [679, "local", "takabata"], [686, "local", "takabata"], [693, "local", "takabata"], [700, "local", "takabata"], [707, "local", "takabata"], [714, "local", "takabata"], [725, "local", "takabata"], [732, "local", "takabata"], [739, "local", "takabata"], [746, "local", "takabata"], [753, "local", "takabata"], [760, "local", "takabata"], [767, "local", "takabata"], [774, "local", "takabata"], [785, "local", "takabata"], [792, "local", "takabata"], [799, "local", "takabata"], [806, "local", "takabata"], [813, "local", "takabata"], [820, "local", "takabata"], [827, "local", "takabata"], [834, "local", "takabata"], [845, "local", "takabata"], [852, "local", "takabata"], [859, "local", "takabata"], [866, "local", "takabata"], [873, "local", "takabata"], [880, "local", "takabata"], [887, "local", "takabata"], [894, "local", "takabata"], [905, "local", "takabata"], [912, "local", "takabata"], [919, "local", "takabata"], [926, "local", "takabata"], [933, "local", "takabata"], [940, "local", "takabata"], [947, "local", "takabata"], [954, "local", "takabata"], [965, "local", "takabata"], [972, "local", "takabata"], [979, "local", "takabata"], [986, "local", "takabata"], [993, "local", "takabata"], [1000, "local", "takabata"], [1007, "local", "takabata"], [1014, "local", "takabata"], [1025, "local", "takabata"], [1030, "local", "takabata"], [1035, "local", "takabata"], [1040, "local", "takabata"], [1045, "local", "takabata"], [1050, "local", "takabata"], [1055, "local", "takabata"], [1060, "local", "takabata"], [1065, "local", "takabata"], [1070, "local", "takabata"], [1075, "local", "takabata"], [1085, "local", "takabata"], [1090, "local", "takabata"], [1095, "local", "takabata"], [1100, "local", "takabata"], [1105, "local", "takabata"], [1110, "local", "takabata"], [1115, "local", "takabata"], [1120, "local", "takabata"], [1125, "local", "takabata"], [1130, "local", "takabata"], [1135, "local", "takabata"], [1145, "local", "takabata"], [1155, "local", "takabata"], [1165, "local", "takabata"], [1175, "local", "takabata"], [1185, "local", "takabata"], [1195, "local", "takabata"], [1205, "local", "takabata"], [1215, "local", "takabata"], [1225, "local", "takabata"], [1235, "local", "takabata"], [1245, "local", "takabata"], [1255, "local", "takabata"], [1265, "local", "takabata"], [1275, "local", "takabata"], [1285, "local", "takabata"], [1295, "local", "takabata"], [1305, "local", "takabata"], [1315, "local", "takabata"], [1325, "local", "takabata"], [1335, "local", "takabata"], [1345, "local", "takabata"], [1355, "local", "takabata"], [1365, "local", "takabata"], [1375, "local", "takabata"], [1385, "local", "takabata"], [1395, "local", "takabata"], [1405, "local", "takabata"], [1415, "local", "takabata"], [1425, "local", "takabata"], [1435, "local", "takabata"]]}, "weekend": {"0": [[308, "local", "fujigaoka-ngy"], [318, "local", "fujigaoka-ngy"], [328, "local", "fujigaoka-ngy"], [338, "local", "fujigaoka-ngy"], [348, "local", "fujigaoka-ngy"], [358, "local", "fujigaoka-ngy"], [368, "local", "fujigaoka-ngy"], [378, "local", "fujigaoka-ngy"], [388, "local", "fujigaoka-ngy"], [398, "local", "fujigaoka-ngy"], [408, "local", "fujigaoka-ngy"], [418, "local", "fujigaoka-ngy"], [428, "local", "fujigaoka-ngy"], [433, "local", "fujigaoka-ngy"], [438, "local", "fujigaoka-ngy"], [443, "local", "fujigaoka-ngy"], [448, "local", "fujigaoka-ngy"], [453, "local", "fujigaoka-ngy"], [458, "local", "fujigaoka-ngy"], [463, "local", "fujigaoka-ngy"], [468, "local", "fujigaoka-ngy"], [473, "local", "fujigaoka-ngy"], [478, "local", "fujigaoka-ngy"], [488, "local", "fujigaoka-ngy"], [493, "local", "fujigaoka-ngy"], [498, "local", "fujigaoka-ngy"], [503, "local", "fujigaoka-ngy"], [508, "local", "fujigaoka-ngy"], [513, "local", "fujigaoka-ngy"], [518, "local", "fujigaoka-ngy"], [523, "local", "fujigaoka-ngy"], [528, "local", "fujigaoka-ngy"], [533, "local", "fujigaoka-ngy"], [538, "local", "fujigaoka-ngy"], [548, "local", "fujigaoka-ngy"], [555, "local", "fujigaoka-ngy"], [562, "local", "fujigaoka-ngy"], [569, "local", "fujigaoka-ngy"], [576, "local", "fujigaoka-ngy"], [583, "local", "fujigaoka-ngy"], [590, "local", "fujigaoka-ngy"], [597, "local", "fujigaoka-ngy"], [608, "local", "fujigaoka-ngy"], [615, "local", "fujigaoka-ngy"], [622, "local", "fujigaoka-ngy"], [629, "local", "fujigaoka-ngy"], [636, "local", "fujigaoka-ngy"], [643, "local", "fujigaoka-ngy"], [650, "local", "fujigaoka-ngy"], [657, "local", "fujigaoka-ngy"], [668, "local", "fujigaoka-ngy"], [675, "local", "fujigaoka-ngy"], [682, "local", "fujigaoka-ngy"], [689, "local", "fujigaoka-ngy"], [696, "local", "fujigaoka-ngy"], [703, "local", "fujigaoka-ngy"], [710, "local", "fujigaoka-ngy"], [717, "local", "fujigaoka-ngy"], [728, "local", "fujigaoka-ngy"], [735, "local", "fujigaoka-ngy"], [742, "local", "fujigaoka-ngy"], [749, "local", "fujigaoka-ngy"], [756, "local", "fujigaoka-ngy"], [763, "local", "fujigaoka-ngy"], [770, "local", "fujigaoka-ngy"], [777, "local", "fujigaoka-ngy"], [788, "local", "fujigaoka-ngy"], [795, "local", "fujigaoka-ngy"], [802, "local", "fujigaoka-ngy"], [809, "local", "fujigaoka-ngy"], [816, "local", "fujigaoka-ngy"], [823, "local", "fujigaoka-ngy"], [830, "local", "fujigaoka-ngy"], [837, "local", "fujigaoka-ngy"], [848, "local", "fujigaoka-ngy"], [855, "local", "fujigaoka-ngy"], [862, "local", "fujigaoka-ngy"], [869, "local", "fujigaoka-ngy"], [876, "local", "fujigaoka-ngy"], [883, "local", "fujigaoka-ngy"], [890, "local", "fujigaoka-ngy"], [897, "local", "fujigaoka-ngy"], [908, "local", "fujigaoka-ngy"], [915, "local", "fujigaoka-ngy"], [922, "local", "fujigaoka-ngy"], [929, "local", "fujigaoka-ngy"], [936, "local", "fujigaoka-ngy"], [943, "local", "fujigaoka-ngy"], [950, "local", "fujigaoka-ngy"], [957, "local", "fujigaoka-ngy"], [968, "local", "fujigaoka-ngy"], [975, "local", "fujigaoka-ngy"], [982, "local", "fujigaoka-ngy"], [989, "local", "fujigaoka-ngy"], [996, "local", "fujigaoka-ngy"], [1003, "local", "fujigaoka-ngy"], [1010, "local", "fujigaoka-ngy"], [1017, "local", "fujigaoka-ngy"], [1028, "local", "fujigaoka-ngy"], [1033, "local", "fujigaoka-ngy"], [1038, "local", "fujigaoka-ngy"], [1043, "local", "fujigaoka-ngy"], [1048, "local", "fujigaoka-ngy"], [1053, "local", "fujigaoka-ngy"], [1058, "local", "fujigaoka-ngy"], [1063, "local", "fujigaoka-ngy"], [1068, "local", "fujigaoka-ngy"], [1073, "local", "fujigaoka-ngy"], [1078, "local", "fujigaoka-ngy"], [1088, "local", "fujigaoka-ngy"], [1093, "local", "fujigaoka-ngy"], [1098, "local", "fujigaoka-ngy"], [1103, "local", "fujigaoka-ngy"], [1108, "local", "fujigaoka-ngy"], [1113, "local", "fujigaoka-ngy"], [1118, "local", "fujigaoka-ngy"], [1123, "local", "fujigaoka-ngy"], [1128, "local", "fujigaoka-ngy"], [1133, "local", "fujigaoka-ngy"], [1138, "local", "fujigaoka-ngy"], [1148, "local", "fujigaoka-ngy"], [1158, "local", "fujigaoka-ngy"], [1168, "local", "fujigaoka-ngy"], [1178, "local", "fujigaoka-ngy"], [1188, "local", "fujigaoka-ngy"], [1198, "local", "fujigaoka-ngy"], [1208, "local", "fujigaoka-ngy"], [1218, "local", "fujigaoka-ngy"], [1228, "local", "fujigaoka-ngy"], [1238, "local", "fujigaoka-ngy"], [1248, "local", "fujigaoka-ngy"], [1258, "local", "fujigaoka-ngy"], [1268, "local", "fujigaoka-ngy"], [1278, "local", "fujigaoka-ngy"], [1288, "local", "fujigaoka-ngy"], [1298, "local", "fujigaoka-ngy"], [1308, "local", "fujigaoka-ngy"], [1318, "local", "fujigaoka-ngy"], [1328, "local", "fujigaoka-ngy"], [1338, "local", "fujigaoka-ngy"], [1348, "local", "fujigaoka-ngy"], [1358, "local", "fujigaoka-ngy"], [1368, "local", "fujigaoka-ngy"], [1378, "local", "fujigaoka-ngy"], [1388, "local", "fujigaoka-ngy"], [1398, "local", "fujigaoka-ngy"], [1408, "local", "fujigaoka-ngy"], [1418, "local", "fujigaoka-ngy"], [1428, "local", "fujigaoka-ngy"], [1438, "local", "fujigaoka-ngy"]], "1": [[310, "local", "takabata"], [320, "local", "takabata"], [330, "local", "takabata"], [340, "local", "takabata"], [350, "local", "takabata"], [370, "local", "takabata"], [380, "local", "takabata"], [390, "local", "takabata"], [400, "local", "takabata"], [410, "local", "takabata"], [430, "local", "takabata"], [435, "local", "takabata"], [440, "local", "takabata"], [445, "local", "takabata"], [450, "local", "takabata"], [455, "local", "takabata"], [460, "local", "takabata"], [465, "local", "takabata"], [470, "local", "takabata"], [475, "local", "takabata"], [490, "local", "takabata"], [495, "local", "takabata"], [500, "local", "takabata"], [505, "local", "takabata"], [510, "local", "takabata"], [515, "local", "takabata"], [520, "local", "takabata"], [525, "local", "takabata"], [530, "local", "takabata"], [535, "local", "takabata"], [550, "local", "takabata"], [557, "local", "takabata"], [564, "local", "takabata"], [571, "local", "takabata"], [578, "local", "takabata"], [585, "local", "takabata"], [592, "local", "takabata"], [599, "local", "takabata"], [610, "local", "takabata"], [617, "local", "takabata"], [624, "local", "takabata"], [631, "local", "takabata"], [638, "local", "takabata"], [645, "local", "takabata"], [652, "local", "takabata"], [659, "local", "takabata"], [670, "local", "takabata"], [677, "local", "takabata"], [684, "local", "takabata"], [691, "local", "takabata"], [698, "local", "takabata"], [705, "local", "takabata"], [712, "local", "takabata"], [719, "local", "takabata"], [730, "local", "takabata"], [737, "local", "takabata"], [744, "local", "takabata"], [751, "local", "takabata"], [758, "local", "takabata"], [765, "local", "takabata"], [772, "local", "takabata"], [779, "local", "takabata"], [790, "local", "takabata"], [797, "local", "takabata"], [804, "local", "takabata"], [811, "local", "takabata"], [818, "local", "takabata"], [825, "local", "takabata"], [832, "local", "takabata"], [839, "local", "takabata"], [850, "local", "takabata"], [857, "local", "takabata"], [864, "local", "takabata"], [871, "local", "takabata"], [878, "local", "takabata"], [885, "local", "takabata"], [892, "local", "takabata"], [899, "local", "takabata"], [910, "local", "takabata"], [917, "local", "takabata"], [924, "local", "takabata"], [931, "local", "takabata"], [938, "local", "takabata"], [945, "local", "takabata"], [952, "local", "takabata"], [959, "local", "takabata"], [970, "local", "takabata"], [977, "local", "takabata"], [984, "local", "takabata"], [991, "local", "takabata"], [998, "local", "takabata"], [1005, "local", "takabata"], [1012, "local", "takabata"], [1019, "local", "takabata"], [1030, "local", "takabata"], [1035, "local", "takabata"], [1040, "local", "takabata"], [1045, "local", "takabata"], [1050, "local", "takabata"], [1055, "local", "takabata"], [1060, "local", "takabata"], [1065, "local", "takabata"], [1070, "local", "takabata"], [1075, "local", "takabata"], [1090, "local", "takabata"], [1095, "local", "takabata"], [1100, "local", "takabata"], [1105, "local", "takabata"], [1110, "local", "takabata"], [1115, "local", "takabata"], [1120, "local", "takabata"], [1125, "local", "takabata"], [1130, "local", "takabata"], [1135, "local", "takabata"], [1150, "local", "takabata"], [1160, "local", "takabata"], [1170, "local", "takabata"], [1180, "local", "takabata"], [1190, "local", "takabata"], [1210, "local", "takabata"], [1220, "local", "takabata"], [1230, "local", "takabata"], [1240, "local", "takabata"], [1250, "local", "takabata"], [1270, "local", "takabata"], [1280, "local", "takabata"], [1290, "local", "takabata"], [1300, "local", "takabata"], [1310, "local", "takabata"], [1330, "local", "takabata"], [1340, "local", "takabata"], [1350, "local", "takabata"], [1360, "local", "takabata"], [1370, "local", "takabata"], [1390, "local", "takabata"], [1400, "local", "takabata"], [1410, "local", "takabata"], [1420, "local", "takabata"], [1430, "local", "takabata"]]}}}, "fujigaoka-ngy": {"nagoya-higashiyama": {"rev": "2025-03-15", "updated": "2026-12-08", "src": "名古屋市交通局 公式時刻表に基づく抜粋（2025年3月ダイヤ改正時点・主要列車の抜粋。要確認）", "weekday": {"1": [[310, "local", "takabata"], [325, "local", "takabata"], [340, "local", "takabata"], [355, "local", "takabata"], [370, "local", "takabata"], [385, "local", "takabata"], [400, "local", "takabata"], [415, "local", "takabata"], [425, "local", "takabata"], [435, "local", "takabata"], [445, "local", "takabata"], [455, "local", "takabata"], [465, "local", "takabata"], [475, "local", "takabata"], [485, "local", "takabata"], [495, "local", "takabata"], [505, "local", "takabata"], [515, "local", "takabata"], [525, "local", "takabata"], [535, "local", "takabata"], [552, "local", "takabata"], [567, "local", "takabata"], [582, "local", "takabata"], [597, "local", "takabata"], [612, "local", "takabata"], [627, "local", "takabata"], [642, "local", "takabata"], [657, "local", "takabata"], [672, "local", "takabata"], [687, "local", "takabata"], [702, "local", "takabata"], [717, "local", "takabata"], [732, "local", "takabata"], [747, "local", "takabata"], [762, "local", "takabata"], [777, "local", "takabata"], [792, "local", "takabata"], [807, "local", "takabata"], [822, "local", "takabata"], [837, "local", "takabata"], [852, "local", "takabata"], [867, "local", "takabata"], [882, "local", "takabata"], [897, "local", "takabata"], [912, "local", "takabata"], [927, "local", "takabata"], [942, "local", "takabata"], [957, "local", "takabata"], [972, "local", "takabata"], [987, "local", "takabata"], [1002, "local", "takabata"], [1017, "local", "takabata"], [1025, "local", "takabata"], [1035, "local", "takabata"], [1045, "local", "takabata"], [1055, "local", "takabata"], [1065, "local", "takabata"], [1075, "local", "takabata"], [1085, "local", "takabata"], [1095, "local", "takabata"], [1105, "local", "takabata"], [1115, "local", "takabata"], [1125, "local", "takabata"], [1135, "local", "takabata"], [1152, "local", "takabata"], [1167, "local", "takabata"], [1182, "local", "takabata"], [1197, "local", "takabata"], [1212, "local", "takabata"], [1227, "local", "takabata"], [1242, "local", "takabata"], [1257, "local", "takabata"], [1272, "local", "takabata"], [1287, "local", "takabata"], [1302, "local", "takabata"], [1317, "local", "takabata"], [1335, "local", "takabata"], [1355, "local", "takabata"], [1375, "local", "takabata"], [1395, "local", "takabata"], [1415, "local", "takabata"]]}}, "linimo-line": {"rev": "2025-03-15", "updated": "2026-12-08", "src": "愛知高速交通 公式時刻表に基づく抜粋（2025年3月ダイヤ改正時点・主要列車の抜粋。要確認）", "weekday": {"0": [[365, "local", "yakusa"], [380, "local", "yakusa"], [395, "local", "yakusa"], [410, "local", "yakusa"], [425, "local", "yakusa"], [440, "local", "yakusa"], [455, "local", "yakusa"], [470, "local", "yakusa"], [485, "local", "yakusa"], [500, "local", "yakusa"], [515, "local", "yakusa"], [530, "local", "yakusa"], [550, "local", "yakusa"], [570, "local", "yakusa"], [590, "local", "yakusa"], [610, "local", "yakusa"], [630, "local", "yakusa"], [650, "local", "yakusa"], [670, "local", "yakusa"], [690, "local", "yakusa"], [710, "local", "yakusa"], [730, "local", "yakusa"], [750, "local", "yakusa"], [770, "local", "yakusa"], [790, "local", "yakusa"], [810, "local", "yakusa"], [830, "local", "yakusa"], [850, "local", "yakusa"], [870, "local", "yakusa"], [890, "local", "yakusa"], [910, "local", "yakusa"], [930, "local", "yakusa"], [950, "local", "yakusa"], [970, "local", "yakusa"], [990, "local", "yakusa"], [1010, "local", "yakusa"], [1025, "local", "yakusa"], [1040, "local", "yakusa"], [1055, "local", "yakusa"], [1070, "local", "yakusa"], [1085, "local", "yakusa"], [1100, "local", "yakusa"], [1115, "local", "yakusa"], [1130, "local", "yakusa"], [1150, "local", "yakusa"], [1170, "local", "yakusa"], [1190, "local", "yakusa"], [1210, "local", "yakusa"], [1230, "local", "yakusa"], [1250, "local", "yakusa"], [1270, "local", "yakusa"], [1290, "local", "yakusa"], [1310, "local", "yakusa"], [1335, "local", "yakusa"], [1365, "local", "yakusa"]]}}}, "yokkaichi-jr": {"jrc-kansai": {"rev": "2025-03-15", "updated": "2026-12-08", "src": "JR東海 公式時刻表（名古屋駅・主要駅掲出時刻表）に基づく抜粋（2025年3月15日ダイヤ改正時点・全列車ではなく主要列車の抜粋。要確認）", "weekday": {"0": [[385, "local", "kameyama"], [445, "local", "kameyama"], [475, "local", "kameyama"], [505, "local", "kameyama"], [535, "local", "kameyama"], [570, "local", "kameyama"], [630, "local", "kameyama"], [690, "local", "kameyama"], [750, "local", "kameyama"], [810, "local", "kameyama"], [870, "local", "kameyama"], [930, "local", "kameyama"], [985, "local", "kameyama"], [1015, "local", "kameyama"], [1045, "local", "kameyama"], [1075, "local", "kameyama"], [1105, "local", "kameyama"], [1135, "local", "kameyama"], [1165, "local", "kameyama"], [1195, "local", "kameyama"], [1230, "local", "kameyama"], [1290, "local", "kameyama"], [1355, "local", "kameyama"]], "1": [[365, "kaisoku", "nagoya"], [425, "kaisoku", "nagoya"], [455, "kaisoku", "nagoya"], [485, "kaisoku", "nagoya"], [515, "kaisoku", "nagoya"], [550, "kaisoku", "nagoya"], [580, "kaisoku", "nagoya"], [610, "kaisoku", "nagoya"], [640, "kaisoku", "nagoya"], [670, "kaisoku", "nagoya"], [700, "kaisoku", "nagoya"], [730, "kaisoku", "nagoya"], [760, "kaisoku", "nagoya"], [790, "kaisoku", "nagoya"], [820, "kaisoku", "nagoya"], [850, "kaisoku", "nagoya"], [880, "kaisoku", "nagoya"], [910, "kaisoku", "nagoya"], [940, "kaisoku", "nagoya"], [965, "kaisoku", "nagoya"], [995, "kaisoku", "nagoya"], [1025, "kaisoku", "nagoya"], [1055, "kaisoku", "nagoya"], [1085, "kaisoku", "nagoya"], [1115, "kaisoku", "nagoya"], [1145, "kaisoku", "nagoya"], [1175, "kaisoku", "nagoya"], [1210, "kaisoku", "nagoya"], [1240, "kaisoku", "nagoya"], [1270, "kaisoku", "nagoya"], [1300, "kaisoku", "nagoya"], [1335, "kaisoku", "nagoya"]]}}}}
 };
@@ -4269,7 +4234,7 @@ priceDate: c[15] || "", ended: c[16] === "1", periods: c[17] ? c[17].split("|").
         return { alerts, boundaries, ok: !alerts.some(a => a.level === "block"),
                  card: card ? card.name : (cardId === "ticket" ? "きっぷ（ICなし）" : null) };
       }
-      /* ================= 時刻表（モデルダイヤ） ================= */
+      /* ================= 時刻表（実ダイヤ抜粋のみ・モデルダイヤは廃止） ================= */
       let ttConfig = null;
       function ensureTtConfig(){
         if (!ttConfig) ttConfig = JSON.parse(JSON.stringify(DEFAULT_TT_CONFIG));
@@ -4290,62 +4255,19 @@ priceDate: c[15] || "", ended: c[16] === "1", periods: c[17] ? c[17].split("|").
         const keys = Object.keys(TRAIN_TYPE_DEFAULT_LABELS);
         return keys.map(k => ({ key: k, label: trainTypeLabel(opId || "default", k), color: TRAIN_TYPE_COLORS[k] }));
       }
-      function ttPatternFor(line){
-        const cfg = ensureTtConfig();
-        const op = (DB.operators || {})[line.op] || {};
-        const subway = ["metro","toei","osakametro","kyoto-subway","kobe-subway","nagoya-subway"].includes(line.op);
-        let base;
-        if (subway) base = { first: 300, last: 1430, peak: 5, day: 8, off: 12, types: ["local"] };
-        else if (op.region === "hokuriku" || op.region === "chubu") base = { first: 320, last: 1410, peak: 30, day: 40, off: 60, types: ["local"] };
-        else base = { first: 290, last: 1440, peak: 8, day: 12, off: 20, types: ["local"] };
-        if (!subway && line.stops.length >= 18 && (op.region === "kanto" || op.region === "kansai")){
-          if (["jr","jrwest","jrc"].includes(line.op)) base.types = ["local","local","kaisoku"];
-          else if (["hankyu","hanshin","keihan","kintetsu","nankai","tokyu","odakyu","keio","seibu","tobu","keikyu","keisei","meitetsu"].includes(line.op)) base.types = ["local","local","kyuko"];
-        }
-        const o = (cfg.lines || {})[line.id];
-        if (o) base = Object.assign(base, o);
-        return base;
-      }
-      function ttMetaFor(line){
-        const cfg = ensureTtConfig();
-        const m = (cfg.opMeta || {})[line.op];
-        return m || cfg.meta || DEFAULT_TT_CONFIG.meta;
-      }
-      function ttOriginDeps(pat, dayType){
-        const out = [];
-        const first = pat.first + (dayType === "weekend" ? 15 : 0);
-        const last = pat.last;
-        let t = first, i = 0;
-        while (t <= last && out.length < 220){
-          const h = Math.floor(t / 60);
-          let hw = pat.off;
-          if (dayType !== "weekend" && ((h >= 7 && h < 9) || (h >= 17 && h < 19))) hw = pat.peak;
-          else if (h >= 9 && h < 17) hw = pat.day;
-          if (dayType === "weekend" && hw === pat.peak) hw = pat.day;
-          const type = pat.types[i % pat.types.length];
-          out.push({ t, type });
-          t += Math.max(1, hw); i++;
-        }
-        return out;
-      }
       function getTimetable(stationId, opts){
         opts = opts || {};
         if (!DB || !DB.stations[stationId]) return { error: "駅が見つかりません" };
         const dayType = opts.dayType === "weekend" ? "weekend" : "weekday";
         const st = DB.stations[stationId];
         const lines = stationLines(stationId);
-        const result = { station: { id: stationId, name: st.name, kana: st.kana || "" }, dayType, model: true, hasReal: false,
-          note: "モデルダイヤ（サンプル）：運転パターンから生成した目安の時刻で、実ダイヤではありません",
-          lines: [] };
+        const result = { station: { id: stationId, name: st.name, kana: st.kana || "" }, dayType, model: false, hasReal: false,
+          note: "実ダイヤ（公式時刻表に基づく抜粋）のみを表示します。未収録の駅・路線では時刻表を表示しません",
+          lines: [], unrecorded: [] };
         for (const line of lines){
           const stops = line.stops;
           const idx = stops.findIndex(x => x[0] === stationId);
           if (idx < 0) continue;
-          const pat = ttPatternFor(line);
-          const meta = ttMetaFor(line);
-          const cum = [0];
-          for (let i = 1; i < stops.length; i++) cum[i] = cum[i-1] + (stops[i-1][2] || 0);
-          const total = cum[cum.length - 1];
           const opName = ((DB.operators || {})[line.op] || {}).name || line.op;
           const realE = ((ensureTtConfig().real || {})[stationId] || {})[line.id];
           if (realE && realE[dayType]){
@@ -4361,31 +4283,11 @@ priceDate: c[15] || "", ended: c[16] === "1", periods: c[17] ? c[17].split("|").
                 meta: { rev: realE.rev, updated: realE.updated, src: realE.src }, directions: rdirs, real: true });
               continue;
             }
+            result.unrecorded.push({ lineId: line.id, lineName: line.name, color: line.color, opName,
+              reason: "この曜日区分（" + (dayType === "weekend" ? "土休日" : "平日") + "）の実ダイヤは未収録です" });
+            continue;
           }
-          const dirs = [];
-          const mkDir = (dirIdx, towardId, offset, destId, loopLabel) => {
-            const deps = ttOriginDeps(pat, dayType).map(d => {
-              const tt = d.t + offset;
-              if (tt > pat.last + 90) return null;
-              return { time: Math.floor(tt / 60) + ":" + String(tt % 60).padStart(2, "0"), minutes: tt,
-                       type: d.type, typeLabel: trainTypeLabel(line.op, d.type), typeColor: TRAIN_TYPE_COLORS[d.type] || "#636366",
-                       dest: (DB.stations[destId] || {}).name || destId };
-            }).filter(Boolean);
-            return { toward: loopLabel || ((DB.stations[towardId] || {}).name || towardId), destName: (DB.stations[destId] || {}).name || destId, departures: deps };
-          };
-          if (line.loop){
-            const fwd = stops[(idx + 3) % stops.length][0];
-            const back = stops[(idx - 3 + stops.length) % stops.length][0];
-            dirs.push(mkDir(0, fwd, cum[idx], stops[0][0], "外回り（" + ((DB.stations[fwd] || {}).name || fwd) + "方面）"));
-            dirs.push(mkDir(1, back, total - cum[idx], stops[0][0], "内回り（" + ((DB.stations[back] || {}).name || back) + "方面）"));
-          } else {
-            dirs.push(mkDir(0, stops[stops.length-1][0], cum[idx], stops[stops.length-1][0], null));
-            if (idx > 0) dirs.push(mkDir(1, stops[0][0], total - cum[idx], stops[0][0], null));
-            else dirs.splice(0, 0);
-            if (idx === 0) dirs.shift();
-          }
-          result.lines.push({ lineId: line.id, lineName: line.name, color: line.color, op: line.op, opName,
-                              meta, directions: dirs });
+          result.unrecorded.push({ lineId: line.id, lineName: line.name, color: line.color, opName, reason: "時刻表データ未収録" });
         }
         return result;
       }
@@ -4399,6 +4301,15 @@ priceDate: c[15] || "", ended: c[16] === "1", periods: c[17] ? c[17].split("|").
             out.push('  <opMeta op="' + escXML(op) + '" rev="' + escXML(m.rev) + '" updated="' + escXML(m.updated) + '" src="' + escXML(m.src) + '"/>');
           for (const [lid, o] of Object.entries(cfg.lines || {}))
             out.push('  <line id="' + escXML(lid) + '" first="' + (o.first ?? "") + '" last="' + (o.last ?? "") + '" peak="' + (o.peak ?? "") + '" day="' + (o.day ?? "") + '" off="' + (o.off ?? "") + '" types="' + escXML((o.types || []).join("|")) + '"/>');
+          for (const [sid, byLine] of Object.entries(cfg.real || {}))
+            for (const [lid, e] of Object.entries(byLine || {}))
+              for (const day of ["weekday", "weekend"])
+                for (const dir of ["0", "1"]){
+                  const deps = e[day] && e[day][dir];
+                  if (!deps || !deps.length) continue;
+                  out.push('  <real station="' + escXML(sid) + '" line="' + escXML(lid) + '" day="' + day + '" dir="' + dir + '" rev="' + escXML(e.rev || "") + '" updated="' + escXML(e.updated || "") + '" src="' + escXML(e.src || "") + '">' +
+                    deps.map(function(d){ return '<d t="' + d[0] + '" type="' + escXML(d[1] || "local") + '" dest="' + escXML(d[2] || "") + '"/>'; }).join("") + '</real>');
+                }
           out.push("</timetable>");
           return out.join("\\n");
         }
@@ -4407,6 +4318,15 @@ priceDate: c[15] || "", ended: c[16] === "1", periods: c[17] ? c[17].split("|").
         for (const [op, m] of Object.entries(cfg.opMeta || {})) out.push([op, m.rev, m.updated, String(m.src).replace(/,/g, "、")].join(","));
         out.push("", "[lines]", "id,first,last,peak,day,off,types");
         for (const [lid, o] of Object.entries(cfg.lines || {})) out.push([lid, o.first ?? "", o.last ?? "", o.peak ?? "", o.day ?? "", o.off ?? "", (o.types || []).join("|")].join(","));
+        out.push("", "[real]", "station,line,day,dir,rev,updated,src,deps");
+        for (const [sid, byLine] of Object.entries(cfg.real || {}))
+          for (const [lid, e] of Object.entries(byLine || {}))
+            for (const day of ["weekday", "weekend"])
+              for (const dir of ["0", "1"]){
+                const deps = e[day] && e[day][dir];
+                if (!deps || !deps.length) continue;
+                out.push([sid, lid, day, dir, e.rev || "", e.updated || "", String(e.src || "").replace(/,/g, "、"), deps.map(function(d){ return d.join(":"); }).join("|")].join(","));
+              }
         return out.join("\\n");
       }
       function importTimetable(text, format){
@@ -4415,7 +4335,7 @@ priceDate: c[15] || "", ended: c[16] === "1", periods: c[17] ? c[17].split("|").
         if (format === "json"){ cfg = JSON.parse(text); }
         else if (format === "xml"){
           const doc = new DOMParser().parseFromString(text, "text/xml");
-          cfg = { meta: {}, opMeta: {}, lines: {} };
+          cfg = { meta: {}, opMeta: {}, lines: {}, real: {} };
           const me = doc.querySelector("meta");
           if (me) cfg.meta = { rev: me.getAttribute("rev") || "", updated: me.getAttribute("updated") || "", src: me.getAttribute("src") || "" };
           doc.querySelectorAll("opMeta").forEach(el => { cfg.opMeta[el.getAttribute("op")] = { rev: el.getAttribute("rev") || "", updated: el.getAttribute("updated") || "", src: el.getAttribute("src") || "" }; });
@@ -4425,8 +4345,18 @@ priceDate: c[15] || "", ended: c[16] === "1", periods: c[17] ? c[17].split("|").
             const ty = el.getAttribute("types"); if (ty) o.types = ty.split("|").filter(Boolean);
             cfg.lines[el.getAttribute("id")] = o;
           });
+          doc.querySelectorAll("real").forEach(el => {
+            const sid = el.getAttribute("station"), lid = el.getAttribute("line");
+            if (!sid || !lid) return;
+            const byLine = (cfg.real[sid] = cfg.real[sid] || {});
+            const e = (byLine[lid] = byLine[lid] || { rev: el.getAttribute("rev") || "", updated: el.getAttribute("updated") || "", src: el.getAttribute("src") || "" });
+            const day = el.getAttribute("day") || "weekday", dir = el.getAttribute("dir") || "0";
+            const deps = [];
+            el.querySelectorAll("d").forEach(dEl => { deps.push([+dEl.getAttribute("t"), dEl.getAttribute("type") || "local", dEl.getAttribute("dest") || ""]); });
+            (e[day] = e[day] || {})[dir] = deps;
+          });
         } else {
-          cfg = { meta: {}, opMeta: {}, lines: {} };
+          cfg = { meta: {}, opMeta: {}, lines: {}, real: {} };
           let section = "";
           for (const raw of text.split(/\r?\n/)){
             const line = raw.trim();
@@ -4436,10 +4366,14 @@ priceDate: c[15] || "", ended: c[16] === "1", periods: c[17] ? c[17].split("|").
             if (section === "[meta]"){ if (c[0] !== "rev") cfg.meta = { rev: c[0] || "", updated: c[1] || "", src: c[2] || "" }; }
             else if (section === "[opMeta]"){ if (c[0] !== "op") cfg.opMeta[c[0]] = { rev: c[1] || "", updated: c[2] || "", src: c[3] || "" }; }
             else if (section === "[lines]"){ if (c[0] !== "id"){ const o = {}; const keys = ["first","last","peak","day","off"]; keys.forEach((k, i) => { if (c[i+1] !== "" && c[i+1] != null) o[k] = +c[i+1]; }); if (c[6]) o.types = c[6].split("|").filter(Boolean); cfg.lines[c[0]] = o; } }
+            else if (section === "[real]"){ if (c[0] !== "station" && c.length >= 8 && c[0] && c[1]){ const byLine = (cfg.real[c[0]] = cfg.real[c[0]] || {}); const e = (byLine[c[1]] = byLine[c[1]] || { rev: c[4] || "", updated: c[5] || "", src: c[6] || "" }); const deps = (c[7] || "").split("|").filter(Boolean).map(function(s){ const p = s.split(":"); return [+p[0], p[1] || "local", p[2] || ""]; }); (e[c[2]] = e[c[2]] || {})[c[3]] = deps; } }
           }
         }
+        if (!cfg.real || !Object.keys(cfg.real).length) cfg.real = ensureTtConfig().real || {};
         setTimetableConfig(cfg);
-        return Object.keys(cfg.lines || {}).length;
+        let ttN = Object.keys(cfg.lines || {}).length;
+        for (const byLine of Object.values(cfg.real || {})) ttN += Object.keys(byLine || {}).length;
+        return ttN;
       }
       /* ================= IC境界駅データの入出力 ================= */
       let icBoundariesData = null;
@@ -4657,9 +4591,9 @@ priceDate: c[15] || "", ended: c[16] === "1", periods: c[17] ? c[17].split("|").
       }
 
       /* ================= 遅延・運転情報 ================= */
-      /* 静的サイトのため各社公式のリアルタイム情報を直接は取得できない。
-         Yahoo!路線情報のエリア別ページHTMLを解析する方式（要プロキシ設定の場合あり）と、
-         手動登録・JSON/CSV/XMLインポートでデータを保持する。取得に失敗した場合は正直にエラー表示する */
+      /* 第一候補は「遅延なう！（trainshare）」のエリア別ページ（CORS許可あり・バックエンドはYahoo!路線情報）。
+         フォールバックとして delay.json（同一オリジン）と Yahoo!路線情報（プロキシ／直接）も試す。
+         手動登録・JSON/CSV/XMLインポートでもデータを保持する。取得に失敗した場合は正直にエラー表示する */
       let delayAuto = [];
       let delayManual = [];
       let delayFetchedAt = "";
@@ -4683,6 +4617,7 @@ priceDate: c[15] || "", ended: c[16] === "1", periods: c[17] ? c[17].split("|").
         x = x.split(" ").join("").split("　").join("");
         const bi = x.indexOf("[");
         if (bi >= 0) x = x.slice(0, bi);
+        x = x.replace(/[（(][^）)]*[）)]/g, "");
         const prefixes = ["JR東日本", "JR西日本", "JR東海", "東京メトロ", "都営", "東武", "西武", "東急", "京王", "小田急", "京急", "京成", "阪急", "阪神", "近鉄", "南海", "京阪", "OsakaMetro", "大阪メトロ", "JR"];
         for (const px of prefixes){ if (x.indexOf(px) === 0){ x = x.slice(px.length); break; } }
         return x;
@@ -4844,6 +4779,57 @@ priceDate: c[15] || "", ended: c[16] === "1", periods: c[17] ? c[17].split("|").
         delayLastError = "";
         return { ok: true, count: all.length, updated };
       }
+      /* 遅延なう！（trainshare）のエリア別ページを解析する。
+         構造：<div class="card"><h2>路線名</h2><p class="trouble">状況</p></div> の繰り返し。
+         遅延が無い場合は「遅延情報はありません。」と表示され、カードは無い。
+         このページには遅延理由の詳細が無いため、理由は作らず、状況テキストのみ保持する */
+      function parseTrainshareDelay(html, region){
+        const doc = new DOMParser().parseFromString(html, "text/html");
+        const items = [];
+        const seen = new Set();
+        doc.querySelectorAll(".card").forEach(function(card){
+          const h2 = card.querySelector("h2");
+          const tr = card.querySelector(".trouble");
+          if (!h2 || !tr) return;
+          const rawName = h2.textContent.trim();
+          const statusText = tr.textContent.trim();
+          if (!rawName || !statusText || seen.has(rawName)) return;
+          seen.add(rawName);
+          const status = statusText.indexOf("見合わせ") >= 0 ? "suspended"
+            : statusText.indexOf("運休") >= 0 ? "partial"
+            : (statusText.indexOf("遅延") >= 0 || statusText.indexOf("遅れ") >= 0) ? "delay" : "info";
+          items.push({ lineId: "", lineName: rawName, company: "", region: region || "その他", status,
+                       minutes: null, cause: "", detail: statusText, updated: "", source: "遅延なう！（trainshare）" });
+        });
+        return { items, updated: "" };
+      }
+      async function fetchTrainshareDelay(){
+        const areas = [
+          ["関東", "https://trainshare.cloudfree.jp/delay/kanto.php"],
+          ["中部・東海・北陸", "https://trainshare.cloudfree.jp/delay/chubu.php"],
+          ["関西", "https://trainshare.cloudfree.jp/delay/kinki.php"]
+        ];
+        const all = [];
+        let okCount = 0, lastErr = null;
+        for (const area of areas){
+          try {
+            const res = await fetch(area[1], { credentials: "omit", cache: "no-store" });
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            const parsed = parseTrainshareDelay(await res.text(), area[0]);
+            for (const it of parsed.items) all.push(it);
+            okCount++;
+          } catch(e){ lastErr = e; }
+        }
+        if (!okCount){
+          delayLastError = "遅延なう！（trainshare）の取得に失敗しました（" + String(lastErr && lastErr.message ? lastErr.message : lastErr) + "）。次の取得方法（delay.json／Yahoo!路線情報）を試します";
+          return { ok: false, error: delayLastError };
+        }
+        delayAuto = all;
+        delayFetchedAt = new Date().toISOString();
+        delaySource = "遅延なう！（trainshare）／バックエンド：Yahoo!路線情報";
+        delayLastError = "";
+        return { ok: true, count: all.length, updated: "", source: delaySource };
+      }
 
       function exportIcCards(format){
         const list = ensureIcCards();
@@ -4893,7 +4879,7 @@ priceDate: c[15] || "", ended: c[16] === "1", periods: c[17] ? c[17].split("|").
                listPasses, passById, applyPasses, comparePasses, fareWithCovers, setPasses, exportPasses, importPasses,
                listIcCards, setIcCards, checkIcRestrictions, getIcBoundaries, opIcInfo, exportIcCards, importIcCards,
 getTimetable, getTrainTypes, exportTimetable, importTimetable, setTimetableConfig, getTimetableConfig,
-exportIcBoundaries, importIcBoundaries, getLineMeta, stationNumber, lineVehicle, exportLineMeta, importLineMeta, getDelayInfo, setDelayInfo, delayForRoute, exportDelayInfo, importDelayInfo, parseYahooDelay, fetchYahooDelay, fetchDelayJson, parseDelayJson };
+exportIcBoundaries, importIcBoundaries, getLineMeta, stationNumber, lineVehicle, exportLineMeta, importLineMeta, getDelayInfo, setDelayInfo, delayForRoute, exportDelayInfo, importDelayInfo, parseYahooDelay, fetchYahooDelay, fetchDelayJson, parseDelayJson, parseTrainshareDelay, fetchTrainshareDelay };
     })();
     /*__API_END__*/
 
@@ -5501,7 +5487,7 @@ exportIcBoundaries, importIcBoundaries, getLineMeta, stationNumber, lineVehicle,
           if (leg && leg.stations && leg.stations[0] && !guideIcMap[leg.stations[0]]){
             guideIcMap[leg.stations[0]] = "運行情報：" + d.lineName + " に" +
               (d.status === "suspended" ? "運転見合わせ" : d.status === "partial" ? "一部運休" : "遅延") +
-              "の情報があります。原因：" + (d.cause || "理由不明") + (d.minutes ? "（遅延約" + d.minutes + "分）" : "（遅延分数は不明）");
+              "の情報があります。" + (d.cause && d.cause !== "理由不明" ? "原因：" + d.cause : "詳細はYahoo!路線情報で確認してください") + (d.minutes ? "（遅延約" + d.minutes + "分）" : "");
           }
         }
       } catch(e){}
@@ -6306,12 +6292,12 @@ exportIcBoundaries, importIcBoundaries, getLineMeta, stationNumber, lineVehicle,
       let html = '<div class="glass card"><h2>' + esc(tt.station.name) + ' の時刻表 ' + stationNumbersHTML(stationId) + '</h2>' +
         '<p class="sub">' + (tt.dayType === "weekend" ? "土休日ダイヤ" : "平日ダイヤ") + '（利用日 ' + esc(useDateISO || "") + ' で判定）</p>' +
         (tt.hasReal
-          ? '<div class="note-box blue" style="margin-top:8px">この駅には<strong>実ダイヤ（公式時刻表に基づく抜粋）</strong>を収録した路線があります（「実ダイヤ（抜粋）」バッジ付き）。抜粋のため全列車は載っていません。実ダイヤ未収録の路線はモデルダイヤ（サンプル）を表示しています。必ず各社の公式時刻表で最終確認してください。</div>'
-          : '<div class="note-box" style="margin-top:8px">この駅の実ダイヤは未収録のため、<strong>モデルダイヤ（サンプル）</strong>を表示しています：運転パターンから生成した目安の時刻で、実際の時刻表ではありません。必ず各社の公式時刻表で確認してください。</div>');
+          ? '<div class="note-box blue" style="margin-top:8px">この駅には<strong>実ダイヤ（公式時刻表に基づく抜粋）</strong>を収録した路線があります（「実ダイヤ（抜粋）」バッジ付き）。抜粋のため全列車は載っていません。必ず各社の公式時刻表で最終確認してください。</div>'
+          : '<div class="note-box" style="margin-top:8px">この駅の<strong>時刻表データは未収録</strong>です。推測の時刻は表示しません。各社の公式時刻表で確認するか、下記の収録範囲をご覧ください。</div>');
       for (const L of tt.lines){
         html += '<div class="tt-line-head"><span class="line-chip" style="background:' + esc(L.color) + '">' + esc(L.lineName) + '</span>' +
           vehicleChipHTML(L.lineId) +
-          (L.real ? '<span class="badge green">実ダイヤ（抜粋）</span>' : '<span class="badge">モデルダイヤ</span>') +
+          '<span class="badge green">実ダイヤ（抜粋）</span>' +
           '<span style="font-size:12px;color:var(--ink-2)">' + esc(L.opName) + '</span></div>' +
           '<div class="tt-meta">ダイヤ改正日（データ基準）：' + esc(L.meta.rev || "不明") + ' ／ データ更新日：' + esc(L.meta.updated || "不明") + '<br>出典：' + esc(L.meta.src || "") + '</div>';
         for (const d of L.directions){
@@ -6326,6 +6312,15 @@ exportIcBoundaries, importIcBoundaries, getLineMeta, stationNumber, lineVehicle,
               '</span></div>';
           }
         }
+      }
+      if (tt.unrecorded && tt.unrecorded.length){
+        html += '<h3 style="margin:14px 0 4px;font-size:14.5px">時刻表データ未収録の路線</h3>' +
+          tt.unrecorded.map(function(u){
+            return '<div class="delay-row"><span class="line-chip" style="background:' + esc(u.color) + '">' + esc(u.lineName) + '</span> ' +
+              '<span style="font-size:12px;color:var(--ink-2)">' + esc(u.opName) + '</span>' +
+              '<br><span style="font-size:12.5px">' + esc(u.reason) + '。時刻は表示しません。</span></div>';
+          }).join("") +
+          '<p class="sub" style="margin-top:8px"><a href="#ttCoverage">実ダイヤ（抜粋）の収録範囲一覧</a>で収録済みの駅・路線を確認できます。</p>';
       }
       html += '</div>';
       box.innerHTML = html;
@@ -6344,7 +6339,7 @@ exportIcBoundaries, importIcBoundaries, getLineMeta, stationNumber, lineVehicle,
       btn.addEventListener("click", function(){
         const f = btn.getAttribute("data-ttexport");
         download("glasstransit-timetable." + f, GlassTransitAPI.exportTimetable(f), f === "json" ? "application/json" : f === "xml" ? "application/xml" : "text/csv");
-        toast("時刻表パターンを " + f.toUpperCase() + " で書き出しました");
+        toast("時刻表データを " + f.toUpperCase() + " で書き出しました");
       });
     });
     if ($("ttImportBtn")) $("ttImportBtn").addEventListener("click", function(){
@@ -6352,7 +6347,7 @@ exportIcBoundaries, importIcBoundaries, getLineMeta, stationNumber, lineVehicle,
       if (!t.trim()){ $("ttImportMsg").textContent = "時刻表データを貼り付けてください"; return; }
       try {
         const n = GlassTransitAPI.importTimetable(t, "auto");
-        $("ttImportMsg").innerHTML = '<div class="note-box blue" style="margin-top:10px">時刻表パターンを読み込みました（路線上書き ' + n + ' 件）。即時反映されています。</div>';
+        $("ttImportMsg").innerHTML = '<div class="note-box blue" style="margin-top:10px">時刻表データを読み込みました（' + n + ' 件）。即時反映されています。</div>';
         if (ttCurrentStation) renderTimetable(ttCurrentStation);
       } catch(e){
         $("ttImportMsg").innerHTML = '<div class="note-box" style="margin-top:10px">読み込みに失敗しました：' + esc(e.message || e) + '</div>';
@@ -6361,7 +6356,7 @@ exportIcBoundaries, importIcBoundaries, getLineMeta, stationNumber, lineVehicle,
     if ($("ttResetBtn")) $("ttResetBtn").addEventListener("click", function(){
       try {
         GlassTransitAPI.setTimetableConfig(JSON.parse(JSON.stringify(DEFAULT_TT_CONFIG)));
-        $("ttImportMsg").innerHTML = '<div class="note-box blue" style="margin-top:10px">時刻表パターンを初期状態に戻しました。</div>';
+        $("ttImportMsg").innerHTML = '<div class="note-box blue" style="margin-top:10px">時刻表データを初期状態に戻しました。</div>';
         if (ttCurrentStation) renderTimetable(ttCurrentStation);
       } catch(e){ toast("リセットに失敗しました"); }
     });
@@ -6435,13 +6430,13 @@ exportIcBoundaries, importIcBoundaries, getLineMeta, stationNumber, lineVehicle,
     const delayUi = { lastFetch: 0, cacheFetchedAt: "" };
     function delayManualKeep(){
       return GlassTransitAPI.getDelayInfo().items.filter(function(i){
-        return i.source !== "Yahoo!路線情報" && String(i.source || "").indexOf("キャッシュ") < 0;
+        return i.source !== "Yahoo!路線情報" && String(i.source || "").indexOf("trainshare") < 0 && String(i.source || "").indexOf("キャッシュ") < 0;
       });
     }
     function persistDelayCache(){
       try {
         const info = GlassTransitAPI.getDelayInfo();
-        const auto = info.items.filter(function(i){ return i.source === "Yahoo!路線情報"; });
+        const auto = info.items.filter(function(i){ return i.source === "Yahoo!路線情報" || String(i.source || "").indexOf("trainshare") >= 0; });
         store.set("glasstransit.delaycache.v1", { items: auto, fetchedAt: info.fetchedAt });
       } catch(e){}
     }
@@ -6451,7 +6446,7 @@ exportIcBoundaries, importIcBoundaries, getLineMeta, stationNumber, lineVehicle,
         if (c && c.items && c.items.length){
           delayUi.cacheFetchedAt = c.fetchedAt || "";
           GlassTransitAPI.setDelayInfo(c.items.map(function(it){
-            return Object.assign({}, it, { source: (it.source || "Yahoo!路線情報") + "（キャッシュ）" });
+            return Object.assign({}, it, { source: (it.source || "遅延なう！（trainshare）") + "（キャッシュ）" });
           }));
         }
       } catch(e){}
@@ -6488,10 +6483,20 @@ exportIcBoundaries, importIcBoundaries, getLineMeta, stationNumber, lineVehicle,
         html += '<h3 style="margin:12px 0 2px;font-size:14.5px">' + esc(region) + '</h3>';
         html += g.map(function(it){
           const bad = it.status === "suspended" || it.status === "partial";
+          const isTs = String(it.source || "").indexOf("trainshare") >= 0;
+          let sub;
+          if (it.cause && !(isTs && it.cause === "理由不明")){
+            sub = '原因：' + esc(it.cause) + (it.detail ? ' ／ ' + esc(it.detail) : '');
+          } else if (isTs){
+            sub = (it.detail && it.detail !== (DELAY_STATUS_LABEL[it.status] || "")) ? esc(it.detail) + ' ／ ' : "";
+            sub += '<a href="https://transit.yahoo.co.jp/diainfo" target="_blank" rel="noopener">詳細はYahoo!路線情報で確認</a>';
+          } else {
+            sub = '原因：理由不明' + (it.detail ? ' ／ ' + esc(it.detail) : '');
+          }
           return '<div class="delay-row"><span class="badge" style="' + (bad ? "background:rgba(217,44,44,.13);color:var(--bad);border-color:rgba(217,44,44,.35)" : "background:rgba(232,137,12,.16);color:var(--warn);border-color:rgba(232,137,12,.35)") + '">' +
             esc(DELAY_STATUS_LABEL[it.status] || it.status) + '</span> <strong>' + esc(it.lineName) + '</strong>' +
-            (it.minutes ? ' <span>約' + it.minutes + '分</span>' : ' <span style="color:var(--ink-3)">遅延分数は不明</span>') +
-            '<br><span style="font-size:12.5px">原因：' + esc(it.cause || "理由不明") + (it.detail ? ' ／ ' + esc(it.detail) : '') + '</span>' +
+            (it.minutes ? ' <span>約' + it.minutes + '分</span>' : (isTs ? '' : ' <span style="color:var(--ink-3)">遅延分数は不明</span>')) +
+            '<br><span style="font-size:12.5px">' + sub + '</span>' +
             '<br><span style="font-size:11px;color:var(--ink-3)">' + esc(it.source || "") + (it.updated ? ' ／ ' + esc(it.updated) : '') + '</span></div>';
         }).join("");
       }
@@ -6504,9 +6509,12 @@ exportIcBoundaries, importIcBoundaries, getLineMeta, stationNumber, lineVehicle,
       try { GlassTransitAPI.setDelayInfo(delayManualKeep()); } catch(e){}
       const proxy = ($("delayProxy") && $("delayProxy").value.trim()) || "";
       const meta = $("delayMeta");
-      if (meta) meta.textContent = "運行情報を取得中…（delay.json → プロキシ → Yahoo!直接 の順に試行）";
+      if (meta) meta.textContent = "運行情報を取得中…（遅延なう！ → delay.json → Yahoo! の順に試行）";
       let r = null;
-      try { r = await GlassTransitAPI.fetchDelayJson("delay.json"); } catch(e){ r = { ok: false, error: String(e && e.message || e) }; }
+      try { r = await GlassTransitAPI.fetchTrainshareDelay(); } catch(e){ r = { ok: false, error: String(e && e.message || e) }; }
+      if (!r.ok){
+        try { r = await GlassTransitAPI.fetchDelayJson("delay.json"); } catch(e){ r = { ok: false, error: String(e && e.message || e) }; }
+      }
       if (!r.ok){
         try { r = await GlassTransitAPI.fetchYahooDelay(proxy); }
         catch(e){ r = { ok: false, error: String(e && e.message || e) }; }
@@ -6515,9 +6523,10 @@ exportIcBoundaries, importIcBoundaries, getLineMeta, stationNumber, lineVehicle,
       }
       if (r.ok){
         persistDelayCache();
-        toast("運行情報を更新しました（" + r.count + "件・" + (r.source || "Yahoo!路線情報") + "）");
+        if (r.count > 0) toast("運行情報を更新しました（" + r.count + "件・" + (r.source || "遅延なう！（trainshare）") + "）");
+        else toast("運行情報を更新しました（現在、遅延情報はありません）");
       } else if (manual){
-        toast("運行情報の取得に失敗しました。Yahoo!直接取得はCORSでブロックされるため、delay.json の配置またはプロキシ設定が必要です");
+        toast("運行情報の取得に失敗しました。通信環境を確認するか、しばらく待って再試行してください");
       }
       renderDelaySection();
     }
@@ -6529,10 +6538,15 @@ exportIcBoundaries, importIcBoundaries, getLineMeta, stationNumber, lineVehicle,
       const parts = ds.map(function(d){
         if (d.minutes) totalDelay += d.minutes;
         const bad = d.status === "suspended" || d.status === "partial";
+        const isTs = String(d.source || "").indexOf("trainshare") >= 0;
+        let sub;
+        if (d.cause && !(isTs && d.cause === "理由不明")) sub = '原因：' + esc(d.cause) + (d.detail ? ' ／ ' + esc(d.detail) : '');
+        else if (isTs) sub = '<a href="https://transit.yahoo.co.jp/diainfo" target="_blank" rel="noopener">詳細はYahoo!路線情報で確認</a>';
+        else sub = '原因：理由不明' + (d.detail ? ' ／ ' + esc(d.detail) : '');
         return '<div class="note-box" style="margin-top:0;' + (bad ? "background:rgba(217,44,44,.08);border-color:rgba(217,44,44,.4)" : "background:rgba(232,137,12,.08);border-color:rgba(232,137,12,.35)") + '">' +
           '<span class="badge" style="background:rgba(232,137,12,.16);color:var(--warn);border-color:rgba(232,137,12,.35)">運行情報</span> ' +
-          esc(d.lineName) + '：' + esc(DELAY_STATUS_LABEL[d.status] || d.status) + (d.minutes ? '（遅延約' + d.minutes + '分）' : '（遅延分数は不明）') +
-          '<br><span style="font-size:12.5px">原因：' + esc(d.cause || "理由不明") + (d.detail ? ' ／ ' + esc(d.detail) : '') + '</span>' +
+          esc(d.lineName) + '：' + esc(DELAY_STATUS_LABEL[d.status] || d.status) + (d.minutes ? '（遅延約' + d.minutes + '分）' : (isTs ? '' : '（遅延分数は不明）')) +
+          '<br><span style="font-size:12.5px">' + sub + '</span>' +
           (bad ? '<br><span style="font-size:12.5px">この区間は利用できない可能性があります。「大回り乗車」タブや別経路での検索も検討してください。</span>' : '') +
           '</div>';
       });
