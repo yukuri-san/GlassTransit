@@ -76,6 +76,9 @@
         mask-image:radial-gradient(ellipse at 50% 0%, black 30%, transparent 85%);
       }
       button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){ min-height:2rem; }
+      /* 固定タブバーに隠れないよう、スクロール位置合わせ時は下部に余白を確保する */
+      html{ scroll-padding-bottom:132px; }
+      button,[role="button"],select,summary,input,textarea,a{ scroll-margin-bottom:132px; }
       button{ font:inherit; cursor:pointer; }
       input,select,textarea{ font:inherit; color:var(--ink); }
       :focus-visible{ outline:3px solid rgba(0,113,227,.55); outline-offset:2px; border-radius:10px; }
@@ -159,7 +162,7 @@
         background:var(--glass-bg-strong); color:var(--ink);
         box-shadow:0 3px 10px rgba(31,38,135,.18);
       }
-      .seg-row{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:12px; }
+      .seg-row{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:9px; }
       .seg-row .seg{ flex:1; min-width:210px; }
       .seg-label{ font-size:12.5px; font-weight:600; color:var(--ink-3); }
 
@@ -300,6 +303,53 @@
       .toast.show{ opacity:1; transform:translate(-50%,0); }
       .empty{ text-align:center; color:var(--ink-3); font-size:13.5px; padding:18px 8px; }
       .hidden{ display:none !important; }
+
+      /* ---- 経由地 ---- */
+      .via-list{ display:grid; gap:8px; margin-top:10px; }
+      .via-row{ display:flex; gap:8px; align-items:flex-end; }
+      .via-row .field{ flex:1; min-width:0; }
+      .via-badge{
+        flex:none; font-size:11.5px; font-weight:700; color:var(--accent);
+        background:rgba(0,113,227,.12); border:1px solid rgba(0,113,227,.3);
+        border-radius:999px; padding:5px 10px; margin-bottom:9px; white-space:nowrap;
+      }
+      .via-btn{
+        flex:none; width:38px; height:38px; margin-bottom:2px; border-radius:12px;
+        border:1px solid var(--field-border); background:var(--field-bg); color:var(--ink-2);
+        font-size:15px; font-weight:700; display:flex; align-items:center; justify-content:center;
+      }
+      .via-btn:active{ transform:scale(.94); }
+      .via-btn:disabled{ opacity:.35; }
+      .flow-line{ font-size:12.5px; color:var(--ink-3); margin-top:8px; font-weight:600; }
+
+      /* ---- 徒歩連絡レッグ ---- */
+      .leg .bar.walk-bar{ background:repeating-linear-gradient(180deg, var(--ink-3) 0 5px, transparent 5px 10px); width:4px; }
+      .leg .line-chip.walk-chip{ background:rgba(120,120,128,.85); }
+      .leg .dot.walk-dot{ border-color:#8e8e93; border-style:dashed; }
+
+      /* ---- GPS案内 ---- */
+      .guide-banner{
+        display:none; margin-bottom:14px; padding:14px 16px; border-radius:18px;
+        background:rgba(0,113,227,.13); border:1px solid rgba(0,113,227,.35);
+        font-size:15px; font-weight:700;
+      }
+      .guide-banner.show{ display:block; animation:viewIn .3s ease; }
+      .guide-banner.alert{ background:rgba(232,137,12,.14); border-color:rgba(232,137,12,.4); }
+      .progress-track{ height:10px; border-radius:99px; background:var(--seg-track); overflow:hidden; margin:12px 0 4px; }
+      .progress-fill{ height:100%; border-radius:99px; background:var(--accent); transition:width .5s ease; }
+      .guide-next{ font-size:26px; font-weight:800; letter-spacing:-.01em; }
+      .guide-next small{ font-size:13px; font-weight:600; color:var(--ink-3); }
+      .stop-list{ list-style:none; margin:12px 0 0; padding:0; display:grid; gap:0; }
+      .stop-list li{ display:flex; gap:10px; align-items:baseline; padding:7px 2px; border-bottom:1px dashed var(--hairline); font-size:14px; }
+      .stop-list li:last-child{ border-bottom:none; }
+      .stop-list li.passed{ color:var(--ink-3); }
+      .stop-list li.next{ font-weight:800; }
+      .stop-list li .st-ic{ flex:none; width:20px; text-align:center; }
+      .stop-list li .st-tags{ margin-left:auto; display:flex; gap:4px; flex:none; }
+      .mini-tag{ font-size:10.5px; font-weight:700; padding:2px 7px; border-radius:999px; background:var(--chip-bg); color:var(--ink-2); }
+      .mini-tag.blue{ background:rgba(0,113,227,.14); color:var(--accent); }
+      .mini-tag.walk{ background:rgba(120,120,128,.2); }
+      .toggle-row{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:12px; }
     </style>
   </head>
   <body>
@@ -314,7 +364,7 @@
       <section class="view active" id="view-search" aria-label="乗換検索">
         <div class="glass card">
           <h2><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#0071e3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="14" rx="3"/><path d="M4 10h16"/><path d="M8 21l1.5-4M16 21l-1.5-4"/><circle cx="8.5" cy="13.5" r=".6" fill="#0071e3"/><circle cx="15.5" cy="13.5" r=".6" fill="#0071e3"/></svg>乗換検索</h2>
-          <p class="sub">駅名または読みを入力すると候補が出ます。経路探索・運賃計算はすべて端末内の独自APIで処理します。</p>
+          <p class="sub">駅名・読みで候補が出ます。経由地（最大5件）・駅間徒歩連絡・GPS案内（乗換お知らせ）に対応。探索と運賃計算は端末内の独自APIで処理します。</p>
           <div class="route-form">
             <div class="field">
               <label for="fromInput">出発駅</label>
@@ -333,6 +383,11 @@
                 <div class="suggest" id="toSuggest"></div>
               </div>
             </div>
+          </div>
+          <div class="via-list" id="viaList"></div>
+          <div class="btn-row" style="margin-top:10px;align-items:center">
+            <button class="ghost-btn" id="viaAddBtn">＋ 経由地を追加（最大5件）</button>
+            <span class="flow-line" id="flowLine" style="margin-top:0">出発 → 到着</span>
           </div>
           <div class="seg-row">
             <span class="seg-label">並び順</span>
@@ -355,6 +410,24 @@
               <button type="button" data-rider="adult" aria-pressed="true">大人</button>
               <button type="button" data-rider="child" aria-pressed="false">小児</button>
             </div>
+          </div>
+          <div class="seg-row">
+            <span class="seg-label">徒歩連絡</span>
+            <div class="seg" role="group" aria-label="徒歩連絡を使うか" id="walkSeg">
+              <button type="button" data-walk="on" aria-pressed="true">使う</button>
+              <button type="button" data-walk="off" aria-pressed="false">使わない</button>
+            </div>
+          </div>
+          <div class="seg-row">
+            <span class="seg-label">徒歩上限</span>
+            <select class="sel" id="walkMaxSel" aria-label="徒歩連絡の上限分数">
+              <option value="5">5分まで</option>
+              <option value="10">10分まで</option>
+              <option value="15" selected>15分まで</option>
+              <option value="20">20分まで</option>
+              <option value="30">30分まで</option>
+            </select>
+            <span style="font-size:12.5px;color:var(--ink-3)">別駅同士を歩いて乗り換える連絡（例：京成関屋⇔牛田）を含めます。徒歩区間は運賃に含めません。</span>
           </div>
           <button class="primary-btn" id="searchBtn">経路を検索</button>
           <div class="btn-row">
@@ -393,6 +466,11 @@
               </div>
             </div>
           </div>
+          <div class="via-list" id="dViaList"></div>
+          <div class="btn-row" style="margin-top:10px">
+            <button class="ghost-btn" id="dViaAddBtn">＋ 経由地を追加（最大3件）</button>
+          </div>
+          <p class="sub" style="margin-top:8px">経由駅を指定した場合、大回り探索（JR線内の一筆書き探索）の対象外となるため、経由駅を通る通常経路を表示します。</p>
           <div class="seg-row">
             <span class="seg-label">遠回り度</span>
             <div class="seg" role="group" aria-label="遠回り度" id="detourLevelSeg">
@@ -412,6 +490,59 @@
             <li><span class="ic warn"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v9M12 18.5v.5"/></svg></span><span><strong>途中下車は原則不可</strong>（近距離きっぷ等）。改札を出ると前途無効になるのが基本です。食事や観光は改札内で。</span></li>
             <li><span class="ic warn"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v9M12 18.5v.5"/></svg></span><span>近郊区間を<strong>はみ出す経路</strong>や、特急・新幹線を含む場合は別ルールになります。本アプリの判定は収録したJR線内での目安です。</span></li>
           </ul>
+        </div>
+      </section>
+
+      <!-- ============ GPS案内 ============ -->
+      <section class="view" id="view-guide" aria-label="GPS案内・乗り換えお知らせ">
+        <div class="glass card">
+          <h2><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#0071e3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg>GPS案内・乗り換えお知らせ</h2>
+          <p class="sub" id="guideRouteLabel">案内中の経路</p>
+          <div class="guide-banner" id="guideBanner" role="alert"></div>
+          <div class="kv" style="margin-top:0">
+            <div class="row"><span class="k">位置情報の状態</span><span class="v" id="guidePosStatus">未開始</span></div>
+            <div class="row"><span class="k">進捗</span><span class="v" id="guideProgressLabel">–</span></div>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="guideProgressFill" style="width:0%"></div></div>
+          <div style="margin-top:14px">
+            <div style="font-size:12.5px;font-weight:600;color:var(--ink-3)">次の停車・乗換駅</div>
+            <div class="guide-next" id="guideNextStop">–</div>
+            <div class="kv">
+              <div class="row"><span class="k">残り</span><span class="v" id="guideRemain">–</span></div>
+              <div class="row" id="guideWalkRow" style="display:none"><span class="k">徒歩連絡</span><span class="v" id="guideWalkInfo">–</span></div>
+            </div>
+          </div>
+          <div class="seg-row">
+            <span class="seg-label">お知らせ（駅）</span>
+            <div class="seg" role="group" aria-label="何駅前で知らせるか" id="guideStationsSeg">
+              <button type="button" data-gs="1" aria-pressed="false">1駅前</button>
+              <button type="button" data-gs="2" aria-pressed="true">2駅前</button>
+              <button type="button" data-gs="3" aria-pressed="false">3駅前</button>
+            </div>
+          </div>
+          <div class="seg-row">
+            <span class="seg-label">お知らせ（距離）</span>
+            <div class="seg" role="group" aria-label="何メートル前で知らせるか" id="guideMetersSeg">
+              <button type="button" data-gm="300" aria-pressed="false">300m前</button>
+              <button type="button" data-gm="500" aria-pressed="true">500m前</button>
+              <button type="button" data-gm="1000" aria-pressed="false">1000m前</button>
+            </div>
+          </div>
+          <div class="seg-row">
+            <span class="seg-label">音声読み上げ</span>
+            <div class="seg" role="group" aria-label="音声読み上げ" id="guideVoiceSeg">
+              <button type="button" data-gv="on" aria-pressed="true">ON</button>
+              <button type="button" data-gv="off" aria-pressed="false">OFF</button>
+            </div>
+          </div>
+          <div class="btn-row" style="margin-top:16px">
+            <button class="ghost-btn" id="guideDemoBtn">デモ走行（シミュレーション）</button>
+            <button class="ghost-btn" id="guideAdvanceBtn">次の駅へ進む（手動チェックイン）</button>
+            <button class="ghost-btn danger" id="guideStopBtn">案内を終了</button>
+          </div>
+          <p class="sub" style="margin-top:12px">位置情報が許可されない・取得できない環境では、手動チェックインで案内を進められます。デモ走行は経路に沿って現在地を自動で進め、お知らせの動作確認ができます。</p>
+          <ul class="stop-list" id="guideStops"></ul>
+          <div class="note-box blue" style="margin-top:14px">位置情報はこの端末の中だけで使います。外部のサーバー・地図APIへ送信することは一切ありません。駅の座標は同梱データに基づく概算で、座標が無い駅は前後の駅から補間した推定位置として表示します。</div>
         </div>
       </section>
 
@@ -493,7 +624,7 @@
       <section class="view" id="view-data" aria-label="データ管理">
         <div class="glass card">
           <h2><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#0071e3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>路線データ</h2>
-          <p class="sub">駅・路線・区間と、事業者ごとの運賃表・定期基準・乗継割引はすべてデータとして保持しています。JSON／CSV／XMLで書き出し・読み込みができ、実データへの差し替えもこの画面から行えます。読み込んだデータはこのブラウザに保存され、次回も復元されます。</p>
+          <p class="sub">駅・路線・区間と、事業者ごとの運賃表・定期基準・乗継割引に加え、駅間徒歩連絡（walkLinks）とGPS案内用の駅座標（lat/lng）もデータとして保持しています。JSON／CSV／XMLで書き出し・読み込みができ、実データへの差し替えもこの画面から行えます。読み込んだデータはこのブラウザに保存され、次回も復元されます。</p>
           <div class="stat-grid">
             <div class="stat"><div class="n" id="statStations">–</div><div class="l">駅</div></div>
             <div class="stat"><div class="n" id="statLines">–</div><div class="l">路線</div></div>
@@ -800,6 +931,186 @@
       "JR東日本：上越線（水上以北）・信越本線（横川以西）・常磐線（大津港以北）・中央本線（藤野以西）・水郡線（下野宮以北）",
       "小田急箱根（鋼索線・ロープウェイ等）","横浜市営バス等のバス・路面電車（都電を除く）"
     ];
+    /* 駅間徒歩連絡（徒歩で乗り換えられる別駅同士）：[駅A, 駅B, 徒歩分数, 距離m, 備考]
+       徒歩分数・距離は概算。同名駅が同一ノードとして統合済みの駅間（京成船橋・京成成田・
+       京急川崎・仲木戸＝東神奈川・馬喰横山＝馬喰町・溝の口＝武蔵溝ノ口など）は含まない。 */
+    const WALK_LINKS = [
+      ["keisei-sekiya","ushida",5,400,"京成関屋（京成本線）と牛田（東武伊勢崎線）は荒川沿いの徒歩連絡駅"],
+      ["ochanomizu","shin-ochanomizu",3,250,"御茶ノ水橋・聖橋経由の徒歩連絡"],
+      ["shin-ochanomizu","ogawamachi",2,150,"淡路町・小川町を含む徒歩連絡（本データでは淡路町＝小川町ノード・地下通路で接続）"],
+      ["higashi-nihombashi","bakurocho",4,300,"馬喰横山を含む徒歩連絡（本データでは馬喰横山＝馬喰町ノード）"],
+      ["otemachi","tokyo",5,400,"地下通路経由の徒歩連絡"],
+      ["yurakucho","ginza-itchome",3,250,"地下・地上の徒歩連絡"],
+      ["ginza-itchome","hibiya",4,300,"日比谷公園方面への徒歩連絡"],
+      ["tameike-sanno","kokkai-gijidomae",3,200,"地下通路で接続"],
+      ["nagatacho","akasaka-mitsuke",5,400,"地下通路経由の徒歩連絡"],
+      ["akasaka-mitsuke","akasaka",6,500,"赤坂駅（千代田線）への徒歩連絡"],
+      ["shinjuku","seibu-shinjuku",6,500,"西武新宿駅への徒歩連絡"],
+      ["seibu-shinjuku","shinjuku-nishiguchi",3,250,"新宿西口駅（大江戸線）への徒歩連絡"],
+      ["shinjuku","shinjuku-sanchome",7,600,"新宿三丁目駅への徒歩連絡"],
+      ["ueno","ueno-hirokoji",4,350,"上野広小路（仲御徒町方面）への徒歩連絡"],
+      ["okachimachi","ueno-hirokoji",2,150,"上野広小路は御徒町の至近"],
+      ["gotanda","osaki-hirokoji",4,300,"大崎広小路（池上線）への徒歩連絡"],
+      ["kamata","keikyu-kamata",10,800,"蒲田駅間の徒歩連絡（京急蒲田まで約800m）"],
+      ["sakuragicho","hinodecho",6,500,"日ノ出町（京急）への徒歩連絡"],
+      ["tsudanuma","shin-tsudanuma",5,400,"新津田沼（京成松戸線）への徒歩連絡"],
+      ["kawagoe","hon-kawagoe",7,550,"本川越（西武新宿線）への徒歩連絡"],
+      ["hon-kawagoe","kawagoeshi",5,400,"川越市（東武東上線）への徒歩連絡"],
+      ["utsunomiya","tobu-utsunomiya",12,1000,"東武宇都宮駅への徒歩連絡（約1km）"],
+      ["maebashi","chuo-maebashi",8,650,"中央前橋（上毛線）への徒歩連絡"],
+      ["chichibu","ohanabatake",3,250,"御花畑（秩父鉄道）への徒歩連絡"],
+      ["ohanabatake","seibu-chichibu",5,400,"西武秩父駅への徒歩連絡"],
+      ["zushi","zushi-hayama",7,550,"逗子・葉山（京急）への徒歩連絡"],
+      ["atsugi","hon-atsugi",15,1200,"本厚木（小田急）への徒歩連絡（相模川を渡る・約1.2km）"],
+      ["hachioji","keio-hachioji",5,400,"京王八王子駅への徒歩連絡"],
+      ["tachikawa","tachikawa-kita",4,300,"立川北（多摩モノレール）への徒歩連絡"],
+      ["tachikawa","tachikawa-minami",5,350,"立川南（多摩モノレール）への徒歩連絡"],
+      ["fuchu","fuchu-hommachi",12,950,"府中本町（JR）への徒歩連絡（約950m）"],
+      ["keisei-nakayama","shimosa-nakayama",5,400,"下総中山（JR）への徒歩連絡"],
+      ["yahashira","shin-yahashira",4,300,"新八柱（JR武蔵野線）への徒歩連絡"],
+      ["akabane","akabane-iwabuchi",8,650,"赤羽岩淵（埼玉高速鉄道）への徒歩連絡"],
+      ["itabashi","shin-itabashi",4,300,"新板橋（都営三田線）への徒歩連絡"],
+      ["asakadai","kita-asaka",3,200,"北朝霞（JR武蔵野線）は朝霞台の至近"],
+      ["minami-koshigaya","shin-koshigaya",3,200,"新越谷（東武）は南越谷の至近"],
+      ["higashi-hanno","hanno",8,650,"飯能（西武池袋線）への徒歩連絡"],
+      ["nikko","tobu-nikko",3,250,"東武日光駅への徒歩連絡"],
+      ["kiryu","nishi-kiryu",6,500,"西桐生（上毛線）への徒歩連絡"],
+      ["higashi-narita","airport-t2",8,600,"成田空港第2ビルへの連絡通路（徒歩）"],
+      ["chiba-chuo","hon-chiba",5,400,"本千葉（JR）への徒歩連絡"],
+      ["tamachi","mita",5,400,"三田（都営）への徒歩連絡"],
+      ["daimon","hamamatsucho",3,250,"浜松町への徒歩連絡"],
+      ["shimbashi","shiodome",4,300,"汐留への徒歩連絡"],
+      ["ginza","higashi-ginza",3,250,"東銀座への徒歩連絡"],
+      ["meiji-jingumae","harajuku",3,250,"原宿駅への徒歩連絡"],
+      ["yoyogi","minami-shinjuku",4,350,"南新宿（小田急）への徒歩連絡"],
+      ["roppongi","roppongi-itchome",6,500,"六本木一丁目への徒歩連絡"],
+      ["keio-tama-center","odakyu-tama-center",3,250,"多摩センター駅間の徒歩連絡"],
+      ["keio-tama-center","tama",4,300,"多摩センター（多摩モノレール）への徒歩連絡"],
+      ["kurihama","keikyu-kurihama",8,650,"京急久里浜への徒歩連絡"],
+      ["minowa","minowa-bashi",4,300,"三ノ輪橋（都電）への徒歩連絡"]
+    ];
+    /* 駅座標（緯度・経度）：主要駅・乗換駅を中心に収録した概算値。
+       座標が無い駅は案内時に前後の座標既知駅から補間して推定位置として扱う。 */
+    const COORDS = {
+      "tokyo":[35.6812,139.7671],"kanda":[35.6918,139.7709],"akihabara":[35.6984,139.7731],"okachimachi":[35.7074,139.7742],
+      "ueno":[35.7141,139.7774],"uguisudani":[35.7205,139.7786],"nippori":[35.7280,139.7706],"nishi-nippori":[35.7320,139.7667],
+      "tabata":[35.7380,139.7610],"komagome":[35.7365,139.7470],"sugamo":[35.7335,139.7393],"otsuka":[35.7316,139.7282],
+      "ikebukuro":[35.7289,139.7108],"mejiro":[35.7212,139.7065],"takadanobaba":[35.7134,139.7036],"shin-okubo":[35.7013,139.7003],
+      "shinjuku":[35.6896,139.7006],"yoyogi":[35.6831,139.7020],"harajuku":[35.6702,139.7027],"shibuya":[35.6580,139.7016],
+      "ebisu":[35.6467,139.7099],"meguro":[35.6339,139.7158],"gotanda":[35.6259,139.7236],"osaki":[35.6197,139.7286],
+      "shinagawa":[35.6285,139.7388],"tamachi":[35.6457,139.7476],"hamamatsucho":[35.6554,139.7571],"shimbashi":[35.6655,139.7584],
+      "yurakucho":[35.6751,139.7633],"ochanomizu":[35.6997,139.7653],"yotsuya":[35.6860,139.7302],"iidabashi":[35.7020,139.7450],
+      "suidobashi":[35.7023,139.7536],"nakano":[35.7056,139.6657],"koenji":[35.7053,139.6497],"asagaya":[35.7050,139.6356],
+      "ogikubo":[35.7047,139.6200],"kichijoji":[35.7030,139.5795],"mitaka":[35.7027,139.5610],"kokubunji":[35.7003,139.4804],
+      "tachikawa":[35.6982,139.4138],"hachioji":[35.6554,139.3390],"akabane":[35.7775,139.7245],"omiya":[35.9064,139.6240],
+      "urawa":[35.8586,139.6574],"kawaguchi":[35.8016,139.7173],"yokohama":[35.4658,139.6223],"sakuragicho":[35.4509,139.6310],
+      "kannai":[35.4434,139.6369],"ofuna":[35.3537,139.5314],"fujisawa":[35.3389,139.4872],"kamakura":[35.3188,139.5509],
+      "zushi":[35.2975,139.5801],"yokosuka":[35.2815,139.6700],"kurihama":[35.2329,139.7030],"kawasaki":[35.5319,139.6968],
+      "tsurumi":[35.5084,139.6754],"higashi-kanagawa":[35.4776,139.6338],"kamata":[35.5623,139.7160],"oimachi":[35.6064,139.7350],
+      "omori":[35.5839,139.7275],"keikyu-kamata":[35.5607,139.7235],"haneda-t1t2":[35.5494,139.7849],"haneda-t3":[35.5446,139.7680],
+      "chiba":[35.6131,140.1135],"funabashi":[35.7017,139.9853],"tsudanuma":[35.6914,140.0203],"shin-tsudanuma":[35.6910,140.0180],
+      "ichikawa":[35.7294,139.9078],"matsudo":[35.7844,139.9007],"kashiwa":[35.8622,139.9709],"kita-senju":[35.7495,139.8049],
+      "asakusa":[35.7117,139.7985],"keisei-ueno":[35.7115,139.7735],"kinshicho":[35.6968,139.8143],"nishi-funabashi":[35.7071,139.9591],
+      "moto-yawata":[35.7209,139.9272],"narita":[35.7769,140.3148],"narita-airport":[35.7720,140.3845],"airport-t2":[35.7733,140.3886],
+      "sakura":[35.7236,140.2241],"mobara":[35.4247,140.2860],"kisarazu":[35.3815,139.9270],"goi":[35.4794,140.0886],
+      "soga":[35.5819,140.1322],"choshi":[35.7076,140.8288],"machida":[35.5419,139.4457],"hashimoto":[35.5949,139.3449],
+      "sagamihara":[35.5813,139.3712],"hon-atsugi":[35.4393,139.3778],"atsugi":[35.4397,139.3860],"ebina":[35.4527,139.3908],
+      "odawara":[35.2564,139.1550],"hiratsuka":[35.3276,139.3504],"chigasaki":[35.3304,139.4069],"oiso":[35.3119,139.3137],
+      "kozu":[35.2985,139.2128],"kita-kamakura":[35.3314,139.5452],"utsunomiya":[36.5593,139.8985],"tobu-utsunomiya":[36.5597,139.8697],
+      "oyama":[36.3131,139.8063],"koga":[36.1947,139.7093],"kurihashi":[36.1408,139.7006],"kuki":[36.0655,139.6773],
+      "hasuda":[35.9810,139.6628],"ageo":[35.9729,139.5924],"kumagaya":[36.1400,139.3903],"honjo":[36.2353,139.1887],
+      "takasaki":[36.3223,139.0128],"maebashi":[36.3836,139.0696],"chuo-maebashi":[36.3899,139.0707],"kiryu":[36.4115,139.3334],
+      "nishi-kiryu":[36.4147,139.3250],"ashikaga":[36.3319,139.4548],"nikko":[36.7473,139.6217],"tobu-nikko":[36.7477,139.6198],
+      "kawagoe":[35.9087,139.4835],"hon-kawagoe":[35.9139,139.4802],"kawagoeshi":[35.9195,139.4775],"sakado":[35.9573,139.4040],
+      "hanno":[35.8516,139.3187],"higashi-hanno":[35.8510,139.3240],"tokorozawa":[35.7866,139.4724],"shin-akitsu":[35.7783,139.4934],
+      "higashi-tokorozawa":[35.7953,139.5147],"niiza":[35.7953,139.5560],"kita-asaka":[35.8148,139.5872],"asakadai":[35.8190,139.5897],
+      "wakoshi":[35.7883,139.6123],"kotake-mukaihara":[35.7435,139.6803],"fuchu":[35.6723,139.4803],"fuchu-hommachi":[35.6655,139.4765],
+      "nishi-kokubunji":[35.6995,139.4656],"kunitachi":[35.6992,139.4465],"tachikawa-kita":[35.7008,139.4143],"tachikawa-minami":[35.6960,139.4135],
+      "haijima":[35.7214,139.3438],"ome":[35.7903,139.2584],"okutama":[35.8097,139.0965],"hino":[35.6793,139.3948],
+      "toyoda":[35.6598,139.3815],"keio-hachioji":[35.6521,139.3432],"nishi-hachioji":[35.6541,139.3129],"takao":[35.6422,139.2821],
+      "musashi-mizonokuchi":[35.5998,139.6103],"noborito":[35.6212,139.5698],"musashi-kosugi":[35.5759,139.6601],"shin-kawasaki":[35.5507,139.6721],
+      "musashi-shinjo":[35.5888,139.6269],"musashi-nakahara":[35.5808,139.6447],"itabashi":[35.7447,139.7200],"jujo":[35.7597,139.7250],
+      "seibu-shinjuku":[35.6958,139.7013],"shinjuku-nishiguchi":[35.6937,139.6991],"shinjuku-sanchome":[35.6908,139.7048],"sendagaya":[35.6813,139.7117],
+      "shinanomachi":[35.6801,139.7200],"ichigaya":[35.6911,139.7357],"akasaka-mitsuke":[35.6767,139.7372],"nagatacho":[35.6788,139.7403],
+      "tameike-sanno":[35.6718,139.7413],"kokkai-gijidomae":[35.6742,139.7450],"kasumigaseki":[35.6735,139.7511],"toranomon":[35.6700,139.7500],
+      "kamiyacho":[35.6639,139.7450],"roppongi":[35.6628,139.7315],"roppongi-itchome":[35.6654,139.7386],"azabu-juban":[35.6564,139.7367],
+      "akasaka":[35.6723,139.7367],"aoyama-itchome":[35.6728,139.7240],"omotesando":[35.6657,139.7124],"meiji-jingumae":[35.6686,139.7049],
+      "otemachi":[35.6847,139.7650],"nihombashi":[35.6819,139.7743],"mitsukoshimae":[35.6861,139.7739],"kyobashi":[35.6764,139.7700],
+      "ginza":[35.6717,139.7650],"higashi-ginza":[35.6696,139.7674],"hibiya":[35.6747,139.7593],"ginza-itchome":[35.6760,139.7668],
+      "tsukiji":[35.6679,139.7707],"hatchobori":[35.6749,139.7782],"kayabacho":[35.6799,139.7804],"ningyocho":[35.6863,139.7824],
+      "suitengumae":[35.6827,139.7863],"higashi-nihombashi":[35.6913,139.7872],"bakuro-yokoyama":[35.6933,139.7883],"bakurocho":[35.6940,139.7835],
+      "ryogoku":[35.6961,139.7961],"asakusabashi":[35.6978,139.7856],"kuramae":[35.7029,139.7917],"shin-okachimachi":[35.7072,139.7807],
+      "ueno-hirokoji":[35.7080,139.7715],"suehirocho":[35.7027,139.7713],"iwamotocho":[35.6956,139.7757],"ogawamachi":[35.6951,139.7671],
+      "awajicho":[35.6963,139.7675],"shin-ochanomizu":[35.6979,139.7656],"jimbocho":[35.6958,139.7576],"kudanshita":[35.6939,139.7513],
+      "korakuen":[35.7075,139.7514],"kasuga":[35.7088,139.7518],"hongo-sanchome":[35.7064,139.7600],"yushima":[35.7081,139.7663],
+      "oshiage":[35.7103,139.8131],"tokyo-skytree":[35.7101,139.8090],"hikifune":[35.7183,139.8167],"higashi-mukojima":[35.7244,139.8194],
+      "honjo-azumabashi":[35.7087,139.8058],"tawaramachi":[35.7102,139.7913],"inaricho":[35.7107,139.7831],"minowa":[35.7282,139.7913],
+      "minowa-bashi":[35.7280,139.7890],"iriya":[35.7209,139.7843],"kodenmacho":[35.6912,139.7794],"monzen-nakacho":[35.6720,139.7956],
+      "kiyosumi-shirakawa":[35.6823,139.7989],"morishita":[35.6878,139.7974],"toyosu":[35.6450,139.7954],"tsukishima":[35.6643,139.7890],
+      "kachidoki":[35.6588,139.7773],"shiodome":[35.6623,139.7596],"daimon":[35.6568,139.7548],"akabanebashi":[35.6550,139.7439],
+      "mita":[35.6483,139.7483],"sengakuji":[35.6384,139.7400],"takanawadai":[35.6313,139.7339],"osaki-hirokoji":[35.6180,139.7225],
+      "hata-no-dai":[35.6047,139.7035],"shinagawa-seaside":[35.6100,139.7500],"tennozu-isle":[35.6178,139.7497],"tokyo-teleport":[35.6252,139.7797],
+      "daiba":[35.6254,139.7718],"shin-kiba":[35.6460,139.8274],"tatsumi":[35.6455,139.8109],"shiomi":[35.6588,139.8173],
+      "etchujima":[35.6664,139.8035],"kasai":[35.6638,139.8733],"nishi-kasai":[35.6644,139.8570],"urayasu":[35.6658,139.8935],
+      "minami-gyotoku":[35.6725,139.9187],"gyotoku":[35.6784,139.9317],"myoden":[35.6830,139.9458],"baraki-nakayama":[35.6923,139.9479],
+      "higashi-kaijin":[35.7000,139.9600],"keisei-tsudanuma":[35.6833,140.0158],"keisei-okubo":[35.6856,140.0480],"mimomi":[35.6850,140.0700],
+      "yachiyodai":[35.6953,140.0900],"katsutadai":[35.7144,140.1247],"keisei-sakura":[35.7294,140.2020],"shisui":[35.7322,140.2700],
+      "yukarigaoka":[35.7219,140.1560],"keisei-usui":[35.7150,140.1710],"kozunomori":[35.7533,140.2810],"higashi-narita":[35.7650,140.3800],
+      "keisei-sekiya":[35.7427,139.8122],"ushida":[35.7445,139.8117],"horikirishobuen":[35.7419,139.8177],"kanegafuchi":[35.7378,139.8197],
+      "kameido":[35.6976,139.8260],"hirai":[35.7062,139.8430],"shin-koiwa":[35.7159,139.8582],"koiwa":[35.7259,139.8828],
+      "keisei-yawata":[35.7220,139.9260],"keisei-nakayama":[35.7153,139.9470],"shimosa-nakayama":[35.7139,139.9434],"higashi-funabashi":[35.7017,139.9553],
+      "nerima":[35.7375,139.6535],"shakujii-koen":[35.7437,139.6053],"kami-shakujii":[35.7261,139.5890],"nakai":[35.7099,139.6880],
+      "saginomiya":[35.7228,139.6377],"kodaira":[35.7373,139.4868],"higashi-murayama":[35.7544,139.4663],"seibu-chichibu":[35.9897,139.0817],
+      "ohanabatake":[35.9890,139.0860],"chichibu":[35.9853,139.0893],"nishi-arai":[35.7770,139.7903],"takenotsuka":[35.7953,139.7943],
+      "soka":[35.8290,139.8052],"shin-koshigaya":[35.8755,139.8023],"koshigaya":[35.8907,139.8026],"sengendai":[35.9263,139.8089],
+      "kasukabe":[35.9804,139.7526],"tobu-dobutsu-koen":[35.9978,139.7255],"hanyu":[36.1753,139.5333],"tatebayashi":[36.2453,139.5280],
+      "nodashi":[35.9469,139.8470],"shin-kamagaya":[35.7794,140.0176],"saitama-shintoshin":[35.8937,139.6333],"yono":[35.8842,139.6390],
+      "kita-urawa":[35.8720,139.6460],"minami-urawa":[35.8476,139.6690],"nishi-kawaguchi":[35.8154,139.7043],"higashi-jujo":[35.7633,139.7277],
+      "oji":[35.7528,139.7383],"kami-nakazato":[35.7457,139.7457],"akabane-iwabuchi":[35.7863,139.7227],"tetsudo-hakubutsukan":[35.9207,139.6176],
+      "uchijuku":[35.9379,139.6717],"komagawa":[35.8953,139.3300],"kita-fuchu":[35.6789,139.4714],"shin-kodaira":[35.7329,139.4703],
+      "musashi-urawa":[35.8458,139.6478],"nishi-urawa":[35.8444,139.6273],"higashi-urawa":[35.8638,139.6860],"higashi-kawaguchi":[35.8750,139.7463],
+      "minami-koshigaya":[35.8733,139.7880],"koshigaya-laketown":[35.8770,139.8550],"kichikawa":[35.8869,139.8380],"shin-misato":[35.8600,139.8670],
+      "misato":[35.8453,139.8720],"minami-nagareyama":[35.8361,139.9038],"higashi-matsudo":[35.7700,139.9430],"ichikawa-ono":[35.7470,139.9550],
+      "funabashi-hoten":[35.7250,139.9650],"hon-chiba":[35.6006,140.1219],"kamatori":[35.5625,140.1810],"toki":[35.5297,140.2080],
+      "oami":[35.5186,140.2428],"kazusa-ichinomiya":[35.3753,140.3536],"togane":[35.5597,140.1300],"naruto":[35.6033,140.4080],
+      "hamano":[35.5519,140.1253],"yawatajuku":[35.5353,140.1219],"anegasaki":[35.4797,140.0630],"sodegaura":[35.4303,139.9680],
+      "katori":[35.8977,140.4989],"itako":[35.9356,140.5497],"kashimajingu":[35.9718,140.6253],"kashima-stadium":[35.9853,140.6390],
+      "mito":[36.3706,140.4763],"katsuta":[36.3958,140.5245],"ajigaura":[36.3800,140.6080],"oarai":[36.3097,140.5700],
+      "tsuchiura":[36.0782,140.2071],"arakawaoki":[36.0628,140.1590],"ushiku":[35.9799,140.1404],"hitachino-ushiku":[35.9670,140.1680],
+      "toride":[35.8983,140.0638],"fujishiro":[35.9153,140.0900],"ryugasakishi":[35.9319,140.1828],"abiko":[35.8726,140.0003],
+      "tennodai":[35.8770,139.9830],"kita-kashiwa":[35.8413,139.9473],"shin-matsudo":[35.8260,139.9210],"mabashi":[35.7680,139.8860],
+      "ayase":[35.7621,139.8251],"kameari":[35.7667,139.8469],"kanamachi":[35.7700,139.8703],"kita-matsudo":[35.7800,139.8850],
+      "shimodate":[36.3036,139.9789],"tochigi":[36.3736,139.7300],"kanuma":[36.5580,139.7370],"imaichi":[36.7197,139.6850],
+      "hoshakuji":[36.5930,140.0150],"karasuyama":[36.6560,140.1510],"sano":[36.3169,139.5789],"isesaki":[36.3197,139.1972],
+      "shin-maebashi":[36.3789,139.0464],"annaka":[36.3230,138.9050],"yokokawa":[36.3270,138.7380],"miyahara":[35.9280,139.6050],
+      "kitamoto":[35.9806,139.5353],"okegawa":[35.9967,139.5640],"fukaya":[36.1906,139.2814],"shinmachi":[36.2853,139.1028],
+      "kuragano":[36.2967,139.0600],"kita-hachioji":[35.6670,139.3600],"higashi-fussa":[35.7520,139.3400],"hakonegasaki":[35.7720,139.3680],
+      "kaneko":[35.8070,139.3300],"ogawamachi-tj":[36.0560,139.2580],"yorii":[36.1169,139.1928],"gunma-fujioka":[36.2610,139.0760],
+      "nishi-omiya":[35.9150,139.5780],"sashioogi":[35.9270,139.5900],"minami-furuya":[35.9180,139.5200],"oku":[35.7470,139.7500],
+      "warabi":[35.8270,139.6900],"toro":[35.9320,139.6550],"higashi-omiya":[35.9500,139.6550],"shiraoka":[36.0200,139.6650],
+      "shin-shiraoka":[36.0350,139.6700],"higashi-washinomiya":[36.0950,139.6800],"nogi":[36.2300,139.7400],"mamada":[36.2650,139.7700],
+      "nishi-oi":[35.6072,139.7200],"hodogaya":[35.4458,139.5972],"higashi-totsuka":[35.4303,139.5728],"totsuka":[35.3967,139.5344],
+      "kita-kamakura":[35.3314,139.5452],"higashi-zushi":[35.2960,139.5980],"taura":[35.2880,139.6250],"kinugasa":[35.2520,139.6700],
+      "oguchi":[35.4920,139.6300],"kikuna":[35.5097,139.6303],"shin-yokohama":[35.5075,139.6174],"kamoi":[35.5097,139.5780],
+      "nakayama":[35.4897,139.5400],"nagatsuta":[35.5253,139.4953],"fuchinobe":[35.5680,139.4050],"hachioji-minamino":[35.6320,139.3310],
+      "okubo":[35.7006,139.6972],"higashi-nakano":[35.7072,139.6830],"musashisakai":[35.7022,139.5450],"higashi-koganei":[35.7014,139.5253],
+      "musashi-koganei":[35.7014,139.5064],"akishima":[35.7136,139.3603],"fussa":[35.7372,139.3272],"hamura":[35.7553,139.3119],
+      "ozaku":[35.7772,139.2972],"kabe":[35.7872,139.2800],"higashi-ome":[35.7880,139.2700],"mitake":[35.8020,139.1800],
+      "akigawa":[35.7280,139.3300],"musashi-itsukaichi":[35.7330,139.2250],"samukawa":[35.3260,139.3850],"hamakawasaki":[35.5120,139.7070],
+      "shitte":[35.5310,139.6800],"hatchonawate":[35.5250,139.6900],"kashimada":[35.5510,139.6750],"inadazutsumi":[35.6330,139.5380],
+      "bubaigawara":[35.6678,139.4675],"tsujido":[35.3370,139.4470],"ninomiya":[35.2980,139.2570],"kamonomiya":[35.2750,139.1820],
+      "shin-koyasu":[35.4870,139.6550],"ishikawacho":[35.4370,139.6430],"yamate":[35.4250,139.6500],"negishi":[35.4150,139.6350],
+      "isogo":[35.3950,139.6200],"shin-sugita":[35.3850,139.6250],"konandai":[35.3700,139.5800],"mikawashima":[35.7327,139.7729],
+      "minami-senju":[35.7349,139.7991],"shin-nihombashi":[35.6886,139.7750],"inage":[35.6374,140.0928],"nishi-chiba":[35.6225,140.1037],
+      "higashi-chiba":[35.6147,140.1250],"tsuga":[35.6197,140.1550],"yotsukaido":[35.6517,140.1675],"kioroshi":[35.8330,140.1800],
+      "kasai-rinkai":[35.6450,139.8600],"maihama":[35.6363,139.8836],"shin-urayasu":[35.6494,139.9124],"ichikawa-shiohama":[35.6680,139.9400],
+      "minami-funabashi":[35.6819,139.9930],"shin-narashino":[35.6670,140.0130],"kaihin-makuhari":[35.6486,140.0319],"kemigawahama":[35.6344,140.0600],
+      "inage-kaigan":[35.6297,140.0770],"chiba-minato":[35.6069,140.1028],"keikyu-kurihama":[35.2297,139.7028],"hinodecho":[35.4389,139.6297],
+      "kanagawa":[35.4723,139.6290],"tobe":[35.4600,139.6230],"keio-tama-center":[35.6253,139.4247],"odakyu-tama-center":[35.6253,139.4247],
+      "tama":[35.6269,139.4228],"minami-shinjuku":[35.6837,139.6960],"shonandai":[35.3964,139.4668],"yamato":[35.4698,139.4614],
+      "chuo-rinkan":[35.5133,139.4437],"minami-machida":[35.5117,139.4478],"tsuruma":[35.4960,139.4510],"sagamiono":[35.5777,139.3938],
+      "sobudai-mae":[35.5000,139.4200],"odawara-machida":[35.5419,139.4457]
+    };
     /* 駅辞書その1（JR東日本）： "id=駅名=かな" を ; 連結 */
     const STN1 = [
       "tokyo=東京=とうきょう;kanda=神田=かんだ;akihabara=秋葉原=あきはばら;okachimachi=御徒町=おかちまち;ueno=上野=うえの;uguisudani=鶯谷=うぐいすだに;nippori=日暮里=にっぽり;nishi-nippori=西日暮里=にしにっぽり;tabata=田端=たばた;komagome=駒込=こまごめ;sugamo=巣鴨=すがも;otsuka=大塚=おおつか;ikebukuro=池袋=いけぶくろ;mejiro=目白=めじろ;takadanobaba=高田馬場=たかだのばば;shin-okubo=新大久保=しんおおくぼ;shinjuku=新宿=しんじゅく;yoyogi=代々木=よよぎ;harajuku=原宿=はらじゅく;shibuya=渋谷=しぶや;ebisu=恵比寿=えびす;meguro=目黒=めぐろ;gotanda=五反田=ごたんだ;osaki=大崎=おおさき;shinagawa=品川=しながわ;tamachi=田町=たまち;hamamatsucho=浜松町=はままつちょう;shimbashi=新橋=しんばし;yurakucho=有楽町=ゆうらくちょう;ochanomizu=御茶ノ水=おちゃのみず;yotsuya=四ツ谷=よつや;nakano=中野=なかの;koenji=高円寺=こうえんじ;asagaya=阿佐ヶ谷=あさがや;ogikubo=荻窪=おぎくぼ;nishi-ogikubo=西荻窪=にしおぎくぼ;kichijoji=吉祥寺=きちじょうじ;mitaka=三鷹=みたか;musashisakai=武蔵境=むさしさかい;higashi-koganei=東小金井=ひがしこがねい;musashi-koganei=武蔵小金井=むさしこがねい;kokubunji=国分寺=こくぶんじ;nishi-kokubunji=西国分寺=にしこくぶんじ;kunitachi=国立=くにたち;tachikawa=立川=たちかわ",
@@ -1034,12 +1345,17 @@
     }
     const SAMPLE_DATA = (() => {
       const jr = OPS.jr;
+      const stations = buildStations();
+      for (const [cid, c] of Object.entries(COORDS)){
+        if (stations[cid]){ stations[cid].lat = c[0]; stations[cid].lng = c[1]; }
+      }
       return {
-        meta: { name:"関東エリア路線網", version:"2.1.0", source:"builtin-kanto",
-                note:"関東1都6県のJR・地下鉄・大手私鉄・地方私鉄・モノレール等を収録したデータ。駅間距離・所要時間は概算、運賃・定期代は各社の公表運賃表に基づく近似値です。実際の運賃・時刻は各事業者の案内で確認してください。",
+        meta: { name:"関東エリア路線網", version:"2.2.0", source:"builtin-kanto",
+                note:"関東1都6県のJR・地下鉄・大手私鉄・地方私鉄・モノレール等を収録したデータ。駅間距離・所要時間は概算、運賃・定期代は各社の公表運賃表に基づく近似値です。駅間徒歩連絡と駅座標（GPS案内用）も収録しています。実際の運賃・時刻は各事業者の案内で確認してください。",
                 notCovered: NOT_COVERED },
-        stations: buildStations(),
+        stations,
         lines: buildLines(),
+        walkLinks: WALK_LINKS.map(w => ({ a:w[0], b:w[1], minutes:w[2], meters:w[3], note:w[4]||"" })),
         operators: OPS,
         discounts: DISCOUNTS,
         specialFares: SPECIAL_FARES,
@@ -1053,9 +1369,12 @@
       meta: { name:"マイオリジナル路線網", version:"0.1.0", source:"template",
               note:"テンプレート。駅と路線を書き換えて読み込んでください。" },
       stations: {
-        alpha:{name:"アルファ",kana:"あるふぁ"}, beta:{name:"ベータ",kana:"べーた"},
-        gamma:{name:"ガンマ",kana:"がんま"}, delta:{name:"デルタ",kana:"でるた"}
+        alpha:{name:"アルファ",kana:"あるふぁ",lat:35.6800,lng:139.7600}, beta:{name:"ベータ",kana:"べーた",lat:35.6850,lng:139.7700},
+        gamma:{name:"ガンマ",kana:"がんま",lat:35.6900,lng:139.7800}, delta:{name:"デルタ",kana:"でるた",lat:35.6950,lng:139.7900}
       },
+      walkLinks: [
+        { a:"beta", b:"gamma", minutes:6, meters:450, note:"駅前広場を横切る徒歩連絡の例" }
+      ],
       operators: {
         demo:{ name:"サンプル鉄道", color:"#0071e3", date:"2025-04-01", src:"テンプレート用サンプル運賃表",
           table:[[3,150,160],[6,180,190],[10,210,220],[9999,300,310]],
@@ -1082,7 +1401,10 @@
       let graph = new Map();
       let edgeMap = new Map();
       let lineById = new Map();
+      let walkList = [];
       const jrBasisCache = new Map();
+      const coordCache = new Map();
+      let guidance = null;
 
       const pairKey = (a,b) => a < b ? a+"|"+b : b+"|"+a;
       const round1 = n => Math.round(n*10)/10;
@@ -1109,7 +1431,9 @@
       function rebuild(){
         ensureOperators();
         jrBasisCache.clear();
-        graph = new Map(); edgeMap = new Map(); lineById = new Map();
+        coordCache.clear();
+        guidance = null;
+        graph = new Map(); edgeMap = new Map(); lineById = new Map(); walkList = [];
         for (const id of Object.keys(DB.stations)) graph.set(id, []);
         for (const line of DB.lines){
           lineById.set(line.id, line);
@@ -1128,6 +1452,19 @@
             edgeMap.get(k).push({ lineId:line.id, km, minutes });
           }
         }
+        /* 駅間徒歩連絡をグラフの辺として登録（lineId "__walk"、運賃計算からは除外） */
+        if (!Array.isArray(DB.walkLinks)) DB.walkLinks = [];
+        for (const w of DB.walkLinks){
+          if (!w || !DB.stations[w.a] || !DB.stations[w.b] || w.a === w.b) continue;
+          const minutes = +w.minutes || 5, meters = +w.meters || Math.round(minutes * 80);
+          const km = round1(meters / 1000);
+          walkList.push({ a:w.a, b:w.b, minutes, meters, note:w.note || "" });
+          graph.get(w.a).push({ to:w.b, lineId:"__walk", km, minutes });
+          graph.get(w.b).push({ to:w.a, lineId:"__walk", km, minutes });
+          const k = pairKey(w.a, w.b);
+          if (!edgeMap.has(k)) edgeMap.set(k, []);
+          edgeMap.get(k).push({ lineId:"__walk", km, minutes, walk:true, meters });
+        }
       }
 
       function setDataset(data){ DB = data; rebuild(); }
@@ -1135,7 +1472,8 @@
       function getDatasetInfo(){
         return { name: DB.meta.name, version: DB.meta.version, source: DB.meta.source, note: DB.meta.note,
                  stations: Object.keys(DB.stations).length, lines: DB.lines.length,
-                 segments: edgeMap.size, operators: Object.keys(DB.operators||{}).length };
+                 segments: edgeMap.size, operators: Object.keys(DB.operators||{}).length,
+                 walkLinks: walkList.length };
       }
       function getCoverage(){
         const stByOp = {};
@@ -1151,7 +1489,8 @@
         }
         ops.sort((a,b) => b.lines - a.lines);
         return { operators: ops, notCovered: (DB.meta && DB.meta.notCovered) || [],
-                 stations: Object.keys(DB.stations).length, lines: DB.lines.length };
+                 stations: Object.keys(DB.stations).length, lines: DB.lines.length,
+                 walkLinks: walkList.map(w => ({ a:w.a, b:w.b, minutes:w.minutes, meters:w.meters, note:w.note })) };
       }
 
       /* --- 駅検索 --- */
@@ -1219,16 +1558,20 @@
       function fareBreakdown(route, opts){
         opts = opts || {};
         const groups = [];
+        let afterWalk = false;
         for (const leg of route.legs){
+          /* 徒歩連絡は運賃に含めない。徒歩を挟んだ同事業者の区間は通算せず分割する */
+          if (leg.walk){ afterWalk = true; continue; }
           const op = opOf(leg.lineId);
           const last = groups[groups.length-1];
-          if (last && last.op === op){
+          if (last && last.op === op && !afterWalk){
             last.km = round1(last.km + leg.km); last.to = leg.stations[leg.stations.length-1];
             last.lines.push(leg.lineId);
           } else {
             groups.push({ op, opName: opInfo(op).name, from: leg.stations[0], to: leg.stations[leg.stations.length-1],
                           km: leg.km, lines:[leg.lineId] });
           }
+          afterWalk = false;
         }
         let total = 0;
         for (const g of groups){
@@ -1266,7 +1609,7 @@
       function calculateFare(km, opId, opts){ return segFare(opId || "jr", km, opts); }
 
       /* --- 経路探索（ダイクストラ＋二分ヒープ） --- */
-      function dijkstra(src, dst, costKey, bannedNodes, bannedEdges, opFilter){
+      function dijkstra(src, dst, costKey, bannedNodes, bannedEdges, opFilter, wopts){
         if (!graph.has(src) || !graph.has(dst)) return null;
         const penalty = costKey === "minutes" ? 3 : costKey === "kmT" ? 3 : 0.001;
         const edgeCost = e => costKey === "minutes" ? e.minutes : e.km;
@@ -1286,6 +1629,11 @@
           if (u === dst){ goalKey = uk; break; }
           for (const e of (graph.get(u)||[])){
             if (opFilter && opOf(e.lineId) !== opFilter) continue;
+            if (e.lineId === "__walk"){
+              if (opFilter) continue;
+              if (!wopts || !wopts.walk) continue;
+              if (wopts.max != null && e.minutes > wopts.max) continue;
+            }
             if (bannedNodes && bannedNodes.has(e.to)) continue;
             if (bannedEdges && bannedEdges.has(u+">"+e.to)) continue;
             const nd = d + edgeCost(e) + (lineIn && e.lineId !== lineIn ? penalty : 0);
@@ -1315,20 +1663,27 @@
         const legs = [];
         for (let i=0;i<path.length-1;i++){
           const opts = edgeMap.get(pairKey(path[i], path[i+1])) || [];
-          let chosen = opts.find(o => o.lineId === linesUsed[i]) || opts[0];
+          let chosen = opts.find(o => o.lineId === linesUsed[i]) || opts.find(o => !o.walk) || opts[0];
           if (!chosen) return null;
           km += chosen.km; minutes += chosen.minutes;
           const last = legs[legs.length-1];
           if (last && last.lineId === chosen.lineId){
             last.stations.push(path[i+1]); last.km += chosen.km; last.minutes += chosen.minutes;
+            if (chosen.walk) last.meters = (last.meters || 0) + (chosen.meters || Math.round(chosen.km * 1000));
+          } else if (chosen.walk){
+            legs.push({ lineId:"__walk", walk:true, stations:[path[i], path[i+1]], km:chosen.km, minutes:chosen.minutes,
+                        meters: chosen.meters || Math.round(chosen.km * 1000) });
           } else {
             legs.push({ lineId:chosen.lineId, stations:[path[i], path[i+1]], km:chosen.km, minutes:chosen.minutes });
           }
         }
         km = round1(km);
-        minutes += Math.max(0, legs.length - 1) * 3;
+        const railLegs = legs.filter(l => !l.walk).length;
+        const transfers = Math.max(0, railLegs - 1);
+        minutes += transfers * 3;
         return { from:path[0], to:path[path.length-1], stations:path.slice(), legs,
-                 totalKm:km, totalMinutes:minutes, transfers:Math.max(0, legs.length-1), fare:0 };
+                 totalKm:km, totalMinutes:minutes, transfers,
+                 walkCount: legs.length - railLegs, fare:0 };
       }
 
       function pathFromNodes(path){
@@ -1337,29 +1692,82 @@
         for (let i=0;i<path.length-1;i++){
           const opts = edgeMap.get(pairKey(path[i], path[i+1])) || [];
           const cont = prevLine && opts.find(o => o.lineId === prevLine);
-          const chosen = cont || opts[0];
+          const chosen = cont || opts.find(o => !o.walk) || opts[0];
           if (!chosen) return null;
           linesUsed.push(chosen.lineId); prevLine = chosen.lineId;
         }
         return buildRoute(path, linesUsed);
       }
 
+      /* 区間ごとの候補経路を連結し、同一路線のレッグは経由駅をまたいでも結合する
+         （経由駅で降りずに通過する場合は乗換に数えない） */
+      function combineSegments(segRoutes, vias){
+        const stations = [], legs = [];
+        for (const r of segRoutes){
+          for (const sid of (stations.length ? r.stations.slice(1) : r.stations)) stations.push(sid);
+          for (const leg of r.legs){
+            const last = legs[legs.length-1];
+            if (last && !last.walk && !leg.walk && last.lineId === leg.lineId){
+              last.stations = last.stations.concat(leg.stations.slice(1));
+              last.km = round1(last.km + leg.km); last.minutes += leg.minutes;
+            } else {
+              legs.push({ lineId:leg.lineId, walk:!!leg.walk, stations:leg.stations.slice(), km:leg.km,
+                          minutes:leg.minutes, meters:leg.meters });
+            }
+          }
+        }
+        const railLegs = legs.filter(l => !l.walk).length;
+        const transfers = Math.max(0, railLegs - 1);
+        const totalKm = round1(legs.reduce((s,l) => s + l.km, 0));
+        const totalMinutes = legs.reduce((s,l) => s + l.minutes, 0) + transfers * 3;
+        return { from:stations[0], to:stations[stations.length-1], stations, legs,
+                 totalKm, totalMinutes, transfers, walkCount: legs.length - railLegs,
+                 vias: vias.slice(), fare:0 };
+      }
+
       function findRoutes(fromId, toId, options){
         options = options || {};
         if (fromId === toId) return { error:"出発駅と到着駅が同じです" };
         if (!graph.has(fromId) || !graph.has(toId)) return { error:"駅が見つかりません" };
-        const byTime = dijkstra(fromId, toId, "minutes");
-        if (!byTime) return { error:"経路が見つかりませんでした" };
-        const byKm = dijkstra(fromId, toId, "km");
-        const byKmT = dijkstra(fromId, toId, "kmT");
+        const wopts = { walk: options.walk !== false,
+                        max: options.walkMaxMinutes != null ? options.walkMaxMinutes : 15 };
+        const vias = [];
+        for (const v of (options.vias || [])){
+          if (!v || v === fromId || v === toId || !graph.has(v)) continue;
+          if (vias[vias.length-1] !== v) vias.push(v);
+        }
         const list = [];
         const seen = new Set();
-        for (const r of [byTime, byKm, byKmT]){
-          if (!r) continue;
-          const key = r.stations.join(">");
-          if (!seen.has(key)){ seen.add(key); list.push(r); }
+        if (!vias.length){
+          const byTime = dijkstra(fromId, toId, "minutes", null, null, null, wopts);
+          if (!byTime) return { error:"経路が見つかりませんでした" };
+          const byKm = dijkstra(fromId, toId, "km", null, null, null, wopts);
+          const byKmT = dijkstra(fromId, toId, "kmT", null, null, null, wopts);
+          for (const r of [byTime, byKm, byKmT]){
+            if (!r) continue;
+            const key = r.stations.join(">");
+            if (!seen.has(key)){ seen.add(key); r.vias = []; list.push(r); }
+          }
+        } else {
+          /* 経由駅を順序どおりすべて通る：区間ごとに候補を作り連結する */
+          const points = [fromId].concat(vias, [toId]);
+          const variants = { time:[], km:[], kmT:[] };
+          for (let s=0;s<points.length-1;s++){
+            variants.time.push(dijkstra(points[s], points[s+1], "minutes", null, null, null, wopts));
+            variants.km.push(dijkstra(points[s], points[s+1], "km", null, null, null, wopts));
+            variants.kmT.push(dijkstra(points[s], points[s+1], "kmT", null, null, null, wopts));
+          }
+          for (const key of ["time","km","kmT"]){
+            if (variants[key].some(r => !r)) return { error:"経由駅を含む経路が見つかりませんでした" };
+          }
+          for (const key of ["time","km","kmT"]){
+            const combined = combineSegments(variants[key], vias);
+            const sig = combined.stations.join(">");
+            if (!seen.has(sig)){ seen.add(sig); list.push(combined); }
+          }
         }
-        /* 各候補とも、その経路自身の legs から事業者別内訳を計算し、合計をその経路の運賃とする */
+        /* 各候補とも、その経路自身の legs から事業者別内訳を計算し、合計をその経路の運賃とする。
+           経由指定でも同一事業者の連続区間は通算し、不当に分割しない */
         const fareOpts = { type: options.fareType || "ic", child: !!options.child };
         for (const r of list){
           r.breakdown = fareBreakdown(r, fareOpts);
@@ -1375,7 +1783,8 @@
           sort === "fare" ? (a.fare - b.fare || a.totalMinutes - b.totalMinutes) :
           sort === "transfer" ? (a.transfers - b.transfers || a.totalMinutes - b.totalMinutes) :
           (a.totalMinutes - b.totalMinutes || a.fare - b.fare));
-        return { routes:list, shortestKm: base.totalKm, shortestFare: bd.total, fareBreakdown: bd };
+        return { routes:list, shortestKm: base.totalKm, shortestFare: bd.total, fareBreakdown: bd,
+                 vias: vias.slice() };
       }
 
       /* --- 大回り：JR線内のみで Yen の K 最短単純路 → 長い順に候補化 --- */
@@ -1420,6 +1829,14 @@
       function findDetourRoutes(fromId, toId, options){
         options = options || {};
         if (fromId === toId) return { error:"出発駅と到着駅が同じです" };
+        /* 経由駅指定時は一筆書き探索の対象外：経由駅を通る通常経路を返す */
+        if (options.vias && options.vias.length){
+          const res = findRoutes(fromId, toId, { vias: options.vias, walk: options.walk, walkMaxMinutes: options.walkMaxMinutes });
+          if (res.error) return res;
+          return { normal: res.routes[0], shortestKm: res.shortestKm, shortestFare: res.shortestFare,
+                   detours: [], vias: res.vias,
+                   note:"経由駅が指定されているため、大回り探索（JR線内の一筆書き探索）は行わず、経由駅を通る通常経路を表示しています" };
+        }
         const base = findRoutes(fromId, toId, {});
         if (base.error) return base;
         const shortestKm = base.shortestKm, shortestFare = base.shortestFare;
@@ -1497,13 +1914,13 @@
         const passEdges = new Set();
         for (let i=0;i<passRoute.stations.length-1;i++) passEdges.add(pairKey(passRoute.stations[i], passRoute.stations[i+1]));
         function deductFor(r){
-          const segOp = [], segKm = [];
+          const segOp = [], segKm = [], segFree = [];
           for (const leg of r.legs){
             const op = opOf(leg.lineId);
             for (let i=0;i<leg.stations.length-1;i++){
               const o = edgeMap.get(pairKey(leg.stations[i], leg.stations[i+1])) || [];
               const e = o.find(x => x.lineId === leg.lineId) || o[0];
-              segOp.push(op); segKm.push(e ? e.km : 0);
+              segOp.push(op); segKm.push(e ? e.km : 0); segFree.push(!!leg.walk);
             }
           }
           const coveredIdx = [];
@@ -1516,7 +1933,7 @@
           let run = 0, runOp = null;
           const flush = () => { if (run > 0 && runOp){ chunks.push({ km: round1(run), op: runOp, opName: opInfo(runOp).name, fare: segFare(runOp, round1(run), { type:"ic" }) }); } run = 0; runOp = null; };
           for (let i=0;i<segKm.length;i++){
-            const covered = passEdges.has(pairKey(r.stations[i], r.stations[i+1]));
+            const covered = segFree[i] || passEdges.has(pairKey(r.stations[i], r.stations[i+1]));
             if (covered){ flush(); continue; }
             if (runOp !== null && segOp[i] !== runOp) flush();
             runOp = segOp[i]; run += segKm[i];
@@ -1585,7 +2002,7 @@
       }
       function parseCSV(text){
         const data = { meta:{ name:"インポートデータ(CSV)", version:"-", source:"import-csv", note:"CSVから読み込んだデータ" },
-                       stations:{}, lines:[], operators:{}, discounts:[], specialFares:[],
+                       stations:{}, lines:[], operators:{}, discounts:[], specialFares:[], walkLinks:[],
                        fareTable:[], passTable:[], passRules:{ monthsFactor:{ "1":1, "3":2.85, "6":5.42 } } };
         let section = null; const lineStops = new Map();
         const opTables = new Map(), opPass = new Map();
@@ -1596,7 +2013,14 @@
           if (sec){ section = sec[1].toLowerCase(); continue; }
           const cells = splitCSVLine(line);
           if (cells[0] === "id" || cells[0] === "line" || cells[0] === "maxKm" || cells[0] === "operator") continue;
-          if (section === "stations" && cells.length >= 2) data.stations[cells[0]] = { name:cells[1], kana:cells[2]||"" };
+          if (section === "stations" && cells.length >= 2){
+            data.stations[cells[0]] = { name:cells[1], kana:cells[2]||"" };
+            if (cells[3] && cells[4] && !isNaN(+cells[3]) && !isNaN(+cells[4])){ data.stations[cells[0]].lat = +cells[3]; data.stations[cells[0]].lng = +cells[4]; }
+          }
+          else if (section === "walklinks" && cells.length >= 4){
+            if (!(cells[0] === "a" && cells[1] === "b" && cells[2] === "minutes"))
+              data.walkLinks.push({ a:cells[0], b:cells[1], minutes:+cells[2]||5, meters:+cells[3]||0, note:cells[4]||"" });
+          }
           else if (section === "lines" && cells.length >= 3){
             data.lines.push({ id:cells[0], name:cells[1], color:cells[2]||"#0071e3", loop:cells[3] === "1" || cells[3] === "true", op:cells[4]||"", stops:[] });
           }
@@ -1638,12 +2062,19 @@
         if (doc.querySelector("parsererror")) throw new Error("XMLの解析に失敗しました");
         const root = doc.querySelector("glasstransit") || doc.documentElement;
         const data = { meta:{ name:"インポートデータ(XML)", version:"-", source:"import-xml", note:"XMLから読み込んだデータ" },
-                       stations:{}, lines:[], operators:{}, discounts:[], specialFares:[],
+                       stations:{}, lines:[], operators:{}, discounts:[], specialFares:[], walkLinks:[],
                        fareTable:[], passTable:[], passRules:{ monthsFactor:{ "1":1, "3":2.85, "6":5.42 } } };
         const metaEl = root.querySelector("meta");
         if (metaEl){ data.meta.name = metaEl.getAttribute("name") || data.meta.name; data.meta.version = metaEl.getAttribute("version") || "-"; }
         root.querySelectorAll("stations > station").forEach(el => {
-          data.stations[el.getAttribute("id")] = { name:el.getAttribute("name")||"", kana:el.getAttribute("kana")||"" };
+          const st = { name:el.getAttribute("name")||"", kana:el.getAttribute("kana")||"" };
+          const la = parseFloat(el.getAttribute("lat")), ln = parseFloat(el.getAttribute("lng"));
+          if (!isNaN(la) && !isNaN(ln)){ st.lat = la; st.lng = ln; }
+          data.stations[el.getAttribute("id")] = st;
+        });
+        root.querySelectorAll("walkLinks > link").forEach(el => {
+          data.walkLinks.push({ a:el.getAttribute("a"), b:el.getAttribute("b"),
+            minutes:+el.getAttribute("minutes")||5, meters:+el.getAttribute("meters")||0, note:el.getAttribute("note")||"" });
         });
         root.querySelectorAll("operators > operator").forEach(el => {
           const op = { name:el.getAttribute("name")||el.getAttribute("id"), color:"#888888", date:el.getAttribute("date")||"-",
@@ -1683,6 +2114,7 @@
           for (const s of line.stops) if (!d.stations[s[0]]) throw new Error("路線「"+(line.name||line.id)+"」に未定義の駅「"+s[0]+"」があります");
         }
         d.meta = Object.assign({ name:"インポートデータ", version:"-", source:"import", note:"" }, d.meta||{});
+        if (!Array.isArray(d.walkLinks)) d.walkLinks = [];
         d.passRules = d.passRules || { monthsFactor:{ "1":1, "3":2.85, "6":5.42 } };
         d.fareTable.sort((a,b) => a.maxKm - b.maxKm);
         d.passTable.sort((a,b) => a.maxKm - b.maxKm);
@@ -1693,8 +2125,8 @@
         return toCSV(DB);
       }
       function toCSV(d){
-        const out = ["# GlassTransit CSV v2", "[stations]", "id,name,kana"];
-        for (const [id,s] of Object.entries(d.stations)) out.push([id, s.name, s.kana||""].join(","));
+        const out = ["# GlassTransit CSV v2", "[stations]", "id,name,kana,lat,lng"];
+        for (const [id,s] of Object.entries(d.stations)) out.push([id, s.name, s.kana||"", s.lat != null ? s.lat : "", s.lng != null ? s.lng : ""].join(","));
         out.push("", "[operators]", "id,name,date,src");
         for (const [id,o] of Object.entries(d.operators||{})) out.push([id, o.name, o.date||"", (o.src||"").replace(/,/g,"、")].join(","));
         out.push("", "[lines]", "id,name,color,loop,operator");
@@ -1717,6 +2149,8 @@
         out.push("", "[pass]", "operator,maxKm,commuter,student");
         for (const [id,o] of Object.entries(d.operators||{}))
           if (o.pass && o.pass.table) for (const r of o.pass.table) out.push([id, r[0], r[1], r[2]].join(","));
+        out.push("", "[walklinks]", "a,b,minutes,meters,note");
+        for (const w of (d.walkLinks||[])) out.push([w.a, w.b, w.minutes, w.meters, (w.note||"").replace(/,/g,"、")].join(","));
         return out.join("\n");
       }
       function escXML(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
@@ -1724,7 +2158,8 @@
         const out = ['<?xml version="1.0" encoding="UTF-8"?>', "<glasstransit>",
           '  <meta name="'+escXML(d.meta.name)+'" version="'+escXML(d.meta.version)+'"/>', "  <stations>"];
         for (const [id,s] of Object.entries(d.stations))
-          out.push('    <station id="'+escXML(id)+'" name="'+escXML(s.name)+'" kana="'+escXML(s.kana||"")+'"/>');
+          out.push('    <station id="'+escXML(id)+'" name="'+escXML(s.name)+'" kana="'+escXML(s.kana||"")+'"' +
+            (s.lat != null && s.lng != null ? ' lat="'+s.lat+'" lng="'+s.lng+'"' : "") + '/>');
         out.push("  </stations>", "  <operators>");
         for (const [id,o] of Object.entries(d.operators||{})){
           out.push('    <operator id="'+escXML(id)+'" name="'+escXML(o.name||id)+'" date="'+escXML(o.date||"")+'" src="'+escXML(o.src||"")+'">');
@@ -1738,13 +2173,200 @@
           for (const s of l.stops) out.push('      <stop station="'+escXML(s[0])+'" km="'+s[1]+'" minutes="'+s[2]+'"/>');
           out.push("    </line>");
         }
-        out.push("  </lines>", "</glasstransit>");
+        out.push("  </lines>", "  <walkLinks>");
+        for (const w of (d.walkLinks||[]))
+          out.push('    <link a="'+escXML(w.a)+'" b="'+escXML(w.b)+'" minutes="'+w.minutes+'" meters="'+w.meters+'" note="'+escXML(w.note||"")+'"/>');
+        out.push("  </walkLinks>", "</glasstransit>");
         return out.join("\n");
       }
 
+      /* --- 駅座標（GPS案内用）：同梱座標→路線上の前後駅から補間（推定） --- */
+      function rawCoord(id){
+        const st = DB.stations[id];
+        return (st && typeof st.lat === "number" && typeof st.lng === "number") ? { lat:st.lat, lng:st.lng } : null;
+      }
+      function getStationCoord(id){
+        if (coordCache.has(id)) return coordCache.get(id);
+        let res = null;
+        const raw = rawCoord(id);
+        if (raw) res = { lat:raw.lat, lng:raw.lng, estimated:false };
+        else {
+          for (const line of DB.lines){
+            const idx = line.stops.findIndex(s => s[0] === id);
+            if (idx < 0) continue;
+            const cum = [0];
+            for (let i=1;i<line.stops.length;i++) cum[i] = cum[i-1] + (+line.stops[i-1][1] || 0);
+            let pi = -1, ni = -1;
+            for (let i=idx-1;i>=0;i--) if (rawCoord(line.stops[i][0])){ pi = i; break; }
+            for (let i=idx+1;i<line.stops.length;i++) if (rawCoord(line.stops[i][0])){ ni = i; break; }
+            if (pi >= 0 && ni >= 0){
+              const a = rawCoord(line.stops[pi][0]), b = rawCoord(line.stops[ni][0]);
+              const span = (cum[ni] - cum[pi]) || 1;
+              const f = Math.min(1, Math.max(0, (cum[idx] - cum[pi]) / span));
+              res = { lat: a.lat + (b.lat - a.lat) * f, lng: a.lng + (b.lng - a.lng) * f, estimated:true };
+              break;
+            }
+            if (pi >= 0 || ni >= 0){
+              const c = rawCoord(line.stops[pi >= 0 ? pi : ni][0]);
+              res = { lat:c.lat, lng:c.lng, estimated:true };
+              break;
+            }
+          }
+        }
+        coordCache.set(id, res);
+        return res;
+      }
+      function haversineM(lat1, lng1, lat2, lng2){
+        const R = 6371000, rad = Math.PI / 180;
+        const dLa = (lat2 - lat1) * rad, dLn = (lng2 - lng1) * rad;
+        const a = Math.sin(dLa/2) * Math.sin(dLa/2) + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLn/2) * Math.sin(dLn/2);
+        return 2 * R * Math.asin(Math.min(1, Math.sqrt(a)));
+      }
+      function nearestStation(lat, lng, limit){
+        limit = limit || 5;
+        const out = [];
+        for (const id of Object.keys(DB.stations)){
+          const c = getStationCoord(id);
+          if (!c) continue;
+          out.push({ id, name: DB.stations[id].name, distanceM: Math.round(haversineM(lat, lng, c.lat, c.lng)), estimated: c.estimated });
+        }
+        out.sort((a,b) => a.distanceM - b.distanceM);
+        return out.slice(0, limit);
+      }
+
+      /* --- GPS案内セッション（端末内のみで完結。位置情報は外部送信しない） --- */
+      function guidanceStatus(){
+        if (!guidance) return { active:false };
+        const stops = guidance.stops;
+        const cur = guidance.current;
+        const nextTarget = stops.find(s => s.idx > cur && s.target) || null;
+        const nextStop = stops[cur + 1] || null;
+        let walkInfo = null;
+        const legIdx = cur < stops.length - 1 ? stops[cur].legIndex : -1;
+        if (legIdx >= 0 && guidance.routeLegs[legIdx] && guidance.routeLegs[legIdx].walk){
+          const leg = guidance.routeLegs[legIdx];
+          const endStop = stops[leg.endStationIdx];
+          walkInfo = { toStation: endStop ? endStop.id : null, toName: endStop ? endStop.name : "",
+                       minutes: leg.minutes, meters: leg.meters || 0,
+                       lat: endStop ? endStop.lat : null, lng: endStop ? endStop.lng : null };
+        }
+        return { active:true, finished: guidance.finished,
+                 from: guidance.fromId, to: guidance.toId, vias: guidance.vias.slice(),
+                 currentIndex: cur, totalStops: stops.length,
+                 stops: stops.map(s => ({ idx:s.idx, id:s.id, name:s.name, kind:s.kind, via:s.via,
+                    target:s.target, estimated:s.estimated, lat:s.lat, lng:s.lng,
+                    state: s.idx < cur ? "passed" : s.idx === cur ? "current" : s.idx === cur + 1 ? "next" : "future" })),
+                 nextStop: nextStop ? { id:nextStop.id, name:nextStop.name, kind:nextStop.kind } : null,
+                 nextTarget: nextTarget ? { id:nextTarget.id, name:nextTarget.name, kind:nextTarget.kind, stopsAway: nextTarget.idx - cur } : null,
+                 remainingStops: stops.length - 1 - cur,
+                 remainingKm: round1(Math.max(0, guidance.totalKm - (stops[cur] ? stops[cur].cumKm : 0))),
+                 totalKm: guidance.totalKm, walkInfo,
+                 pos: guidance.pos ? { lat:guidance.pos.lat, lng:guidance.pos.lng } : null };
+      }
+      function fireArrive(events, stop){
+        if (guidance.arrived.has(stop.idx)) return;
+        guidance.arrived.add(stop.idx);
+        events.push({ type: stop.kind === "alight" ? "arrive-final" : "arrive", stop:{ idx:stop.idx, id:stop.id, name:stop.name, kind:stop.kind } });
+      }
+      function startGuidance(route, options){
+        options = options || {};
+        if (!route || !Array.isArray(route.stations) || route.stations.length < 2) return { error:"案内できる経路がありません" };
+        const viaSet = new Set(route.vias || []);
+        const stops = [];
+        const cumByIdx = [0];
+        let cumKm = 0;
+        for (const leg of route.legs){
+          for (let i=1;i<leg.stations.length;i++){
+            const o = edgeMap.get(pairKey(leg.stations[i-1], leg.stations[i])) || [];
+            const e = o.find(x => x.lineId === leg.lineId) || o[0];
+            cumKm = round1(cumKm + (e ? e.km : 0));
+            cumByIdx.push(cumKm);
+          }
+        }
+        route.stations.forEach((sid, i) => {
+          const c = getStationCoord(sid);
+          stops.push({ idx:i, id:sid, name:(DB.stations[sid] || {}).name || sid,
+                       lat: c ? c.lat : null, lng: c ? c.lng : null, estimated: c ? c.estimated : true,
+                       cumKm: cumByIdx[i] || 0, kind:"pass", via: viaSet.has(sid), target:false, legIndex:-1 });
+        });
+        /* レッグ境界から種別（乗換／徒歩開始）と所属レッグを付ける */
+        const routeLegs = [];
+        let sIdx = 0;
+        route.legs.forEach((leg, li) => {
+          const endIdx = sIdx + leg.stations.length - 1;
+          routeLegs.push({ walk:!!leg.walk, minutes:leg.minutes, meters:leg.meters || Math.round(leg.km * 1000), endStationIdx:endIdx });
+          for (let k=sIdx;k<endIdx;k++) stops[k].legIndex = li;
+          if (li > 0) stops[sIdx].kind = leg.walk ? "walk-start" : "transfer";
+          sIdx = endIdx;
+        });
+        stops[0].kind = "board";
+        stops[stops.length-1].kind = "alight";
+        for (const s of stops){
+          if (s.kind === "pass" && s.via) s.kind = "via";
+          s.target = s.kind === "transfer" || s.kind === "walk-start" || s.kind === "via" || s.kind === "alight";
+        }
+        guidance = { stops, routeLegs, current:0, finished:false,
+                     fromId: route.from, toId: route.to, vias:(route.vias || []).slice(),
+                     totalKm: route.totalKm || cumKm,
+                     notified:new Set(), arrived:new Set(), pos:null,
+                     opts:{ stationsBefore: options.stationsBefore || 2, meters: options.meters || 500 } };
+        return guidanceStatus();
+      }
+      function setGuidanceOptions(options){
+        if (!guidance || !options) return guidanceStatus();
+        if (options.stationsBefore) guidance.opts.stationsBefore = options.stationsBefore;
+        if (options.meters) guidance.opts.meters = options.meters;
+        return guidanceStatus();
+      }
+      function guidanceUpdate(lat, lng){
+        if (!guidance) return { error:"案内は開始されていません" };
+        guidance.pos = { lat, lng };
+        const events = [];
+        const stops = guidance.stops;
+        let adv = guidance.current;
+        for (let j=guidance.current+1;j<stops.length;j++){
+          const s = stops[j];
+          if (s.lat == null) continue;
+          if (haversineM(lat, lng, s.lat, s.lng) <= 170) adv = j;
+        }
+        if (adv > guidance.current){
+          for (let k=guidance.current+1;k<=adv;k++) if (stops[k].target) fireArrive(events, stops[k]);
+          guidance.current = adv;
+          if (adv === stops.length - 1){ guidance.finished = true; events.push({ type:"finish" }); }
+        }
+        if (!guidance.finished){
+          const t = stops.find(s => s.idx > guidance.current && s.target);
+          if (t && !guidance.notified.has(t.idx)){
+            const remainStops = t.idx - guidance.current;
+            const d = t.lat != null ? haversineM(lat, lng, t.lat, t.lng) : null;
+            if (remainStops <= guidance.opts.stationsBefore || (d != null && d <= guidance.opts.meters)){
+              guidance.notified.add(t.idx);
+              events.push({ type:"approach", stop:{ idx:t.idx, id:t.id, name:t.name, kind:t.kind },
+                            remainStops, distanceM: d != null ? Math.round(d) : null });
+            }
+          }
+        }
+        return { status: guidanceStatus(), events };
+      }
+      function guidanceAdvance(){
+        if (!guidance) return { error:"案内は開始されていません" };
+        const events = [];
+        const stops = guidance.stops;
+        if (guidance.current < stops.length - 1){
+          guidance.current++;
+          const s = stops[guidance.current];
+          if (s.target) fireArrive(events, s);
+          if (guidance.current === stops.length - 1){ guidance.finished = true; events.push({ type:"finish" }); }
+        }
+        return { status: guidanceStatus(), events };
+      }
+      function stopGuidance(){ guidance = null; return { active:false }; }
+
       return { setDataset, getDataset, getDatasetInfo, getCoverage, searchStations, getStation, stationLines,
                findRoutes, findDetourRoutes, calculateFare, fareBreakdown, calculatePass, applyPassDeduction,
-               importData, exportData };
+               importData, exportData,
+               getStationCoord, nearestStation, startGuidance, guidanceStatus, guidanceUpdate, guidanceAdvance,
+               setGuidanceOptions, stopGuidance };
     })();
     /*__API_END__*/
 
@@ -1860,6 +2482,69 @@
     const segDetour = wireSeg("detourLevelSeg", "level", "2.5");
     const segPassType = wireSeg("passTypeSeg", "type", "commuter");
     const segPassMonths = wireSeg("passMonthsSeg", "months", "1");
+    const segWalk = wireSeg("walkSeg", "walk", "on");
+
+    /* ---------- 経由地リスト（追加・削除・並べ替え） ---------- */
+    let viaSeq = 0;
+    function createViaList(listId, max, onChange){
+      const listEl = $(listId);
+      const items = [];
+      function relabel(){
+        items.forEach((it, i) => {
+          it.label.textContent = "経由" + (i + 1);
+          it.up.disabled = i === 0;
+          it.down.disabled = i === items.length - 1;
+        });
+        if (onChange) onChange();
+      }
+      function swapWith(item, dir){
+        const i = items.indexOf(item), j = i + dir;
+        if (j < 0 || j >= items.length) return;
+        const a = items[i].ctl.id, b = items[j].ctl.id;
+        items[i].ctl.clear(); items[j].ctl.clear();
+        if (b) items[i].ctl.setById(b);
+        if (a) items[j].ctl.setById(a);
+        if (onChange) onChange();
+      }
+      function add(){
+        if (items.length >= max){ toast("経由地は最大" + max + "件までです"); return; }
+        viaSeq++;
+        const row = document.createElement("div");
+        row.className = "via-row";
+        row.innerHTML = '<span class="via-badge"></span>' +
+          '<div class="field"><div class="station-input"><input type="text" placeholder="経由駅を入力" autocomplete="off" id="viaIn' + viaSeq + '" /><div class="suggest" id="viaSug' + viaSeq + '"></div></div></div>' +
+          '<button type="button" class="via-btn" data-act="up" aria-label="経由地を上へ">↑</button>' +
+          '<button type="button" class="via-btn" data-act="down" aria-label="経由地を下へ">↓</button>' +
+          '<button type="button" class="via-btn" data-act="del" aria-label="経由地を削除">✕</button>';
+        listEl.appendChild(row);
+        const ctl = setupStationInput("viaIn" + viaSeq, "viaSug" + viaSeq);
+        const item = { ctl, row, label: row.querySelector(".via-badge"),
+                       up: row.querySelector('[data-act="up"]'), down: row.querySelector('[data-act="down"]') };
+        row.querySelector('[data-act="del"]').addEventListener("click", () => {
+          const i = items.indexOf(item);
+          if (i >= 0) items.splice(i, 1);
+          row.remove(); relabel();
+        });
+        item.up.addEventListener("click", () => swapWith(item, -1));
+        item.down.addEventListener("click", () => swapWith(item, 1));
+        items.push(item);
+        relabel();
+        row.querySelector("input").focus();
+      }
+      return { add,
+               ids(){ return items
+                 .filter(it => it.row.querySelector("input").value.trim())
+                 .map(it => it.ctl.resolve()).filter(Boolean); },
+               count(){ return items.length; } };
+    }
+    function updateFlowLine(){
+      const names = viaSearch.ids().map(id => stName(id));
+      $("flowLine").textContent = "出発" + names.map(n => " → 経由：" + n).join("") + " → 到着";
+    }
+    const viaSearch = createViaList("viaList", 5, updateFlowLine);
+    $("viaAddBtn").addEventListener("click", () => viaSearch.add());
+    const viaDetour = createViaList("dViaList", 3, null);
+    $("dViaAddBtn").addEventListener("click", () => viaDetour.add());
 
     /* ---------- 経路カード描画 ---------- */
     function lineInfo(lineId){
@@ -1882,24 +2567,34 @@
       html += '<div class="route-meta">' +
         '<span class="meta-chip">'+kmFmt(route.totalKm)+'</span>' +
         '<span class="meta-chip">乗換 '+route.transfers+' 回</span>' +
+        (route.walkCount ? '<span class="meta-chip">徒歩連絡 '+route.walkCount+' 回</span>' : "") +
         '<span class="meta-chip">'+route.stations.length+' 駅</span>' +
         (opts.extraMeta || "") + '</div>';
       html += '<div class="legs">';
       legs.forEach((leg, i) => {
-        const line = lineInfo(leg.lineId);
         const from = leg.stations[0], to = leg.stations[leg.stations.length-1];
-        const dark = isLightColor(line.color) ? " dark" : "";
-        html += '<div class="leg"><div class="rail"><span class="dot'+(i===0?" start":"")+'"></span><span class="bar" style="background:'+esc(line.color)+'"></span></div>' +
-          '<div class="body"><div class="st">'+esc(stName(from))+'</div>' +
-          '<span class="line-chip'+dark+'" style="background:'+esc(line.color)+'">'+esc(line.name)+'</span>' +
-          '<div class="detail">'+(leg.stations.length-1)+' 駅 ・ '+leg.minutes+' 分 ・ '+kmFmt(leg.km)+'</div></div></div>';
+        const viaBadge = (route.vias && route.vias.includes(from)) ? ' <span class="badge blue">経由</span>' : "";
+        if (leg.walk){
+          html += '<div class="leg"><div class="rail"><span class="dot walk-dot"></span><span class="bar walk-bar"></span></div>' +
+            '<div class="body"><div class="st">'+esc(stName(from))+viaBadge+'</div>' +
+            '<span class="line-chip walk-chip">徒歩 約'+leg.minutes+' 分（約'+(leg.meters || Math.round(leg.km*1000))+' m）</span>' +
+            '<div class="detail">駅間徒歩連絡です。運賃には含めません（距離・所要時間は概算）</div></div></div>';
+        } else {
+          const line = lineInfo(leg.lineId);
+          const dark = isLightColor(line.color) ? " dark" : "";
+          html += '<div class="leg"><div class="rail"><span class="dot'+(i===0?" start":"")+'"></span><span class="bar" style="background:'+esc(line.color)+'"></span></div>' +
+            '<div class="body"><div class="st">'+esc(stName(from))+viaBadge+'</div>' +
+            '<span class="line-chip'+dark+'" style="background:'+esc(line.color)+'">'+esc(line.name)+'</span>' +
+            '<div class="detail">'+(leg.stations.length-1)+' 駅 ・ '+leg.minutes+' 分 ・ '+kmFmt(leg.km)+'</div></div></div>';
+        }
         if (i === legs.length-1){
-          html += '<div class="leg"><div class="rail"><span class="dot end"></span></div><div class="body"><div class="st">'+esc(stName(to))+'</div></div></div>';
+          const toVia = (route.vias && route.vias.includes(to)) ? ' <span class="badge blue">経由</span>' : "";
+          html += '<div class="leg"><div class="rail"><span class="dot end"></span></div><div class="body"><div class="st">'+esc(stName(to))+toVia+'</div></div></div>';
         }
       });
       html += '</div>';
       html += '<details class="stations"><summary>停車駅をすべて見る（'+route.stations.length+'駅）</summary><div class="station-list">' +
-        route.stations.map(id => "<span>"+esc(stName(id))+"</span>").join("") + '</div></details>';
+        route.stations.map(id => "<span>"+esc(stName(id))+((route.vias||[]).includes(id) ? "（経由）" : "")+"</span>").join("") + '</div></details>';
       if (route.breakdown && route.breakdown.items && route.breakdown.items.length){
         const bd = route.breakdown;
         html += '<div class="kv" style="margin-top:10px">' + bd.items.map(g =>
@@ -1916,17 +2611,27 @@
     const warnSVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v9M12 18.5v.5"/></svg>';
 
     /* ---------- 検索 ---------- */
+    let lastSearchRoutes = [];
     $("searchBtn").addEventListener("click", () => {
       const from = inFrom.resolve(), to = inTo.resolve();
       const box = $("searchResults");
       if (!from || !to){ box.innerHTML = '<div class="empty">出発駅と到着駅を選んでください（候補から選択すると確実です）。</div>'; return; }
-      const res = GlassTransitAPI.findRoutes(from, to, { sort: segSort.raw(), fareType: segFareType.raw(), child: segRider.raw() === "child" });
+      const vias = viaSearch.ids().filter(id => id !== from && id !== to);
+      updateFlowLine();
+      const res = GlassTransitAPI.findRoutes(from, to, { sort: segSort.raw(), fareType: segFareType.raw(),
+        child: segRider.raw() === "child", vias,
+        walk: segWalk.raw() === "on", walkMaxMinutes: parseInt($("walkMaxSel").value, 10) });
       if (res.error){ box.innerHTML = '<div class="empty">'+esc(res.error)+'</div>'; return; }
+      lastSearchRoutes = res.routes;
       box.innerHTML = res.routes.map((r, i) =>
         routeCardHTML(r, { extraMeta:
           (i === 0 ? '<span class="meta-chip" style="background:rgba(0,113,227,.14);color:var(--accent)">おすすめ</span>' : "") +
-          (r.breakdown && r.breakdown.items.some(g => g.basisKm != null) ? '<span class="meta-chip">JR区間は近郊区間方式で最短運賃を適用</span>' : "") })
+          (r.breakdown && r.breakdown.items.some(g => g.basisKm != null) ? '<span class="meta-chip">JR区間は近郊区間方式で最短運賃を適用</span>' : ""),
+          footer: '<div class="btn-row"><button type="button" class="ghost-btn" data-guide="' + i + '">この経路で案内開始（GPS）</button></div>' })
       ).join("");
+      box.querySelectorAll("[data-guide]").forEach(btn => btn.addEventListener("click", () => {
+        startGuideUI(lastSearchRoutes[+btn.dataset.guide]);
+      }));
     });
 
     /* ---------- お気に入り ---------- */
@@ -1958,9 +2663,15 @@
       if (!from || !to){ box.innerHTML = '<div class="empty">出発駅と到着駅を選んでください。</div>'; return; }
       box.innerHTML = '<div class="empty">一筆書きの遠回り経路を探索中…</div>';
       setTimeout(() => {
-        const res = GlassTransitAPI.findDetourRoutes(from, to, { minRatio: parseFloat(segDetour.raw()) });
+        const dVias = viaDetour.ids().filter(id => id !== from && id !== to);
+        const res = GlassTransitAPI.findDetourRoutes(from, to, { minRatio: parseFloat(segDetour.raw()), vias: dVias });
         if (res.error){ box.innerHTML = '<div class="empty">'+esc(res.error)+'</div>'; return; }
         const n = res.normal;
+        if (res.vias && res.vias.length){
+          box.innerHTML = '<div class="note-box">' + esc(res.note || "") + '</div><div style="margin-top:12px">' +
+            routeCardHTML(n, { extraMeta:'<span class="meta-chip" style="background:rgba(0,113,227,.14);color:var(--accent)">経由駅あり通常経路</span>' }) + '</div>';
+          return;
+        }
         let html = '<div class="note-box blue"><strong>通常経路（最短）</strong>：'+kmFmt(res.shortestKm)+' ・ '+n.totalMinutes+' 分 ・ 運賃 '+yen(res.shortestFare)+
           '<br>大回りしても支払う運賃はこの最短運賃のままです（近郊区間方式・JR線内での計算）。</div>';
         if (!res.detours.length){
@@ -2064,14 +2775,223 @@
       box.innerHTML = html;
     });
 
+    /* ---------- GPS案内 ---------- */
+    let guideWatchId = null, guideWakeLock = null, guideDemoTimer = null, guideDemoState = null;
+    let guideGeoMode = "未開始";
+    const guideSettings = { stations: 2, meters: 500, voice: true };
+    const segGuideStations = wireSeg("guideStationsSeg", "gs", "2", v => {
+      guideSettings.stations = parseInt(v, 10);
+      GlassTransitAPI.setGuidanceOptions({ stationsBefore: guideSettings.stations });
+    });
+    const segGuideMeters = wireSeg("guideMetersSeg", "gm", "500", v => {
+      guideSettings.meters = parseInt(v, 10);
+      GlassTransitAPI.setGuidanceOptions({ meters: guideSettings.meters });
+    });
+    const segGuideVoice = wireSeg("guideVoiceSeg", "gv", "on", v => { guideSettings.voice = v === "on"; });
+
+    function showView(name){
+      document.querySelectorAll(".tabbar button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.view === name)));
+      document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + name));
+      window.scrollTo(0, 0);
+    }
+    function guideKindLabel(kind){
+      return kind === "transfer" ? "乗り換え" : kind === "walk-start" ? "徒歩連絡" : kind === "alight" ? "降車" : kind === "via" ? "経由" : "";
+    }
+    function guideBanner(text, alert){
+      const b = $("guideBanner");
+      b.textContent = text;
+      b.classList.toggle("alert", !!alert);
+      b.classList.add("show");
+    }
+    function guideSpeak(text){
+      if (!guideSettings.voice) return;
+      try {
+        if ("speechSynthesis" in window){
+          speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = "ja-JP";
+          speechSynthesis.speak(u);
+        }
+      } catch(e){}
+    }
+    function guideNotify(title, body){
+      try { if ("Notification" in window && Notification.permission === "granted") new Notification(title, { body }); } catch(e){}
+      try { if (navigator.vibrate) navigator.vibrate([180, 80, 180]); } catch(e){}
+    }
+    function handleGuideEvents(events){
+      for (const ev of events || []){
+        if (ev.type === "approach"){
+          const label = guideKindLabel(ev.stop.kind);
+          const msg = "まもなく " + ev.stop.name + " 駅です" + (label ? "（" + label + "）" : "") +
+            (ev.remainStops ? " ― あと " + ev.remainStops + " 駅" : "") +
+            (ev.distanceM != null ? " ― 約 " + ev.distanceM + " m" : "");
+          guideBanner(msg, ev.stop.kind === "alight");
+          guideNotify("GlassTransit 案内", msg);
+          guideSpeak(msg);
+        } else if (ev.type === "arrive"){
+          const label = guideKindLabel(ev.stop.kind);
+          const msg = ev.stop.name + " 駅に到着しました" + (label ? "（" + label + "）" : "");
+          guideBanner(msg, ev.stop.kind === "alight");
+          guideNotify("GlassTransit 案内", msg);
+          guideSpeak(msg);
+        } else if (ev.type === "finish"){
+          guideBanner("目的地に到着しました。案内を終了できます。", false);
+          guideSpeak("目的地に到着しました");
+        }
+      }
+    }
+    function bearingInfo(lat1, lng1, lat2, lng2){
+      const rad = Math.PI / 180;
+      const y = Math.sin((lng2 - lng1) * rad) * Math.cos(lat2 * rad);
+      const x = Math.cos(lat1 * rad) * Math.sin(lat2 * rad) - Math.sin(lat1 * rad) * Math.cos(lat2 * rad) * Math.cos((lng2 - lng1) * rad);
+      let deg = Math.atan2(y, x) / rad;
+      if (deg < 0) deg += 360;
+      const dirs = ["北","北東","東","南東","南","南西","西","北西"];
+      return { deg: Math.round(deg), dir: dirs[Math.round(deg / 45) % 8] };
+    }
+    function distM(lat1, lng1, lat2, lng2){
+      const R = 6371000, rad = Math.PI / 180;
+      const dLa = (lat2 - lat1) * rad, dLn = (lng2 - lng1) * rad;
+      const a = Math.sin(dLa/2) * Math.sin(dLa/2) + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLn/2) * Math.sin(dLn/2);
+      return Math.round(2 * R * Math.asin(Math.min(1, Math.sqrt(a))));
+    }
+    function renderGuide(status){
+      if (!status || !status.active) return;
+      $("guideProgressLabel").textContent = status.totalStops ? (status.currentIndex + 1) + " / " + status.totalStops + " 駅" : "–";
+      $("guideProgressFill").style.width = status.totalStops > 1 ? Math.round(status.currentIndex / (status.totalStops - 1) * 100) + "%" : "0%";
+      $("guidePosStatus").textContent = guideGeoMode + (status.finished ? "（到着済み）" : "");
+      const nx = status.nextTarget || status.nextStop;
+      $("guideNextStop").innerHTML = nx ? esc(nx.name) + ' <small>駅' + (guideKindLabel(nx.kind) ? " ・ " + guideKindLabel(nx.kind) : "") + (nx.stopsAway ? " ・ あと " + nx.stopsAway + " 駅" : "") + '</small>' : "到着しました";
+      $("guideRemain").textContent = "残り " + status.remainingStops + " 駅 ・ 約 " + kmFmt(status.remainingKm);
+      const wRow = $("guideWalkRow");
+      if (status.walkInfo){
+        wRow.style.display = "";
+        let txt = status.walkInfo.toName + " まで徒歩 約" + status.walkInfo.minutes + " 分（約" + status.walkInfo.meters + " m）";
+        if (status.pos && status.walkInfo.lat != null){
+          const d = distM(status.pos.lat, status.pos.lng, status.walkInfo.lat, status.walkInfo.lng);
+          const b = bearingInfo(status.pos.lat, status.pos.lng, status.walkInfo.lat, status.walkInfo.lng);
+          txt += " ・ 現在地から約 " + d + " m / " + b.dir + "（" + b.deg + "°）方向";
+        }
+        $("guideWalkInfo").textContent = txt;
+      } else {
+        wRow.style.display = "none";
+      }
+      $("guideStops").innerHTML = status.stops.map(s => {
+        const tags = [];
+        if (s.kind === "board") tags.push('<span class="mini-tag blue">乗車</span>');
+        if (s.kind === "transfer") tags.push('<span class="mini-tag blue">乗換</span>');
+        if (s.kind === "walk-start") tags.push('<span class="mini-tag walk">徒歩連絡</span>');
+        if (s.kind === "alight") tags.push('<span class="mini-tag blue">降車</span>');
+        if (s.via) tags.push('<span class="mini-tag blue">経由</span>');
+        if (s.estimated) tags.push('<span class="mini-tag">座標は推定</span>');
+        const ic = s.state === "passed" ? "✓" : s.state === "current" ? "●" : s.state === "next" ? "▸" : "・";
+        return '<li class="' + (s.state === "passed" ? "passed" : s.state === "next" || s.state === "current" ? "next" : "") + '">' +
+          '<span class="st-ic">' + ic + '</span><span>' + esc(s.name) + '</span><span class="st-tags">' + tags.join("") + '</span></li>';
+      }).join("");
+    }
+    function guideHandleUpdate(res){
+      if (!res || res.error) return;
+      handleGuideEvents(res.events);
+      renderGuide(res.status);
+      if (res.status && res.status.finished) stopDemo();
+    }
+    function startGuideUI(route){
+      if (!route){ toast("経路がありません"); return; }
+      const st = GlassTransitAPI.startGuidance(route, { stationsBefore: guideSettings.stations, meters: guideSettings.meters });
+      if (st.error){ toast(st.error); return; }
+      $("guideRouteLabel").textContent = stName(route.from) + " → " +
+        (route.vias || []).map(id => stName(id) + "（経由）→ ").join("") + stName(route.to) +
+        " ・ " + route.totalMinutes + " 分 ・ " + kmFmt(route.totalKm);
+      $("guideBanner").classList.remove("show");
+      showView("guide");
+      guideGeoMode = "GPS取得を開始しています…";
+      renderGuide(st);
+      /* 通知許可（任意） */
+      try { if ("Notification" in window && Notification.permission === "default") Notification.requestPermission(); } catch(e){}
+      /* Wake Lock（対応ブラウザのみ） */
+      try {
+        if ("wakeLock" in navigator){
+          navigator.wakeLock.request("screen").then(lock => { guideWakeLock = lock; }).catch(() => {});
+        }
+      } catch(e){}
+      /* GPS継続取得 */
+      stopGuideWatch();
+      if ("geolocation" in navigator){
+        guideWatchId = navigator.geolocation.watchPosition(
+          pos => {
+            guideGeoMode = "GPSで案内中";
+            guideHandleUpdate(GlassTransitAPI.guidanceUpdate(pos.coords.latitude, pos.coords.longitude));
+          },
+          err => {
+            guideGeoMode = "位置情報を取得できません（手動チェックインで案内できます）";
+            guideBanner("位置情報が許可されていないか取得できません。手動チェックイン（「次の駅へ進む」）またはデモ走行で案内を進めてください。", true);
+            renderGuide(GlassTransitAPI.guidanceStatus());
+          },
+          { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 }
+        );
+      } else {
+        guideGeoMode = "この環境では位置情報が使えません（手動モード）";
+        guideBanner("この環境では位置情報が使えません。手動チェックインまたはデモ走行で案内を進めてください。", true);
+        renderGuide(GlassTransitAPI.guidanceStatus());
+      }
+    }
+    function stopGuideWatch(){
+      if (guideWatchId != null && "geolocation" in navigator){ try { navigator.geolocation.clearWatch(guideWatchId); } catch(e){} }
+      guideWatchId = null;
+    }
+    function stopDemo(){
+      if (guideDemoTimer){ clearInterval(guideDemoTimer); guideDemoTimer = null; }
+      guideDemoState = null;
+      $("guideDemoBtn").textContent = "デモ走行（シミュレーション）";
+    }
+    $("guideDemoBtn").addEventListener("click", () => {
+      if (guideDemoTimer){ stopDemo(); return; }
+      const st = GlassTransitAPI.guidanceStatus();
+      if (!st.active){ toast("まず案内を開始してください"); return; }
+      const pts = st.stops.filter(s => s.lat != null && s.lng != null).map(s => ({ lat:s.lat, lng:s.lng }));
+      if (pts.length < 2){ toast("座標データが不足しているためデモ走行できません"); return; }
+      guideGeoMode = "デモ走行中（シミュレーション）";
+      $("guideDemoBtn").textContent = "デモ走行を止める";
+      guideDemoState = { pts, seg: 0, t: 0 };
+      guideDemoTimer = setInterval(() => {
+        const ds = guideDemoState;
+        if (!ds){ stopDemo(); return; }
+        ds.t += 0.14;
+        if (ds.t >= 1){
+          ds.t = 0; ds.seg++;
+          if (ds.seg >= ds.pts.length - 1){
+            const last = ds.pts[ds.pts.length - 1];
+            guideHandleUpdate(GlassTransitAPI.guidanceUpdate(last.lat, last.lng));
+            stopDemo();
+            return;
+          }
+        }
+        const a = ds.pts[ds.seg], b = ds.pts[ds.seg + 1];
+        guideHandleUpdate(GlassTransitAPI.guidanceUpdate(a.lat + (b.lat - a.lat) * ds.t, a.lng + (b.lng - a.lng) * ds.t));
+      }, 220);
+    });
+    $("guideAdvanceBtn").addEventListener("click", () => {
+      guideHandleUpdate(GlassTransitAPI.guidanceAdvance());
+    });
+    $("guideStopBtn").addEventListener("click", () => {
+      stopDemo();
+      stopGuideWatch();
+      if (guideWakeLock){ try { guideWakeLock.release(); } catch(e){} guideWakeLock = null; }
+      try { if ("speechSynthesis" in window) speechSynthesis.cancel(); } catch(e){}
+      GlassTransitAPI.stopGuidance();
+      guideGeoMode = "未開始";
+      showView("search");
+      toast("案内を終了しました");
+    });
+
     /* ---------- データ管理 ---------- */
     function refreshDataView(){
       const info = GlassTransitAPI.getDatasetInfo();
       $("statStations").textContent = info.stations;
       $("statLines").textContent = info.lines;
       $("statSegs").textContent = info.segments;
-      $("datasetMeta").innerHTML = "データセット：<strong>"+esc(info.name)+"</strong>（v"+esc(info.version)+" ／ 出所："+esc(info.source)+" ／ 事業者 "+(info.operators||0)+" 社）<br>"+esc(info.note||"");
-      $("dataStatus").textContent = "データ：" + info.name + "（駅 " + info.stations + " ・ 路線 " + info.lines + " ・ 事業者 " + (info.operators||0) + "）";
+      $("datasetMeta").innerHTML = "データセット：<strong>"+esc(info.name)+"</strong>（v"+esc(info.version)+" ／ 出所："+esc(info.source)+" ／ 事業者 "+(info.operators||0)+" 社 ／ 徒歩連絡 "+(info.walkLinks||0)+" 件）<br>"+esc(info.note||"");
+      $("dataStatus").textContent = "データ：" + info.name + "（駅 " + info.stations + " ・ 路線 " + info.lines + " ・ 事業者 " + (info.operators||0) + " ・ 徒歩連絡 " + (info.walkLinks||0) + "）";
       renderCoverage();
       renderStorageInfo();
     }
@@ -2084,6 +3004,10 @@
         '<span style="font-size:12px">運賃基準：' + esc(o.src) + '（基準日 ' + esc(o.date) + '）<br>直通・通算：' + esc(o.through) + '<br>大回り：' + esc(o.detour) + '</span></span></div>').join("") + '</div>';
       html += '<h3 class="sec">未対応の関東路線（次段階で追加予定）</h3><div class="fav-chips">' +
         cov.notCovered.map(n => '<span class="fav-chip">' + esc(n) + '</span>').join("") + '</div>';
+      const wl = cov.walkLinks || [];
+      html += '<h3 class="sec">駅間徒歩連絡（' + wl.length + ' 件）</h3>' +
+        '<p class="sub">別駅同士を歩いて乗り換える連絡です。徒歩分数・距離は概算で、実際とは異なる場合があります。同名駅が同一駅として統合済みの駅間（京成船橋・京成津田沼・京成千葉・京成成田・京成佐倉・京成勝田台・京成金町＝金町・京急川崎・京急鶴見・仲木戸＝東神奈川・馬喰横山＝馬喰町・溝の口＝武蔵溝ノ口・町田・上野＝京成上野・浅草（つくばエクスプレス含む）など）は最初から乗換扱いのため含みません。関内〜伊勢佐木長者町は横浜市営ブルーラインの隣接駅同士のため、1駅の乗車で連絡できます。</p>' +
+        '<div class="fav-chips">' + wl.map(w => '<span class="fav-chip">' + esc(stName(w.a)) + ' ⇔ ' + esc(stName(w.b)) + '（徒歩約' + w.minutes + '分・約' + w.meters + 'm）</span>').join("") + '</div>';
       box.innerHTML = html;
     }
     function renderStorageInfo(){
@@ -2158,13 +3082,19 @@
     const API_DOCS = [
       { sig:"fareBreakdown(route, {type, child}) → {items:[{opName, from, to, km, fare}], discounts, total}", desc:"経路を事業者ごとに分割し、各社の運賃表・特定区間運賃・乗継割引を適用した内訳と合計を返します。type は ic / ticket、child は小児区分です。",
         run:() => { const r = GlassTransitAPI.findRoutes("omiya", "yokohama", {}); return r.fareBreakdown; } },
-      { sig:"getCoverage() → {operators, notCovered, stations, lines}", desc:"対応済みの事業者（路線数・駅数・運賃基準の出典と基準日・直通時の扱い・大回り条件）と、未対応の関東路線一覧を返します。",
-        run:() => { const c = GlassTransitAPI.getCoverage(); return { operators: c.operators.length, stations: c.stations, lines: c.lines, notCovered: c.notCovered }; } },
+      { sig:"getCoverage() → {operators, notCovered, stations, lines, walkLinks}", desc:"対応済みの事業者（路線数・駅数・運賃基準の出典と基準日・直通時の扱い・大回り条件）、未対応の関東路線一覧、駅間徒歩連絡（walkLinks）の一覧を返します。",
+        run:() => { const c = GlassTransitAPI.getCoverage(); return { operators: c.operators.length, stations: c.stations, lines: c.lines, walkLinks: c.walkLinks.length, notCovered: c.notCovered }; } },
       { sig:"searchStations(query, limit?) → [{id, name, kana}]", desc:"駅名・読みの部分一致で駅を検索します。完全一致→前方一致→部分一致の順に並びます。",
         run:() => GlassTransitAPI.searchStations("かわ", 5) },
-      { sig:"findRoutes(fromId, toId, {sort}) → {routes, shortestKm, shortestFare}", desc:"通常の乗換検索。所要時間最短と距離最短の候補を返し、sort（time / fare / transfer）で並び替えます。各 route は legs（路線ごとの区間）・totalKm・totalMinutes・transfers・fare を持ちます。",
-        run:() => GlassTransitAPI.findRoutes("shinjuku", "yokohama", { sort:"time" }) },
-      { sig:"findDetourRoutes(fromId, toId, {minRatio}) → {normal, shortestKm, shortestFare, detours}", desc:"大回り専用。K最短単純路（Yen法）から、同一駅を二度通らず最短距離の minRatio 倍以上になる経路を抽出します。detours[].fareCharged は最短運賃（近郊区間方式で大回りしても変わらない想定額）です。",
+      { sig:"findRoutes(fromId, toId, {sort, fareType, child, vias, walk, walkMaxMinutes}) → {routes, shortestKm, shortestFare, vias}", desc:"通常の乗換検索。所要時間最短と距離最短の候補を返し、sort（time / fare / transfer）で並び替えます。vias に経由駅IDの配列（最大5件程度）を渡すと、指定順にすべての経由駅を通る候補を返します（経由駅で乗り換える場合・通過する場合の両方に対応し、route.vias に経由駅が記録されます）。運賃は経路全体で計算し、同一事業者の連続区間は通算します。walk:true で駅間徒歩連絡（walkLinks）を経路に含め、walkMaxMinutes で徒歩の上限分数を指定します。徒歩区間は route.legs に walk:true のレッグとして入り、運賃には含めず、乗換回数（transfers）とは別に walkCount で数えます。各 route は legs・totalKm・totalMinutes・transfers・fare を持ちます。",
+        run:() => GlassTransitAPI.findRoutes("omiya", "yokohama", { sort:"time", vias:["ikebukuro","shinjuku"] }) },
+      { sig:"findRoutes（徒歩連絡の例）findRoutes(fromId, toId, {walk:true})", desc:"徒歩連絡を含む検索の例。京成関屋を経由して東武線（牛田）へ歩く経路が、徒歩レッグ付きで返ります。walk:false にすると徒歩経路は出ません。",
+        run:() => { const r = GlassTransitAPI.findRoutes("kita-senju", "asakusa", { vias:["keisei-sekiya"], walk:true }); const rt = r.routes && r.routes[0]; return rt ? { stations: rt.stations, walkCount: rt.walkCount, fare: rt.fare, legs: rt.legs.map(l => l.walk ? "徒歩" : l.lineId) } : r; } },
+      { sig:"startGuidance(route, {stationsBefore, meters}) / guidanceUpdate(lat, lng) / guidanceAdvance() / stopGuidance()", desc:"GPS案内セッション。findRoutes の route を渡して開始し、現在地を guidanceUpdate に渡すと進捗とお知らせイベント（approach / arrive / finish）を返します。guidanceAdvance は手動チェックイン用です。位置情報は端末内でのみ使います。",
+        run:() => { const r = GlassTransitAPI.findRoutes("shinjuku", "ikebukuro", {}); const st = GlassTransitAPI.startGuidance(r.routes[0], { stationsBefore:2, meters:500 }); const c = GlassTransitAPI.getStationCoord("takadanobaba"); const up = c ? GlassTransitAPI.guidanceUpdate(c.lat, c.lng) : null; GlassTransitAPI.stopGuidance(); return { stops: st.totalStops, events: up ? up.events : [] }; } },
+      { sig:"getStationCoord(stationId) → {lat, lng, estimated} / nearestStation(lat, lng, limit?)", desc:"駅の座標を返します。座標が同梱されていない駅は、同じ路線の前後の座標既知駅から補間し estimated:true（推定位置）として返します。nearestStation は座標から近い駅を距離順に返します。",
+        run:() => ({ coord: GlassTransitAPI.getStationCoord("keisei-sekiya"), nearest: GlassTransitAPI.nearestStation(35.6812, 139.7671, 3) }) },
+      { sig:"findDetourRoutes(fromId, toId, {minRatio, vias}) → {normal, shortestKm, shortestFare, detours}", desc:"大回り専用。K最短単純路（Yen法）から、同一駅を二度通らず最短距離の minRatio 倍以上になる経路を抽出します。detours[].fareCharged は最短運賃（近郊区間方式で大回りしても変わらない想定額）です。vias（経由駅）を指定した場合は一筆書き探索の対象外となり、経由駅を通る通常経路と note を返します。",
         run:() => GlassTransitAPI.findDetourRoutes("omiya", "urawa", { minRatio:2.5 }) },
       { sig:"calculateFare(km) → number（円）", desc:"営業キロに運賃表（データ内の fareTable）を当てて運賃を返します。",
         run:() => ({ "10.0km": GlassTransitAPI.calculateFare(10), "27.3km": GlassTransitAPI.calculateFare(27.3), "63.8km": GlassTransitAPI.calculateFare(63.8) }) },
@@ -2172,7 +3102,7 @@
         run:() => { const r = GlassTransitAPI.calculatePass("kawaguchi", "tokyo", 3, "commuter"); return { price:r.price, km:r.km, monthlyEquivalent:r.monthlyEquivalent }; } },
       { sig:"applyPassDeduction(route, pass{from,to}) → {fareBefore, fareAfter, saved, coveredRange, uncoveredChunks}", desc:"定期区間の差し引き。経路のうち定期経路と重なる区間を取り除き、残区間ごとに運賃表を当てて合算します。",
         run:() => { const r = GlassTransitAPI.findRoutes("kawaguchi", "yokohama", {}).routes.reduce((a,b) => a.totalKm <= b.totalKm ? a : b); return GlassTransitAPI.applyPassDeduction(r, { from:"kawaguchi", to:"tokyo" }); } },
-      { sig:"importData(text, format) / exportData(format) → string", desc:"データセットの入出力。format は json / csv / xml（import は auto で自動判定）。読み込み時は駅・路線・運賃表の整合性を検証します。",
+      { sig:"importData(text, format) / exportData(format) → string", desc:"データセットの入出力。format は json / csv / xml（import は auto で自動判定）。駅の lat / lng（座標）と walkLinks（駅間徒歩連絡：a・b・minutes・meters・note）も読み書きします。読み込み時は駅・路線・運賃表の整合性を検証します。",
         run:() => GlassTransitAPI.exportData("csv").split("\n").slice(0, 8).join("\n") + "\n…" }
     ];
     $("apiList").innerHTML = API_DOCS.map((d, i) =>
