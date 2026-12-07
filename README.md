@@ -1,6 +1,6 @@
 # GlassTransit
 
-独自APIで動く路線乗換案内Webアプリ。大回り乗車・定期計算・定期区間差し引き・乗り放題パス・ICエリア制約通知対応。JSON/CSV/XMLデータ利用、Onsen UI（iOSテーマ固定）＋Liquid Glass風UI。
+独自APIで動く路線乗換案内Webアプリ。大回り乗車・定期計算・定期区間差し引き・乗り放題パス・ICエリア制約通知対応。JSON/CSV/XMLデータ利用、iOS Liquid Glass風の自前UI。
 
 ## 公開
 
