@@ -89,12 +89,11 @@
       @media (min-width:760px){ .wrap{ padding-top:16px; } }
 
       .glass{
+        /* スクロール軽量化：カード類はぼかしを使わず半透明＋境界線のみ（ぼかしはヘッダー／タブバー／候補／ダイアログだけに限定） */
         background:var(--glass-bg);
-        -webkit-backdrop-filter:blur(22px) saturate(180%);
-        backdrop-filter:blur(22px) saturate(180%);
         border:1px solid var(--glass-border);
         border-radius:26px;
-        box-shadow:var(--glass-shadow);
+        box-shadow:0 8px 22px rgba(31,38,135,.09), 0 1px 4px rgba(31,38,135,.06);
       }
       .card{ padding:16px; margin-bottom:12px; }
       .card h2{ font-size:18px; margin:0 0 3px; letter-spacing:.01em; display:flex; align-items:center; gap:8px; }
@@ -357,10 +356,11 @@
         border:1px solid var(--glass-border); border-radius:999px;
         box-shadow:0 14px 34px rgba(31,38,135,.22), 0 2px 8px rgba(31,38,135,.12);
       }
+      body{ padding-bottom:calc(90px + env(safe-area-inset-bottom)); }
       .tab-btn{
-        flex:1 1 0; min-width:44px; border:none; background:transparent; border-radius:999px;
-        padding:6px 7px 5px; display:flex; flex-direction:column; align-items:center; gap:1px;
-        color:var(--ink-3); font-size:10.5px; font-weight:700; line-height:1.25; min-height:48px;
+        flex:1 1 0; min-width:0; border:none; background:transparent; border-radius:999px;
+        padding:4px 3px 3px; white-space:nowrap; display:flex; flex-direction:column; align-items:center; gap:1px;
+        color:var(--ink-3); font-size:10px; font-weight:700; line-height:1.2; min-height:42px;
       }
       .tab-btn svg{ display:block; }
       .tab-btn.active{ background:var(--accent); color:#fff; box-shadow:0 6px 14px rgba(0,113,227,.35); }
@@ -497,6 +497,46 @@
       .suggest button{ padding:9px 13px; min-height:40px; }
       .pass-item{ padding-top:7px; padding-bottom:7px; }
       .pf-form{ padding:12px; gap:7px; }
+      /* ---- 列車種別チップ（時刻表・経路結果・GPS案内で共通） ---- */
+      .num-badge{ display:inline-block; font-size:10.5px; font-weight:800; border:1.6px solid; border-radius:5px; padding:0 4px; line-height:1.55; vertical-align:1px; background:var(--glass-bg-strong); margin-left:5px; }
+      .vehicle-chip{ display:inline-flex; align-items:center; gap:4px; font-size:11.5px; font-weight:700; vertical-align:-2px; margin-left:6px; }
+      .vehicle-chip svg{ display:block; }
+      .delay-row{ padding:7px 0; border-bottom:1px dashed var(--hairline); }
+      .delay-row:last-child{ border-bottom:none; }
+      .type-chip{
+        display:inline-flex; align-items:center; gap:4px;
+        font-size:11.5px; font-weight:700; color:#fff; line-height:1.5;
+        padding:2px 8px; border-radius:6px; vertical-align:middle; white-space:nowrap;
+      }
+      .type-chip svg{ flex:none; }
+      /* ---- 時刻表 ---- */
+      .tt-line-head{ display:flex; flex-wrap:wrap; align-items:center; gap:7px; margin:14px 0 4px; }
+      .tt-line-head:first-child{ margin-top:6px; }
+      .tt-dir{ font-weight:800; font-size:15px; }
+      .tt-hour{ display:grid; grid-template-columns:42px 1fr; gap:8px; padding:5px 0; border-bottom:1px dashed var(--hairline); align-items:start; }
+      .tt-hour:last-child{ border-bottom:none; }
+      .tt-hour .h{ font-weight:800; font-size:14.5px; text-align:right; padding-top:3px; }
+      .tt-hour .h small{ font-size:10.5px; color:var(--ink-3); font-weight:600; }
+      .tt-deps{ display:flex; flex-wrap:wrap; gap:5px 9px; }
+      .tt-dep{ display:inline-flex; align-items:baseline; gap:4px; font-size:13.5px; padding:2px 0; }
+      .tt-dep .m{ font-weight:800; font-size:15px; }
+      .tt-dep .dest{ font-size:11px; color:var(--ink-3); }
+      .tt-meta{ font-size:12.5px; color:var(--ink-2); }
+      /* ---- パスの利用不可表示 ---- */
+      .pass-item.unusable{ opacity:.52; }
+      .pass-item.unusable .pass-title{ color:var(--ink-3); }
+      .pass-reason{ color:var(--bad); font-size:12px; font-weight:700; display:block; margin-top:1px; }
+      .pass-checked{ font-size:11px; color:var(--ink-3); display:block; }
+      .pass-checked.stale{ color:var(--warn); font-weight:700; }
+      /* ---- 長いリストの段階描画・画面外スキップ ---- */
+      .pass-item, .route-card, .itin-row{ content-visibility:auto; contain-intrinsic-size:auto 92px; }
+      .stop-list li{ content-visibility:auto; contain-intrinsic-size:auto 30px; }
+      /* ---- 駅名リンク（時刻表へ） ---- */
+      .station-list button{
+        background:none; border:none; padding:0; font:inherit; color:var(--accent);
+        font-weight:600; cursor:pointer; min-height:0; text-decoration:underline; text-underline-offset:2px;
+      }
+      input[type="date"].sel{ max-width:190px; }
     </style>
 
   </head>
@@ -511,9 +551,9 @@
     </header>
     <div class="wrap">
       <div class="statusline">
-        <span class="badge green">関東・関西（全線）・中部（主要駅）対応</span>
+        <span class="badge green">関東・関西（全線）・北陸（全線）・中部（主要駅）対応</span>
         <span id="dataStatus">路線網を読み込み中…</span>
-        <span class="badge blue">独自API・外部通信なし</span>
+        <span class="badge blue">運賃計算は端末内処理／遅延情報のみ外部取得（任意）</span>
       </div>
 
       <!-- ============ 乗換検索 ============ -->
@@ -561,12 +601,6 @@
             </div>
           </div>
           <div class="seg-row">
-            <span class="seg-label">利用ICカード</span>
-            <select class="sel" id="icCardSel" aria-label="利用するICカード"></select>
-            <input id="icBalanceInput" type="number" inputmode="numeric" placeholder="残高（任意）" aria-label="ICカード残高（任意・円）" style="width:118px;padding:10px 12px;border-radius:14px;background:var(--field-bg);border:1px solid var(--field-border)" />
-          </div>
-          <p class="sub" id="icCardInfo" style="margin:2px 0 0"></p>
-          <div class="seg-row">
             <span class="seg-label">乗車券</span>
             <div class="seg" role="group" aria-label="大人・小児" id="riderSeg">
               <button type="button" data-rider="adult" aria-pressed="true">大人</button>
@@ -574,12 +608,23 @@
             </div>
           </div>
           <div class="seg-row">
+            <span class="seg-label">利用ICカード</span>
+            <select class="sel" id="icCardSel" aria-label="利用するICカード"></select>
+          </div>
+          <p class="sub" id="icCardInfo" style="margin:2px 0 0"></p>
+          <div class="seg-row">
             <span class="seg-label">利用日</span>
             <div class="seg" role="group" aria-label="利用日の種別" id="dayTypeSeg">
               <button type="button" data-day="weekday" aria-pressed="true">平日</button>
               <button type="button" data-day="weekend" aria-pressed="false">土休日</button>
             </div>
           </div>
+          <div class="seg-row">
+            <span class="seg-label">利用日（日付）</span>
+            <input type="date" class="sel" id="useDateInput" aria-label="利用日（日付）" />
+            <span id="useDateInfo" style="font-size:12.5px;color:var(--ink-3)"></span>
+          </div>
+          <p class="sub" style="margin:2px 0 0">日付を指定すると、日本の祝日（振替休日・国民の休日を含む）で平日／土休日を自動判定し、その日に使えないパス（休日限定・平日限定・期間限定・発売終了）はグレー表示で選択できなくなります。上の「平日／土休日」は手動で上書きできます。</p>
           <div style="margin-top:12px">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
               <span class="seg-label">利用するパス（乗り放題）</span>
@@ -667,6 +712,47 @@
             <li><span class="ic warn"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v9M12 18.5v.5"/></svg></span><span><strong>途中下車は原則不可</strong>（近距離きっぷ等）。改札を出ると前途無効になるのが基本です。食事や観光は改札内で。</span></li>
             <li><span class="ic warn"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v9M12 18.5v.5"/></svg></span><span>近郊区間を<strong>はみ出す経路</strong>や、特急・新幹線を含む場合は別ルールになります。本アプリの判定は収録したJR線内での目安です。</span></li>
           </ul>
+        </div>
+      </section>
+
+      <!-- ============ 駅時刻表 ============ -->
+      <section class="view" id="view-timetable" aria-label="駅時刻表">
+        <div class="glass card">
+          <h2><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#0071e3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>駅時刻表</h2>
+          <p class="sub">駅を選ぶと、その駅を通る全路線・全方向の時刻表を表示します。平日／土休日は検索画面の利用日（日付）・祝日判定と連動します。</p>
+          <div class="route-form" style="grid-template-columns:1fr auto">
+            <div class="field">
+              <label for="ttInput">駅名</label>
+              <div class="station-input">
+                <input id="ttInput" type="text" placeholder="例：金沢" autocomplete="off" />
+                <div class="suggest" id="ttSuggest"></div>
+              </div>
+            </div>
+            <button type="button" class="primary-btn" id="ttShowBtn" style="width:auto;margin-top:0;padding-left:22px;padding-right:22px">時刻表を表示</button>
+          </div>
+          <div class="seg-row">
+            <span class="seg-label">種別の色分け</span>
+            <span id="ttLegend" style="display:flex;flex-wrap:wrap;gap:5px"></span>
+          </div>
+          <div id="ttResult"></div>
+        </div>
+        <div class="glass card">
+          <h2>時刻表データについて</h2>
+          <div class="note-box" style="margin-top:2px"><strong>同梱の時刻表は「モデルダイヤ（サンプル）」です。実ダイヤではありません。</strong>運転間隔・種別のパターンから生成した目安の時刻で、実際の発車時刻・行先・種別とは異なります。実際に乗車する際は、必ず各事業者の公式時刻表で確認してください。</div>
+          <p class="sub" style="margin-top:8px">各路線の時刻表には「ダイヤ改正日（データ基準）／データ更新日／出典」を表示しています。時刻表データ（運転パターン・種別・基準日）はJSON／CSV／XMLで書き出し・読み込みができ、差し替えると即座に時刻表へ反映されます。正確な実ダイヤのデータをお持ちの場合は、同じ形式で読み込んで差し替えてください。</p>
+          <h3 class="sec">書き出し（エクスポート）</h3>
+          <div class="btn-row" style="margin-top:4px">
+            <button type="button" class="ghost-btn" data-ttexport="json">JSONで書き出し</button>
+            <button type="button" class="ghost-btn" data-ttexport="csv">CSVで書き出し</button>
+            <button type="button" class="ghost-btn" data-ttexport="xml">XMLで書き出し</button>
+          </div>
+          <h3 class="sec">読み込み（インポート）</h3>
+          <textarea class="code-in" id="ttImportText" placeholder="時刻表データ（運転パターン）のJSON／CSV／XMLを貼り付け"></textarea>
+          <div class="btn-row">
+            <button type="button" class="ghost-btn" id="ttImportBtn">貼り付け内容を読み込む</button>
+            <button type="button" class="ghost-btn danger" id="ttResetBtn">内蔵モデルに戻す</button>
+          </div>
+          <div id="ttImportMsg"></div>
         </div>
       </section>
 
@@ -887,13 +973,80 @@
         </div>
         <div class="glass card">
           <h2>主なICエリア境界駅</h2>
-          <p class="sub">ICカードはエリアを跨ぐ通し乗車ができない場合があります。境界駅では一度出場して入場し直す必要があり、運賃も境界駅で分割計算されます。本データに収録されている境界は検索結果で自動的に警告します。</p>
+          <p class="sub">ICエリアの境界駅ごとに扱いが異なります。「出場・再入場が必要」な駅（熱海・米原など）では一度改札を出て入場し直し、運賃も境界で分割計算されます。「中間改札・タッチ処理」の駅ではホームのタッチ機等で処理し、「そのまま通し乗車可」の境界（Suica⇔PASMO、ICOCA⇔PiTaPa等の通算区間）では警告なく通せます。区分は駅ごとにデータ化し、出典・確認日付きで表示します（未確認の駅は「要確認」と明示）。検索結果・GPS案内でも駅ごとの区分に沿って案内します。</p>
           <div id="icBoundaryList"></div>
+          <div class="btn-row">
+            <button type="button" class="ghost-btn" data-bexport="json">境界データをJSONで書き出し</button>
+            <button type="button" class="ghost-btn" data-bexport="csv">CSVで書き出し</button>
+            <button type="button" class="ghost-btn" data-bexport="xml">XMLで書き出し</button>
+          </div>
+          <textarea class="code-in" id="bImportText" placeholder="IC境界駅データのJSON／CSV／XMLを貼り付け（区分 action は exit＝出場・再入場／touch＝中間改札・タッチ／through＝通し可／unknown＝要確認）" style="margin-top:10px"></textarea>
+          <div class="btn-row">
+            <button type="button" class="ghost-btn" id="bImportBtn">貼り付け内容を読み込む</button>
+          </div>
+          <div id="bImportMsg"></div>
         </div>
       </section>
 
       <!-- ============ データ ============ -->
       <section class="view" id="view-data" aria-label="データ管理">
+        <div class="glass card">
+          <h2>運行情報（遅延・運転見合わせ）</h2>
+          <p class="sub">Yahoo!路線情報のエリア別ページ（関東／中部・東海・北陸／関西）のHTMLを解析して遅延情報を取り込みます。取得はページを開いた時と、表示中のみ5分間隔のタイマーで行い、検索のたびには取得しません。静的サイトからYahoo!へ直接アクセスするとCORSでブロックされる場合があります。その場合は自分のプロキシ／サーバーのURLを設定してください。取得できない時は前回分をキャッシュ表示し、古い情報である旨を表示します。リアルタイムの正確な情報は各社の公式運行情報で確認してください。</p>
+          <p class="sub" id="delayMeta">未取得</p>
+          <div id="delayError"></div>
+          <div class="btn-row">
+            <button type="button" class="ghost-btn" id="delayFetchBtn">今すぐ更新（Yahoo!路線情報）</button>
+            <button type="button" class="ghost-btn" id="delaySampleBtn">サンプルを登録</button>
+            <button type="button" class="ghost-btn" id="delayClearBtn">手動登録を全消去</button>
+          </div>
+          <div id="delayList" style="margin-top:6px"></div>
+          <h3 style="margin:14px 0 6px;font-size:14.5px">手動で登録</h3>
+          <div class="field"><label for="delayLineName">路線名（例：山手線）</label><input type="text" id="delayLineName" placeholder="路線名"></div>
+          <div class="field"><label for="delayRegionSel">地域</label>
+            <select id="delayRegionSel"><option>関東</option><option>関西</option><option>北陸</option><option>中部・東海</option><option>その他</option></select></div>
+          <div class="field"><label for="delayStatusSel">状況</label>
+            <select id="delayStatusSel"><option value="delay">遅延</option><option value="suspended">運転見合わせ</option><option value="partial">一部運休</option><option value="info">運行情報あり</option></select></div>
+          <div class="field"><label for="delayMinutes">遅延分数（不明なら空欄）</label><input type="number" id="delayMinutes" min="0" placeholder="例：15"></div>
+          <div class="field"><label for="delayCause">原因</label><input type="text" id="delayCause" placeholder="例：車両点検（空欄なら理由不明）"></div>
+          <div class="btn-row"><button type="button" class="ghost-btn" id="delayAddBtn">登録する</button></div>
+          <h3 style="margin:14px 0 6px;font-size:14.5px">取得設定</h3>
+          <div class="field"><label for="delayProxy">プロキシ／サーバーURL（任意・初期値なし。Yahoo!のURLの前に付けて取得します）</label><input type="text" id="delayProxy" placeholder="例：https://your-proxy.example/?url="></div>
+          <div class="field"><label for="delayCustomUrl">カスタム取得先URL（任意。ODPT等のJSON／HTMLを取得）</label><input type="text" id="delayCustomUrl" placeholder="https://..."></div>
+          <div class="field"><label for="delayOdptToken">ODPTアクセストークン（任意・端末内にのみ保存。コードには埋め込まれていません）</label><input type="text" id="delayOdptToken" placeholder="トークン"></div>
+          <div class="btn-row">
+            <button type="button" class="ghost-btn" id="delaySaveSettingsBtn">設定を保存</button>
+            <button type="button" class="ghost-btn" id="delayFetchCustomBtn">カスタムURLから取得</button>
+          </div>
+          <h3 style="margin:14px 0 6px;font-size:14.5px">公式運行情報リンク</h3>
+          <div class="kv">
+            <div class="row"><span class="k"><a href="https://traininfo.jreast.co.jp/train_info/kanto.aspx/service.aspx" target="_blank" rel="noopener">JR東日本（関東エリア運行情報）</a></span></div>
+            <div class="row"><span class="k"><a href="https://trafficinfo.westjr.co.jp/kinki.html?id=1" target="_blank" rel="noopener">JR西日本（近畿エリア運行情報）</a></span></div>
+            <div class="row"><span class="k"><a href="https://trafficinfo.westjr.co.jp/?areaId=0" target="_blank" rel="noopener">JR西日本 列車運行情報トップ</a></span></div>
+            <div class="row"><span class="k"><a href="https://www.kotsu.metro.tokyo.jp/subway/schedule/index.html" target="_blank" rel="noopener">東京都交通局（都営地下鉄 運行情報）</a></span></div>
+            <div class="row"><span class="k"><a href="https://transit.yahoo.co.jp/diainfo" target="_blank" rel="noopener">Yahoo!路線情報（運行情報）</a></span></div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="ghost-btn" data-dexport="json">遅延情報をJSONで書き出し</button>
+            <button type="button" class="ghost-btn" data-dexport="csv">CSVで書き出し</button>
+            <button type="button" class="ghost-btn" data-dexport="xml">XMLで書き出し</button>
+          </div>
+          <textarea class="code-in" id="delayImportText" placeholder="遅延情報のJSON／CSV／XMLを貼り付け" style="margin-top:10px"></textarea>
+          <div class="btn-row"><button type="button" class="ghost-btn" id="delayImportBtn">貼り付け内容を読み込む</button></div>
+          <div id="delayImportMsg"></div>
+        </div>
+        <div class="glass card">
+          <h2>路線メタ（駅ナンバリング・代表車両）</h2>
+          <p class="sub">主要路線の駅ナンバリング（例：東武野田線 大宮＝TD01）と代表車両（例：東武8000系）をデータ化し、経路結果・時刻表・GPS案内で路線カラーのバッジ／車両シルエットアイコンとして表示します。車両写真は権利の都合で使わず、形式名ラベル＋自前SVGシルエットで表示します。ナンバリングの無い路線・駅は表示しません。</p>
+          <div class="btn-row">
+            <button type="button" class="ghost-btn" data-lmexport="json">JSONで書き出し</button>
+            <button type="button" class="ghost-btn" data-lmexport="csv">CSVで書き出し</button>
+            <button type="button" class="ghost-btn" data-lmexport="xml">XMLで書き出し</button>
+          </div>
+          <textarea class="code-in" id="lmImportText" placeholder="路線メタのJSON／CSV／XMLを貼り付け" style="margin-top:10px"></textarea>
+          <div class="btn-row"><button type="button" class="ghost-btn" id="lmImportBtn">貼り付け内容を読み込む</button></div>
+          <div id="lmImportMsg"></div>
+        </div>
         <div class="glass card">
           <h2><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#0071e3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>路線データ</h2>
           <p class="sub">駅・路線・区間と、事業者ごとの運賃表・定期基準・乗継割引に加え、駅間徒歩連絡（walkLinks）とGPS案内用の駅座標（lat/lng）もデータとして保持しています。JSON／CSV／XMLで書き出し・読み込みができ、実データへの差し替えもこの画面から行えます。読み込んだデータはこのブラウザに保存され、次回も復元されます。</p>
@@ -965,6 +1118,7 @@
       <button type="button" class="tab-btn" data-view="detour" aria-label="大回り"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8 17.5C12 14 5 10 10 7.5c2.4-1.2 4.5-1 5.8-.6"/></svg><span>大回り</span></button>
       <button type="button" class="tab-btn" data-view="pass" aria-label="定期"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10.5h18"/><path d="M7 15.5h4"/></svg><span>定期</span></button>
       <button type="button" class="tab-btn" data-view="farepass" aria-label="パス"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2.5 2.5 0 0 0 0 5v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2.5 2.5 0 0 0 0-5z"/><path d="M13 5v2M13 11v2M13 17v2"/></svg><span>パス</span></button>
+      <button type="button" class="tab-btn" data-view="timetable" aria-label="時刻表"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><span>時刻表</span></button>
       <button type="button" class="tab-btn" data-view="guide" aria-label="案内"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg><span>案内</span></button>
       <button type="button" class="tab-btn" data-view="data" aria-label="データ"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><span>データ</span></button>
       <button type="button" class="tab-btn" data-view="api" aria-label="API"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/></svg><span>API</span></button>
@@ -1324,19 +1478,19 @@ table:[[3,190,190],[6,240,240],[9999,290,290]],
 pass:{ c:27, s:11}, months:[1,2.85,5.42], detour:"自社線内のみ有効", through:"阪神・阪急・山陽電鉄・神戸電鉄とは各社分を合算"},
 "ir-ishikawa":{ name:"IRいしかわ鉄道", color:"#0072BC", date:"2025-04-01", region:"hokuriku", ic:"yes", icZone:"icoca",
 src:"IRいしかわ鉄道運賃表に基づく近似値・要確認（ICOCAエリア）",
-table:[[3,150,150],[6,180,180],[10,210,210],[15,250,250],[20,290,290],[25,330,330],[9999,380,380]],
+table:[[3,150,150],[6,180,180],[10,210,210],[15,250,250],[20,290,290],[25,330,330],[35,420,420],[45,510,510],[9999,600,600]],
 pass:{ c:28, s:11}, months:[1,2.85,5.42], detour:"自社線内のみ有効", through:"ハピラインふくい・あいの風とやま鉄道とは各社分を合算"},
 ainokaze:{ name:"あいの風とやま鉄道", color:"#009AD6", date:"2025-04-01", region:"hokuriku", ic:"yes", icZone:"icoca",
 src:"あいの風とやま鉄道運賃表に基づく近似値・要確認（ICOCAエリア）",
-table:[[3,150,150],[6,180,180],[10,210,210],[15,250,250],[20,290,290],[30,380,380],[40,470,470],[9999,560,560]],
+table:[[3,150,150],[6,180,180],[10,210,210],[15,250,250],[20,290,290],[30,380,380],[40,470,470],[50,560,560],[60,650,650],[70,740,740],[9999,830,830]],
 pass:{ c:28, s:11}, months:[1,2.85,5.42], detour:"自社線内のみ有効", through:"IRいしかわ鉄道・えちごトキめき鉄道・JRとは各社分を合算"},
 happyline:{ name:"ハピラインふくい", color:"#E60012", date:"2025-04-01", region:"hokuriku", ic:"yes", icZone:"icoca",
 src:"ハピラインふくい運賃表に基づく近似値・要確認（ICOCAエリア）",
-table:[[3,150,150],[6,180,180],[10,210,210],[15,250,250],[20,290,290],[30,380,380],[9999,470,470]],
+table:[[3,150,150],[6,180,180],[10,210,210],[15,250,250],[20,290,290],[30,380,380],[40,470,470],[50,560,560],[60,650,650],[9999,740,740]],
 pass:{ c:28, s:11}, months:[1,2.85,5.42], detour:"自社線内のみ有効", through:"JR西日本・IRいしかわ鉄道とは各社分を合算"},
 echizen:{ name:"えちぜん鉄道", color:"#009944", date:"2025-04-01", region:"hokuriku", ic:"yes", icZone:"icoca",
 src:"えちぜん鉄道運賃表に基づく近似値・要確認（ICOCA等の利用可否は要確認）",
-table:[[3,160,160],[6,210,210],[10,290,290],[15,370,370],[20,450,450],[9999,530,530]],
+table:[[3,160,160],[6,210,210],[10,290,290],[15,370,370],[20,450,450],[25,530,530],[30,610,610],[9999,690,690]],
 pass:{ c:26, s:10}, months:[1,2.85,5.42], detour:"自社線内のみ有効", through:"福井鉄道（福井駅前・田原町）とは合算"},
 fukutetsu:{ name:"福井鉄道", color:"#E60012", date:"2025-04-01", region:"hokuriku", ic:"yes", icZone:"icoca",
 src:"福井鉄道運賃表に基づく近似値・要確認（ICOCA等の利用可否は要確認）",
@@ -1344,7 +1498,7 @@ table:[[3,160,160],[6,210,210],[10,280,280],[9999,350,350]],
 pass:{ c:26, s:10}, months:[1,2.85,5.42], detour:"自社線内のみ有効", through:"えちぜん鉄道（田原町で相互直通）とは各社分を合算"},
 "toyama-chitetsu":{ name:"富山地方鉄道", color:"#E60012", date:"2025-04-01", region:"hokuriku", ic:"local", icZone:"ecomyca", icOnly:"ecomyca",
 src:"富山地方鉄道運賃表に基づく近似値・要確認（ICはecomyca専用で、全国相互利用カードは使えない）",
-table:[[3,170,170],[6,230,230],[10,310,310],[15,390,390],[20,470,470],[30,630,630],[9999,790,790]],
+table:[[3,170,170],[6,230,230],[10,310,310],[15,410,410],[20,520,520],[25,640,640],[30,760,760],[35,890,890],[40,1020,1020],[45,1150,1150],[50,1280,1280],[55,1420,1420],[9999,1560,1560]],
 pass:{ c:26, s:10}, months:[1,2.85,5.42], detour:"自社線内のみ有効", through:"他社とは合算"},
 manyo:{ name:"万葉線", color:"#00418E", date:"2025-04-01", region:"hokuriku", ic:"none",
 src:"万葉線運賃（均一制）に基づく近似値・要確認（交通系ICは利用不可）",
@@ -1546,9 +1700,86 @@ pass:{ c:25, s:10}, months:[1,2.85,5.42], detour:"自社線内のみ有効", thr
       { id:"eizan-1day", name:"叡電1日乗車券（叡山電鉄）", ops:["eizan"], lines:null, price:1100, priceChild:550, days:"1day", dayCond:"daily", elig:"all", note:"叡山電鉄全線が1日乗り放題", src:"叡山電鉄 公式案内に基づく近似値（要確認）", date:"2025-04-01" },
       { id:"hankai-1day", name:"阪堺1日乗車券「てくてくきっぷ」", ops:["hankai"], lines:null, price:600, priceChild:300, days:"1day", dayCond:"daily", elig:"all", note:"阪堺電気軌道全線が1日乗り放題", src:"阪堺電気軌道 公式案内に基づく近似値（要確認）", date:"2025-04-01" },
       { id:"fujikyu-1day", name:"富士急行線1日フリーきっぷ", ops:["fujikyu"], lines:null, price:1800, priceChild:900, days:"1day", dayCond:"daily", elig:"all", note:"富士急行線（大月〜河口湖）が1日乗り放題", src:"富士山麓電気鉄道 公式案内に基づく近似値（要確認）", date:"2025-04-01" },
-      { id:"izukyu-1day", name:"伊豆急全線1日フリーきっぷ", ops:["izukyu"], lines:null, price:2200, priceChild:1100, days:"1day", dayCond:"daily", elig:"all", note:"伊豆急行全線が1日乗り放題", src:"伊豆急行 公式案内に基づく近似値（要確認）", date:"2025-04-01" }
+      { id:"izukyu-1day", name:"伊豆急全線1日フリーきっぷ", ops:["izukyu"], lines:null, price:2200, priceChild:1100, days:"1day", dayCond:"daily", elig:"all", note:"伊豆急行全線が1日乗り放題", src:"伊豆急行 公式案内に基づく近似値（要確認）", date:"2025-04-01" },
+      { id:"hokutetsu-1day", name:"北陸鉄道1日フリーきっぷ", ops:["hokutetsu"], lines:null, price:1500, priceChild:750, days:"1day", dayCond:"daily", elig:"all", note:"北陸鉄道（浅野川線・石川線）が1日乗り放題", src:"北陸鉄道 公式案内に基づく近似値（要確認）", date:"2025-04-01" },
+      { id:"echizen-1day", name:"えちぜん鉄道1日フリーきっぷ", ops:["echizen"], lines:null, price:1000, priceChild:500, days:"1day", dayCond:"daily", elig:"all", note:"えちぜん鉄道（勝山永平寺線・三国芦原線）が1日乗り放題", src:"えちぜん鉄道 公式案内に基づく近似値（要確認）", date:"2025-04-01" },
+      { id:"manyo-1day", name:"万葉線1日乗車券", ops:["manyo"], lines:null, price:900, priceChild:450, days:"1day", dayCond:"daily", elig:"all", note:"万葉線（高岡軌道線・新湊港線）が1日乗り放題", src:"万葉線 公式案内に基づく近似値（要確認）", date:"2025-04-01" },
+      { id:"toyama-city-1day", name:"富山地鉄 市内電車1日乗車券", ops:["toyama-chitetsu"], lines:["chitetsu-city","chitetsu-daigaku","chitetsu-port"], price:900, priceChild:450, days:"1day", dayCond:"daily", elig:"all", note:"富山地鉄の市内電車（市内線・富山大学前線・富山港線）が1日乗り放題。鉄道線（本線・立山線・不二越上滝線）は対象外", src:"富山地方鉄道 公式案内に基づく近似値（要確認）", date:"2025-04-01" }
     );
-    /* 交通系ICカード カタログ（内蔵デフォルト）。
+    /* パス価格の最新化パッチ（2026-12-08に各社の公式情報等で確認できたもの）。
+priceDate が価格確認日。ここに無いパスは価格未確認として画面に「要確認」と表示する。
+ended: 発売終了 / periods: 有効期間（MM-DD の年次範囲） */
+const PASS_PRICE_UPDATES = {
+"jr-tokunai": { price:870, priceChild:430, priceDate:"2026-12-08", src:"JR東日本 公式ページ（都区内パス）で確認（2026-12-08）。2026年3月14日の運賃改定で760円から値上げ"},
+"jr-holiday": { price:2950, priceChild:1470, priceDate:"2026-12-08", src:"JR東日本 公式ページ（休日おでかけパス）で確認（2026-12-08）。2026年3月14日改定で2,720円から値上げ"},
+"jr-nonbiri": { price:2850, priceChild:1420, priceDate:"2026-12-08", src:"JR東日本 公式案内に基づく（2026-12-08確認）。2026年3月14日改定後の価格"},
+"jr-tokyo-free": { price:1720, priceChild:860, priceDate:"2026-12-08", src:"東京メトロ／JR東日本 公式ページ（東京フリーきっぷ）で確認（2026-12-08）。旧価格1,600円から値上げ"},
+"metro-24": { price:700, priceChild:350, priceDate:"2026-12-08", src:"東京メトロ 公式ページ（24時間券）で確認（2026-12-08）。旧価格800円から値下げ"},
+"metro-toei-common": { price:1100, priceChild:550, priceDate:"2026-12-08", src:"東京メトロ 公式ページ（共通1日乗車券）で確認（2026-12-08）。旧価格900円から値上げ"},
+"tokyo-subway-24": { price:1000, priceChild:500, priceDate:"2026-12-08", src:"東京メトロ 公式案内に基づく（2026-12-08確認）。24時間券1,000円（48時間1,500円・72時間2,000円）"},
+"toei-1day": { price:700, priceChild:350, priceDate:"2026-12-08", src:"東京都交通局 公式案内に基づく（2026-12-08確認）。価格据え置きを確認"},
+"osakametro-enjoy": { price:820, priceChild:310, priceWeekend:620, priceDate:"2026-12-08", src:"Osaka Metro 公式案内に基づく（2026-12-08確認）。平日820円・土休日620円・小児310円を確認"},
+"tokyu-1day": { price:780, priceChild:390, priceDate:"2026-12-08", src:"東急電鉄 公式案内に基づく（2026-12-08確認）。紙・PASMOは780円、Q SKIP購入時は740円の場合あり"},
+"surutto-3day": { price:5600, priceChild:2800, ended:true, priceDate:"2026-12-08", src:"スルッとKANSAI協議会 公式発表に基づく（2026-12-08確認）",
+note:"スルッとKANSAI（KANSAI THRU PASS）は2023年度（2024年3月）で発売終了。表示価格は最終発売時の国内価格。後継は関西レールウェイパス（訪日客向け）等"},
+"jrwest-kansai-area": { ended:true, priceDate:"2026-12-08", src:"JR西日本 公式案内に基づく（2026-12-08確認）",
+note:"関西エリアパスは2026年9月30日で発売終了と案内されています（要確認）。表示価格は発売時の近似値"},
+"jrwest-kansai-1day": { periods:[["03-20","05-31"],["09-10","11-30"]], priceDate:"2026-12-08", src:"JR西日本 公式案内に基づく（2026-12-08確認）。春季・秋季の期間限定発売（期間は目安・要確認）"}
+};
+for (const p of DEFAULT_PASSES){ const u = PASS_PRICE_UPDATES[p.id]; if (u) Object.assign(p, u);}
+
+/* ============ 列車種別（会社ごとの呼称・色分け）と時刻表モデル ============ */
+/* type key → 表示色。ラベルは会社ごとの呼称マップで決める */
+const TRAIN_TYPE_COLORS = {
+local:"#636366", junkyu:"#5aa469", "kukan-junkyu":"#8bc34a", kyuko:"#e8890c", "kukan-kyuko":"#d99a26",
+kaisoku:"#0071e3", "tokubetsu-kaisoku":"#5e5ce6", shinkaisoku:"#00418e", "kaisoku-kyuko":"#c2185b",
+"tsukin-kyuko":"#b26a00", "tsukin-kaisoku":"#2f6fb2", "tsukin-tokkyu":"#7d3c98", tokkyu:"#d92c2c",
+"kaisoku-tokkyu":"#a31545", "airport-kyuko":"#00a2a2", liner:"#8e6e00"
+};
+const TRAIN_TYPE_DEFAULT_LABELS = {
+local:"各駅停車", junkyu:"準急", "kukan-junkyu":"区間準急", kyuko:"急行", "kukan-kyuko":"区間急行",
+kaisoku:"快速", "tokubetsu-kaisoku":"特別快速", shinkaisoku:"新快速", "kaisoku-kyuko":"快速急行",
+"tsukin-kyuko":"通勤急行", "tsukin-kaisoku":"通勤快速", "tsukin-tokkyu":"通勤特急", tokkyu:"特急",
+"kaisoku-tokkyu":"快速特急", "airport-kyuko":"エアポート急行", liner:"ライナー"
+};
+/* 会社ごとの呼称：local の呼び名と、使う種別の上書き */
+const OP_TYPE_LABELS = {
+jr:{ local:"普通"}, jrwest:{ local:"普通", kaisoku:"快速", shinkaisoku:"新快速"}, jrc:{ local:"普通"},
+metro:{ local:"各駅停車"}, toei:{ local:"各駅停車"}, "osakametro":{ local:"各駅停車"},
+"kyoto-subway":{ local:"普通"}, "kobe-subway":{ local:"普通"}, "nagoya-subway":{ local:"普通"},
+keikyu:{ local:"普通", kyuko:"急行", "airport-kyuko":"エアポート急行", kaisoku:"快特", "kaisoku-tokkyu":"快特"},
+default:{ local:"各駅停車"}
+};
+/* 時刻表モデル（モデルダイヤ生成用の運転パターンと基準情報）。
+rev: ダイヤ改正日（データ基準）/ updated: データ更新日 / src: 出典。
+lines: 路線ごとの上書き（first/last は分単位、peak/day/off は運転間隔・分、types は種別の繰り返し） */
+const DEFAULT_TT_CONFIG = {
+meta: { rev:"2025-03-15", updated:"2025-12-08", src:"モデルダイヤ作成時の参考：各社のダイヤ改正情報（実ダイヤではない）"},
+opMeta: {
+jr:{ rev:"2025-03-15", updated:"2025-12-08", src:"JR東日本 ダイヤ改正情報（モデル作成時の参考）"},
+jrwest:{ rev:"2025-03-15", updated:"2025-12-08", src:"JR西日本 ダイヤ改正情報（モデル作成時の参考）"},
+jrc:{ rev:"2025-03-15", updated:"2025-12-08", src:"JR東海 ダイヤ改正情報（モデル作成時の参考）"}
+},
+lines: {
+"yamanote":{ peak:3, day:4, off:6, types:["local"]},
+"chuo":{ peak:4, day:6, off:10, types:["kaisoku","local","kaisoku","tokubetsu-kaisoku"]},
+"chuo-sobu":{ peak:4, day:6, off:10, types:["local"]},
+"sobu":{ peak:5, day:8, off:12, types:["kaisoku"]},
+"keihintohoku":{ peak:4, day:6, off:10, types:["local","kaisoku"]},
+"tokaido":{ peak:6, day:10, off:15, types:["local","kaisoku"]},
+"osaka-loop":{ peak:4, day:6, off:10, types:["local"]},
+"jrwest-tokaido":{ peak:5, day:8, off:12, types:["local","kaisoku","shinkaisoku","local","kaisoku"]},
+"hokuriku-line":{ peak:15, day:20, off:30, types:["local","kaisoku"]},
+"happyline-line":{ peak:20, day:30, off:40, types:["local"]},
+"ir-line":{ peak:20, day:30, off:40, types:["local","kaisoku"]},
+"ainokaze-line":{ peak:20, day:30, off:40, types:["local","kaisoku"]},
+"chitetsu-hon":{ peak:20, day:30, off:40, types:["local","kyuko"]},
+"hisui-line":{ peak:40, day:60, off:60, types:["local"]},
+"nanao-line":{ peak:30, day:40, off:60, types:["local"]}
+}
+};
+
+/* 交通系ICカード カタログ（内蔵デフォルト）。
        mutual: 全国相互利用の対象か / passOk: 定期券搭載の可否 / ops: 本データ収録範囲で使える事業者ID（地域限定カード用）
        areaLabel: 利用可能エリアの説明 / discontinued: 廃止済み
        情報は各発行事業者の公表情報に基づく近似・要確認。モバイル版（モバイルSuica・モバイルICOCA・Apple Pay等）は実カードと同等として扱う。 */
@@ -1567,7 +1798,10 @@ pass:{ c:25, s:10}, months:[1,2.85,5.42], detour:"自社線内のみ有効", thr
       { id:"noruca", name:"NORUCA", issuer:"新潟交通", mutual:false, passOk:false, ops:[], areaLabel:"新潟市内バス等", note:"全国相互利用の対象外。本データ収録範囲では利用できない" },
       { id:"luluca", name:"LuLuCa", issuer:"静岡鉄道", mutual:false, passOk:true, ops:["shizutetsu"], areaLabel:"静鉄電車・バス（静岡市）", note:"全国相互利用の対象外。JR東海（TOICAエリア）では使えない。本データでは静岡鉄道でのみ利用可" },
       { id:"iruca", name:"IruCa", issuer:"ことでん（高松琴平電気鉄道）", mutual:false, passOk:true, ops:[], areaLabel:"ことでん電車・バス（高松）", note:"全国相互利用の対象外。本データ収録範囲では利用できない" },
-      { id:"denden-nimoca", name:"でんでんnimoca", issuer:"熊本市交通局", mutual:true, passOk:false, areaLabel:"熊本市電ほか全国相互利用エリア（nimocaとして利用可）", note:"nimocaの一種として全国相互利用の対象" },
+      { id:"suica-mobile", name:"モバイルSuica", issuer:"JR東日本", mutual:true, passOk:true, mobile:true, areaLabel:"Suicaエリア（首都圏・仙台・新潟ほか）ほか全国相互利用エリア", note:"スマートフォンで使うモバイル版。利用可否・エリア等の制約は実カードと同等"},
+{ id:"pasmo-mobile", name:"モバイルPASMO", issuer:"PASMO協議会", mutual:true, passOk:true, mobile:true, areaLabel:"PASMOエリア（首都圏私鉄・地下鉄・バス）ほか全国相互利用エリア", note:"スマートフォンで使うモバイル版。利用可否・エリア等の制約は実カードと同等"},
+{ id:"icoca-mobile", name:"モバイルICOCA", issuer:"JR西日本", mutual:true, passOk:true, mobile:true, areaLabel:"ICOCAエリア（近畿・中国・北陸の一部ほか）ほか全国相互利用エリア", note:"スマートフォンで使うモバイル版。利用可否・エリア等の制約は実カードと同等"},
+{ id:"denden-nimoca", name:"でんでんnimoca", issuer:"熊本市交通局", mutual:true, passOk:false, areaLabel:"熊本市電ほか全国相互利用エリア（nimocaとして利用可）", note:"nimocaの一種として全国相互利用の対象" },
       { id:"rapica", name:"RapiCa", issuer:"鹿児島市交通局・南国交通・鹿児島交通", mutual:false, passOk:true, ops:[], areaLabel:"鹿児島市電・バス等", note:"全国相互利用の対象外。本データ収録範囲では利用できない" },
       { id:"okica", name:"OKICA", issuer:"沖縄都市モノレール等", mutual:false, passOk:true, ops:[], areaLabel:"ゆいレール・沖縄本島バス", note:"全国相互利用の対象外。本データ収録範囲では利用できない" },
       { id:"ci-ca", name:"CI-CA", issuer:"奈良交通", mutual:false, passOk:false, ops:[], areaLabel:"奈良交通バス", note:"全国相互利用の対象外。本データ収録範囲では利用できない（奈良県内の鉄道はICOCA・PiTaPa等が利用可）" },
@@ -1619,18 +1853,48 @@ pass:{ c:25, s:10}, months:[1,2.85,5.42], detour:"自社線内のみ有効", thr
         src:"JR東海・JR西日本 ICエリア案内に基づく（要確認）" },
       { station:"naoetsu", name:"直江津", between:"Suicaエリア（信越・えちごトキめき）", through:true, date:"2025-04-01",
         note:"直江津は信越本線・北陸本線方面の結節点です。妙高はねうまライン・日本海ひすいラインともSuicaエリアとして扱います（本データの判定に基づく近似・要確認）。ひすいラインの市振以東はICOCAエリアです。",
-        src:"JR東日本・えちごトキめき鉄道 ICエリア案内に基づく（要確認）" }
+        src:"JR東日本・えちごトキめき鉄道 ICエリア案内に基づく（要確認）" },
+      { station:"itoigawa", name:"糸魚川", between:"Suicaエリア（日本海ひすいライン） ⇔ IC未対応区間（大糸線）", through:false, date:"2025-04-01",
+        note:"糸魚川駅はえちごトキめき鉄道（Suicaエリア）とJR大糸線の境界です。大糸線（糸魚川〜南小谷）は交通系ICが使えない区間のため、ICで糸魚川を跨ぐ通し乗車はできません。糸魚川で一度出場し、きっぷを購入してください。",
+        src:"JR西日本・えちごトキめき鉄道 ICエリア案内に基づく（要確認）" },
+      { station:"inotani", name:"猪谷", between:"ICOCAエリア（高山本線・富山〜猪谷） ⇔ IC未対応区間（猪谷以南）", through:false, date:"2025-04-01",
+        note:"高山本線のICOCAエリアは富山〜猪谷とされます。猪谷以南（JR東海区間）はIC未対応区間のため、ICで猪谷を跨ぐ通し乗車はできません。猪谷で一度出場し、きっぷを購入してください（本データでは猪谷以南は未収録）。",
+        src:"JR西日本 ICエリア案内に基づく（要確認）" }
     ];
-    const NOT_COVERED = [
+    /* 境界駅ごとのIC処理区分：exit=改札を出て入場し直しが必要 / touch=ホームの中間改札・タッチ機で処理 /
+   through=そのまま通し乗車可（連絡運輸・相互利用で通算） / unknown=要確認。
+   checked は確認日。区分が無い駅は through フラグから推定し、確認日なし（要確認扱い）とする */
+const BOUNDARY_ACTIONS = {
+  atami:{ action:"exit", checked:"2026-12-08" },
+  maibara:{ action:"exit", checked:"2026-12-08" },
+  kameyama:{ action:"exit", checked:"2026-12-08" },
+  kozu:{ action:"exit", checked:"2026-12-08" },
+  ichiburi:{ action:"exit", checked:"2026-12-08" },
+  kofu:{ action:"exit", checked:"2026-12-08" },
+  shiojiri:{ action:"exit", checked:"2026-12-08" },
+  itoigawa:{ action:"exit", checked:"2026-12-08" },
+  inotani:{ action:"exit", checked:"2026-12-08" },
+  "omi-shiotsu":{ action:"through", checked:"2026-12-08" },
+  tsuruga:{ action:"through", checked:"2026-12-08" },
+  naoetsu:{ action:"through", checked:"2026-12-08" },
+  wakayama:{ action:"through", checked:"2026-12-08" },
+  shingu:{ action:"unknown", checked:"" }
+};
+for (const b of IC_BOUNDARIES){
+  const a = BOUNDARY_ACTIONS[b.station];
+  if (a){ b.action = a.action; b.checked = a.checked; }
+  else { b.action = b.through ? "through" : "exit"; b.checked = ""; }
+}
+const NOT_COVERED = [
       "ディズニーリゾートライン",
       "東武伊勢崎線（館林以北：足利市・伊勢崎方面）・野岩鉄道・会津鉄道方面",
       "JR東日本：上越線（水上以北）・信越本線（横川以西）・常磐線（大津港以北）・中央本線（藤野以西）・水郡線（下野宮以北）",
       "小田急箱根（鋼索線・ロープウェイ等）","横浜市営バス等のバス・路面電車（都電を除く）",
  "京都丹後鉄道（宮福線・宮舞線・宮豊線）、若桜鉄道、智頭急行、井原鉄道、錦川鉄道、平成筑豊鉄道等の中国・九州方面の第三セクター各線",
- "JR西日本：山陰本線（城崎温泉以西）・因美線・境線・木次線・山口線・美祢線・岩徳線・宇部線・小野田線・芸備線・福塩線・呉線・可部線等の中国エリア各線、舞鶴線・小浜線・越美北線・城端線・氷見線・高山本線（猪谷以西）",
- "北陸エリア（次段階で追加予定）：JR北陸本線（敦賀以東）・IRいしかわ鉄道・あいの風とやま鉄道・ハピラインふくい・えちぜん鉄道・福井鉄道・富山地方鉄道・富山ライトレール・万葉線・北陸鉄道・のと鉄道・黒部峡谷鉄道（米原〜敦賀のみ先行収録）",
+ "JR西日本：山陰本線（城崎温泉以西）・因美線・境線・木次線・山口線・美祢線・岩徳線・宇部線・小野田線・芸備線・福塩線・呉線・可部線等の中国エリア各線、舞鶴線・高山本線（猪谷以南はJR東海区間）",
+ "北陸エリアの一部：黒部峡谷鉄道の臨時列車・トロッコ列車の指定料金等は対象外（普通運賃のみ近似）。富山地鉄・福井鉄道・北陸鉄道のバス路線は対象外",
  "中部・東海エリア（次段階で追加予定）：JR東海各線（東海道本線の主要駅のみ収録）・名鉄各線・名古屋市営地下鉄・あおなみ線・愛知環状鉄道・リニモ・豊橋鉄道・遠州鉄道・静岡鉄道・天竜浜名湖鉄道・大井川鐵道・伊豆箱根鉄道・伊豆急行・長野電鉄・しなの鉄道・上田電鉄・アルピコ交通・三岐鉄道・養老鉄道・伊勢鉄道・樽見鉄道・明知鉄道・長良川鉄道等",
- "JR東日本：小海線・飯山線・只見線（会津若松方面）・米坂線・大糸線（全線未収録）・信越本線（長野〜直江津は第三セクターとして収録）",
+ "JR東日本：小海線・飯山線・只見線（会津若松方面）・米坂線・大糸線（南小谷以南）・信越本線（長野〜直江津は第三セクターとして収録）",
  "JR東海：名松線、JR四国・JR九州・JR北海道の全線",
  "近鉄：生駒鋼索線等の鋼索線、伊賀鉄道伊賀線（伊賀神戸〜伊賀上野）",
  "名鉄：全線（次段階で追加予定）",
@@ -1715,7 +1979,6 @@ WALK_LINKS.push(
 ["toyama","dentetsu-toyama",3,250,"富山（JR・あいの風）と電鉄富山（富山地鉄）は駅前広場を挟む徒歩連絡"],
 ["toyama","toyama-ekimae",2,150,"富山駅と富山駅停留場（富山地鉄市内線）の徒歩連絡"],
 ["fukui","fukui-eki",2,150,"福井（JR・ハピライン）と福井駅（えちぜん鉄道）は同一駅舎の至近"],
-["fukui","fukui-ekimae",3,250,"福井駅と福井駅前停留場（福井鉄道）の徒歩連絡"],
 ["fukui-eki","fukui-ekimae",2,150,"えちぜん鉄道福井駅と福井鉄道・福井駅前停留場の徒歩連絡"],
 ["kanazawa","hokutetsu-kanazawa",4,300,"金沢（JR・IR）と北鉄金沢（北陸鉄道浅野川線）の徒歩連絡"],
 ["hamamatsu","shin-hamamatsu",3,250,"浜松（JR）と新浜松（遠州鉄道）の徒歩連絡"],
@@ -1765,6 +2028,16 @@ WALK_LINKS.push(
 ["yamashina","keihan-yamashina",4,300,"山科（JR・地下鉄）と京阪山科（京阪京津線）の徒歩連絡"],
 ["wakayama","wakayamashi",15,1200,"和歌山（JR）と和歌山市（南海）の徒歩連絡（約1.2km）"],
 ["kameyama","kameyama-jrc",0,0,"__DUMMY4__"]
+);
+WALK_LINKS.pop();
+WALK_LINKS.push(
+["takaoka","takaoka-ekimae",2,150,"高岡（JR・あいの風）と高岡駅前（万葉線）は駅前広場を挟む徒歩連絡"],
+["toyama-ekimae","dentetsu-toyama",2,150,"富山駅停留場（富山地鉄市内線）と電鉄富山（富山地鉄本線）は至近の徒歩連絡"],
+["unazuki-onsen","unazuki-kg",3,250,"宇奈月温泉（富山地鉄）と宇奈月（黒部峡谷鉄道）は駅前を挟む徒歩連絡"],
+["nishi-kanazawa","shin-nishi-kanazawa",2,150,"西金沢（IRいしかわ鉄道）と新西金沢（北陸鉄道石川線）は至近の徒歩連絡"],
+["kanazawa","nomachi-ht",13,1000,"金沢（JR・IR）と野町（北陸鉄道石川線）の徒歩連絡（約1km）"],
+["minami-toyama-ekimae","minami-toyama",2,150,"南富山駅前（富山地鉄市内線）と南富山（富山地鉄不二越・上滝線）は至近の徒歩連絡"],
+["echizen-hanando","fukui-eki",0,0,"__DUMMY_HOKURIKU__"]
 );
 WALK_LINKS.pop();
 /* 駅座標（緯度・経度）：主要駅・乗換駅を中心に収録した概算値。
@@ -1925,6 +2198,19 @@ Object.assign(COORDS, {
 "shigaraki":[34.8790,136.0610],"hojomachi":[34.9910,134.8280],"sanda":[34.8900,135.2295],"hamaotsu":[35.0105,135.8645],
 "wakayamashi":[34.2365,135.1665],"mizuma-kannon":[34.3980,135.3860],"kishi":[34.2090,135.3110],"shingu-st":[33.7240,135.9970],
 "kameoka":[35.0060,135.5810],"ayabe":[35.3030,135.2510],"sonobe":[35.1050,135.4830],"nijo":[35.0115,135.7470]
+});
+Object.assign(COORDS, {
+"fukui-eki":[36.0615,136.2240],"dentetsu-toyama":[36.7015,137.2145],"toyama-ekimae":[36.7012,137.2132],"takaoka-ekimae":[36.7412,137.0145],
+"tsubata":[36.6695,136.7290],"nanao":[36.9645,136.9680],"wakura-onsen":[37.0860,136.9255],"daishoji":[36.3025,136.2315],
+"kagaonsen":[36.3200,136.2450],"awaraonsen":[36.2145,136.1945],"takefu":[36.0565,136.1820],"sabae":[36.1845,136.1870],
+"kurikara":[36.6730,136.9580],"ishido":[36.6780,137.1010],"kosugi":[36.7240,137.0950],"namerikawa":[36.7720,137.3440],
+"uozu":[36.8220,137.4050],"tomari":[36.8225,137.5750],"ichiburi":[36.9820,137.6540],"himi":[36.8555,136.9890],
+"johana":[36.5265,136.8750],"tonami":[36.6440,136.9600],"inotani":[36.5410,137.2350],"obama":[35.4830,135.7470],
+"higashi-maizuru":[35.4700,135.3900],"echizen-ono":[35.9800,136.4870],"kuzuryuko":[35.8950,136.6600],"katsuyama":[36.0600,136.5020],
+"mikuni-minato":[36.2220,136.1500],"takefu-shin":[36.0560,136.1790],"tateyama-ct":[36.5830,137.4470],"kamiichi":[36.6980,137.4250],
+"dentetsu-kurobe":[36.8720,137.4450],"iwasehama":[36.7970,137.2280],"koshinokata":[36.7780,137.0290],"keyakidaira":[36.6950,137.6580],
+"uchinada":[36.6535,136.6455],"tsurugi":[36.4480,136.6040],"anamizu":[37.2330,137.0810],"minami-otari":[36.7760,137.8610],
+"nomachi-ht":[36.5520,136.6480],"unazuki-kg":[36.8170,137.5820],"eiheijiguchi":[36.0920,136.3470],"tawaramachi-fk":[36.0830,136.2110]
 });
 /* 駅辞書その1（JR東日本）： "id=駅名=かな" を ; 連結 */
     const STN1 = [
@@ -2132,6 +2418,13 @@ Object.assign(COORDS, {
       "tennoji-ekimae=天王寺駅前=てんのうじえきまえ;abeno-tram=阿倍野=あべの;matsumushi=松虫=まつむし;higashi-tengachaya=東天下茶屋=ひがしてんがちゃや;kitabatake=北畠=きたばたけ;himematsu=姫松=ひめまつ;tezukayama-sanchome=帝塚山三丁目=てづかやまさんちょうめ;tezukayama-yonchome=帝塚山四丁目=てづかやまよんちょうめ;kannoki=神ノ木=かんのき;sumiyoshi-tram=住吉=すみよし;sumiyoshi-toriimae=住吉鳥居前=すみよしとりいまえ;hosoigawa=細井川=ほそいがわ;anryucho=安立町=あんりゅうちょう;abikomichi=我孫子道=あびこみち;shin-imamiya-ekimae=新今宮駅前=しんいまみやえきまえ;imaike=今池=いまいけ;imafune=今船=いまふね;matsuda-h=松田=まつだ;kita-tengachaya=北天下茶屋=きたてんがちゃや;shotenzaka=聖天坂=しょうてんざか;tenjin-no-mori=天神ノ森=てんじんのもり;higashi-tamade=東玉出=ひがしたまで;tsukanishi=塚西=つかにし;higashi-kohama=東粉浜=ひがしこはま;yamatogawa=大和川=やまとがわ;takasu-jinja=高須神社=たかすじんじゃ;ayanocho=綾ノ町=あやのちょう;shinmeicho=神明町=しんめいちょう;myokokuji-mae=妙国寺前=みょうこくじまえ;hanataguchi=花田口=はなたぐち;oshoji=大小路=おおしょうじ;shukuin=宿院=しゅくいん;terajicho=寺地町=てらじちょう;goryomae=御陵前=ごりょうまえ;higashi-minato=東湊=ひがしみなと;ishizu-kita=石津北=いしづきた;ishizu-tram=石津=いしづ;funao=船尾=ふなお;hamadera-ekimae=浜寺駅前=はまでらえきまえ;shijo-omiya=四条大宮=しじょうおおみや;nishi-oji-sanjo=西大路三条=にしおうじさんじょう;yamanouchi=山ノ内=やまのうち;randen-tenjingawa=嵐電天神川=らんでんてんじんがわ;kaiko-no-yashiro=蚕ノ社=かいこのやしろ;uzumasa-koryuji=太秦広隆寺=うずまさこうりゅうじ;katabiranotsuji=帷子ノ辻=かたびらのつじ;kurumazaki-jinja=車折神社=くるまざきじんじゃ;rokuoin=鹿王院=ろくおういん;arashiyama-randen=嵐山=あらしやま;satsueisho-mae=撮影所前=さつえいしょまえ;narutaki=鳴滝=なるたき;tokiwa=常盤=ときわ;utano=宇多野=うたの;omuro-ninnaji=御室仁和寺=おむろにんなじ;myoshinji=妙心寺=みょうしんじ;ryuanji=龍安寺=りゅうあんじ;tojiin=等持院=とうじいん;kitano-hakubaicho=北野白梅町=きたのはくばいちょう;mototanaka=元田中=もとたなか;chayama=茶山=ちゃやま;ichijoji=一乗寺=いちじょうじ;shugakuin=修学院=しゅうがくいん;takaragaike=宝ヶ池=たからがいけ;yase-hieizanguchi=八瀬比叡山口=やせひえいざんぐち;hachiman-mae-e=八幡前=はちまんまえ;iwakura=岩倉=いわくら;kibuneguchi=貴船口=きぶねぐち;ninose=二ノ瀬=にのせ;ichihara-e=市原=いちはら;kurama=鞍馬=くらま;minatogawa=湊川=みなとがわ;maruyama-sk=丸山=まるやま;hiyodorigoe=鵯越=ひよどりごえ;suzurandai=鈴蘭台=すずらんだい;kita-suzurandai=北鈴蘭台=きたすずらんだい;yamanomachi=山の街=やまのまち;minotani=箕谷=みのたに;hanayama=花山=はなやま;oike=大池=おおいけ;shintetsu-rokko=神鉄六甲=しんてつろっこう;karatodai=唐櫃台=からとだい;arimaguchi=有馬口=ありまぐち;gosha=五社=ごしゃ;okaba=岡場=おかば;taoji=田尾寺=たおじ;niro=二郎=にろう;dojo-minamiguchi=道場南口=どうじょうみなみぐち;shintetsu-dojo=神鉄道場=しんてつどうじょう;yokoyama-sk=横山=よこやま;sanda-hommachi=三田本町=さんだほんまち;arima-onsen=有馬温泉=ありまおんせん;suzurandai-nishiguchi=鈴蘭台西口=すずらんだいにしぐち;nishi-suzurandai=西鈴蘭台=にしすずらんだい;aina=藍那=あいな;kawaike=川池=かわいけ;kizu-sk=木津=きづ;kobata=木幡=こばた;sakae-sk=栄=さかえ;oshibedani=押部谷=おしべだに;midorigaoka=緑が丘=みどりがおか;hirono-golfjo-mae=広野ゴルフ場前=ひろのごるふじょうまえ;shijimi=志染=しじみ;ebisu-sk=恵比須=えびす;miki-uenomaru=三木上の丸=みきうえのまる;miki=三木=みき;omura=大村=おおむら;shinkai-sk=新開=しんかい;flower-town=フラワータウン=ふらわーたうん;minami-woody-town=南ウッディタウン=みなみうっでぃたうん;woody-town-chuo=ウッディタウン中央=うっでぃたうんちゅうおう;higashi-suma=東須磨=ひがしすま;tsukimiyama=月見山=つきみやま;sumadera=須磨寺=すまでら;sanyo-suma=山陽須磨=さんようすま;sanyo-shioya=山陽塩屋=さんようしおや;takino-chaya=滝の茶屋=たきのちゃや;higashi-tarumi=東垂水=ひがしたるみ;sanyo-tarumi=山陽垂水=さんようたるみ;kasumigaoka=霞ヶ丘=かすみがおか;maiko-koen=舞子公園=まいここうえん;nishi-maiko=西舞子=にしまいこ;okuradani=大蔵谷=おおくらだに;hitomaru-mae=人丸前=ひとまるまえ;sanyo-akashi=山陽明石=さんようあかし;nishi-shimmachi=西新町=にししんまち;hayashisaki-matsuekaigan=林崎松江海岸=はやしさきまつえかいがん;fujie=藤江=ふじえ;naka-yagi=中八木=なかやぎ;ejigashima=江井ヶ島=えいがしま;nishi-ejigashima=西江井ヶ島=にしえいがしま;sanyo-uozumi=山陽魚住=さんよううおずみ;higashi-futami=東二見=ひがしふたみ;nishi-futami=西二見=にしふたみ;harimacho=播磨町=はりまちょう;befu-s=別府=べふ;hamanomiya=浜の宮=はまのみや;onoenomatsu=尾上の松=おのえのまつ;takasago-s=高砂=たかさご;arai-s=荒井=あらい;iho=伊保=いほ;sone-s=曽根=そね;sanyo-himeji=山陽姫路=さんようひめじ;shikama=飾磨=しかま;nishi-shikama=西飾磨=にししかま;yumesakigawa=夢前川=ゆめさきがわ;hirohata=広畑=ひろはた;sanyo-temma=山陽天満=さんようてんま;hiramatsu=平松=ひらまつ;sanyo-aboshi=山陽網干=さんようあぼし;kinunobebashi=絹延橋=きぬのべばし;takiyama=滝山=たきやま;uguisu-no-mori=鶯の森=うぐいすのもり;tsuzumigataki=鼓ヶ滝=つづみがたき;tada-n=多田=ただ;hirano-n=平野=ひらの;ichinotorii=一の鳥居=いちのとりい;uneno=畦野=うねの;yamashita-n=山下=やました;sasabe=笹部=ささべ;kofudai-n=光風台=こうふうだい;tokiwadai-n=ときわ台=ときわだい;myokenguchi=妙見口=みょうけんぐち;nissei-chuo=日生中央=にっせいちゅうおう;osaka-airport=大阪空港=おおさかくうこう;shibahara-handai-mae=柴原阪大前=しばはらはんだいまえ;shoji-m=少路=しょうじ;banpaku-kinen-koen=万博記念公園=ばんぱくきねんこうえん;unobe=宇野辺=うのべ;minami-ibaraki=南茨木=みなみいばらき;sawaragi=沢良宜=さわらぎ;minami-settsu=南摂津=みなみせっつ;settsu-m=摂津=せっつ;kadoma-shi=門真市=かどまし;koen-higashiguchi=公園東口=こうえんひがしぐち;handai-byoin-mae=阪大病院前=はんだいびょういんまえ;toyokawa-m=豊川=とよかわ;saito-nishi=彩都西=さいとにし;boeki-center=貿易センター=ぼうえきせんたー;port-terminal=ポートターミナル=ぽーとたーみなる;naka-koen=中公園=なかこうえん;minatojima=みなとじま=みなとじま;shimin-hiroba=市民広場=しみんひろば;iryo-center=医療センター=いりょうせんたー;keisan-kagaku-center=計算科学センター=けいさんかがくせんたー;kobe-airport=神戸空港=こうべくうこう;minami-uozaki=南魚崎=みなみうおざき;island-kitaguchi=アイランド北口=あいらんどきたぐち;island-center=アイランドセンター=あいらんどせんたー;marine-park=マリンパーク=まりんぱーく;fujitec-mae=フジテック前=ふじてっくまえ;toriimoto=鳥居本=とりいもと;hikone-serikawa=彦根芹川=ひこねせりがわ;hikoneguchi=彦根口=ひこねぐち;takamiya-o=高宮=たかみや;amago-o=尼子=あまご;toyosato-o=豊郷=とよさと;echigawa=愛知川=えちがわ;gokasho=五個荘=ごかしょう;kawabe-no-mori=河辺の森=かわべのもり;yokaichi=八日市=ようかいち;haseno=長谷野=はせの;daigakumae-o=大学前=だいがくまえ;kyocera-mae=京セラ前=きょうせらまえ;sakuragawa-o=桜川=さくらがわ;asahino=朝日野=あさひの;asahi-otsuka=朝日大塚=あさひおおつか;hino-o=日野=ひの;minakuchi-matsuo=水口松尾=みなくちまつお;minakuchi=水口=みなくち;minakuchi-ishibashi=水口石橋=みなくちいしばし;minakuchi-jonan=水口城南=みなくちじょうなん;screen=スクリーン=すくりーん;taga-taisha-mae=多賀大社前=たがたいしゃまえ;shin-yokaichi=新八日市=しんようかいち;taro-boguchi=太郎坊宮前=たろうぼうぐうまえ;ichinobe-o=市辺=いちのべ;hirata-o=平田=ひらた;musa=武佐=むさ;kaizuka-shiyakusho-mae=貝塚市役所前=かいづかしやくしょまえ;konogi=近木=こんぎ;ishizai=石才=いしざい;kiyomidai=清見台=きよみだい;nagoshi=名越=なごし;mori-m=森=もり;mitsumatsu=三ツ松=みつまつ;mikayamaguchi=三ヶ山口=みかやまぐち;mizuma-kannon=水間観音=みずまかんのん;tanakaguchi=田中口=たなかぐち;nichizengu=日前宮=にちぜんぐう;kozen=神前=こうぜん;kamayama=竈山=かまやま;kotsu-center-mae=交通センター前=こうつうせんたーまえ;okazaki-mae=岡崎前=おかざきまえ;kire=吉礼=きれ;itakiso=伊太祈曽=いたきそ;sando=山東=さんどう;oike-yuen=大池遊園=おおいけゆうえん;nishi-yamaguchi=西山口=にしやまぐち;kanrojimae=甘露寺前=かんろじまえ;kishi=貴志=きし;shigaraki-guchi=信楽口=しがらきぐち;kumoi=雲井=くもい;chokushi=勅旨=ちょくし;gyokukeiji-mae=玉桂寺前=ぎょくけいじまえ;shigaraki=信楽=しがらき;abiki=網引=あびき;tahara-h=田原=たはら;hokkeguchi=法華口=ほっけぐち;harima-shimosato=播磨下里=はりましもさと;cho-h=長=ちょう;harima-yokota=播磨横田=はりまよこた;ishino=石野=いしの;hojomachi=北条町=ほうじょうまち",
       "rokujizo=六地蔵=ろくじぞう;kurakuenguchi=苦楽園口=くらくえんぐち;nabari=名張=なばり;randen-saga=嵐電嵯峨=らんでんさが;arashiyama-hankyu=嵐山=あらしやま;kami-katsura=上桂=かみかつら;matsuo-taisha=松尾大社=まつおたいしゃ"
     ].join(";");
+        /* 駅辞書その8（第5段階：北陸全線） */
+    const STN8 = [
+      "imajo=今庄=いまじょう;yunoo=湯尾=ゆのお;nanjo=南条=なんじょう;oshio=王子保=おうしお;takefu=武生=たけふ;sabae=鯖江=さばえ;kita-sabae=北鯖江=きたさばえ;odoro=大土呂=おおどろ;echizen-hanando=越前花堂=えちぜんはなんどう;fukui=福井=ふくい;morita=森田=もりた;harue=春江=はるえ;maruoka=丸岡=まるおか;awaraonsen=芦原温泉=あわらおんせん;hosorogi=細呂木=ほそろぎ;ushinoya=牛ノ谷=うしのや;daishoji=大聖寺=だいしょうじ;kagaonsen=加賀温泉=かがおんせん;iburihashi=動橋=いぶりはし;awazu-ir=粟津=あわづ;komatsu=小松=こまつ;meiho=明峰=めいほう;nomi-neagari=能美根上=のみねあがり;komaiko=小舞子=こまいこ;mikawa=美川=みかわ;kaga-kasama=加賀笠間=かがかさま;nishi-matto=西松任=にしまっと;matto=松任=まっとう;nonoichi=野々市=ののいち;nishi-kanazawa=西金沢=にしかなざわ;kanazawa=金沢=かなざわ;higashi-kanazawa=東金沢=ひがしかなざわ;morimoto=森本=もりもと;tsubata=津幡=つばた;naka-tsubata=中津幡=なかつばた;hon-tsubata=本津幡=ほんつばた;nose-st=能瀬=のせ;kurikara=倶利伽羅=くりから;ishido=石動=いするぎ;fukuoka-tt=福岡=ふくおか;nishi-takaoka=西高岡=にしたかおか;takaoka-yabunami=高岡やぶなみ=たかおかやぶなみ;takaoka=高岡=たかおか;etchu-daimon=越中大門=えっちゅうだいもん;kosugi=小杉=こすぎ;kureha=呉羽=くれは;toyama=富山=とやま;higashi-toyama=東富山=ひがしとやま;mizuhashi=水橋=みずはし;namerikawa=滑川=なめりかわ;higashi-namerikawa=東滑川=ひがしなめりかわ;uozu=魚津=うおづ;kurobe=黒部=くろべ;ikuji=生地=いくじ;nyuzen=入善=にゅうぜん;tomari=泊=とまり;etchu-miyazaki=越中宮崎=えっちゅうみやざき;ichiburi=市振=いちぶり;oyashirazu=親不知=おやしらず;omi-itoi=青海=おうみ;itoigawa=糸魚川=いといがわ;kajiyashiki=梶屋敷=かじやしき;uramoto=浦本=うらもと;no-st=能生=のう;tsutsuishi=筒石=つついし;nadachi=名立=なだち;arimagawa=有馬川=ありまがわ;tanihama=谷浜=たにはま;naoetsu=直江津=なおえつ;noto-ninomiya=能登二宮=のとにのみや;kashima-nt=鹿西=かしま;yokoyama-nt=横山=よこやま;takahama-nt=高浜=たかはま;hodatsu=宝達=ほうだつ;chiji=千路=ちじ;kanamaru=金丸=かなまる;notobe=能登部=のとべ;yoshikawa-nt=良川=よしかわ;nanao=七尾=ななお;wakura-onsen=和倉温泉=わくらおんせん;etchu-kokubu=越中国分=えっちゅうこくぶ;nomachi=能町=のうまち;fushiki=伏木=ふしき;amaharashi=雨晴=あまはらし;shimao=島尾=しまお;himi=氷見=ひみ;futsukaichi=二塚=ふつかいち;hayashi-jn=林=はやし;toide=戸出=といで;aburaden=油田=あぶらでん;tonami=砺波=となみ;higashi-nojiri=東野尻=ひがしのじり;takagi-jn=高儀=たかぎ;fukuno=福野=ふくの;higashi-ishiguro=東石黒=ひがしいしぐろ;fukumitsu=福光=ふくみつ;etchu-yamada=越中山田=えっちゅうやまだ;johana=城端=じょうはな;nishi-toyama=西富山=にしとやま;fuchu-usaka=婦中鵜坂=ふちゅううさか;chisato=千里=ちさと;hayahoshi=速星=はやほし;inotani=猪谷=いのたに;nishi-tsuruga=西敦賀=にしつるが;awano=粟野=あわの;higashi-obama=東小浜=ひがしおばま;obama=小浜=おばま;seihama=勢浜=せいはま;kato-ob=加斗=かと;wakasa-hongo=若狭本郷=わかさほんごう;wakasa-wada=若狭和田=わかさわだ;wakasa-takahama=若狭高浜=わかさたかはま;aoi-ob=青郷=あおい;matsunoodera=松尾寺=まつのおでら;higashi-maizuru=東舞鶴=ひがしまいづる;rokujo=六条=ろくじょう;asuwa=足羽=あすわ;echizen-togo=越前東郷=えちぜんとうごう;ichijodani=一乗谷=いちじょうだに;echizen-takada=越前高田=えちぜんたかだ;ichinami=市波=いちなみ;echizen-shimoyama=越前下山=えちぜんしもやま;echizen-ono=越前大野=えちぜんおおの;echizen-tano=越前田野=えちぜんたの;echizen-tomida=越前富田=えちぜんとみだ;shimo-yuino=下唯野=しもゆいの;kakigashima=柿ヶ島=かきがしま;kuzuryuko=九頭竜湖=くずりゅうこ;himekawa=姫川=ひめかわ;kotaki=小滝=こたき;nechi=根知=ねち;kubiki-ono=頸城大野=くびきおおの;hiraiwa=平岩=ひらいわ;minami-otari=南小谷=みなみおたり;fukui-eki=福井=ふくい;shin-fukui=新福井=しんふくい;fukuiguchi=福井口=ふくいぐち;echizen-kaihotsu=越前開発=えちぜんかいはつ;echizen-shimabashi=越前島橋=えちぜんしまばし;kannonmachi=観音町=かんのんまち;matsuoka=松岡=まつおか;shiizakai=椎柴=しいざかい;echizen-nonaka=越前野中=えちぜんのなか;sanno-ez=山王=さんのう;echizen-takehara=越前竹原=えちぜんたけはら;kobata-ez=小舟渡=こぶなと;hojima=保島=ほうじま;eiheijiguchi=永平寺口=えいへいじぐち;shimoshii=下志比=しもしひ;komyoji=光明寺=こうみょうじ;katsuyama=勝山=かつやま;matsumoto-machiya=まつもと町屋=まつもとまちや;nishi-bessho=西別所=にしべっしょ;tawaramachi-fk=田原町=たわらまち;fukudai-mae=福大前西福井=ふくだいまえにしふくい;nikka-kagaku-mae=日華化学前=にっかかがくまえ;yatsushima=八ツ島=やつしま;shimba=新田=しんば;nakatsuno=中角=なかつ;washizuka-haribara=鷲塚針原=わしづかはりばら;taromaru=太郎丸=たろうまる;nishinagata-yurinosato=西長田ゆりの里=にしながたゆりのさと;awara-yunomachi=あわら湯のまち=あわらゆのまち;mizui=水居=みずい;mikuni-jinja=三国神社=みくにじんじゃ;mikuni=三国=みくに;mikuni-minato=三国港=みくにみなと;takefu-shin=たけふ新=たけふしん;kitago=北府=きたごう;sports-koen=スポーツ公園=すぽーつこうえん;iehisa=家久=いえひさ;sano-ft=佐野=さの;mizuoshi=水落=みずおし;shinmei=神明=しんめい;tobanaka=鳥羽中=とばなか;sanjuhassha=三十八社=さんじゅうはっしゃ;asozu=浅水=あそうづ;harmony-hall=ハーモニーホール=はーもにーほーる;seimei=清明=せいめい;ebata=江端=えばた;bell-mae=ベル前=べるまえ;akajuji-mae=赤十字前=せきじゅうじまえ;shoko-kaigisho-mae=商工会議所前=しょうこうかいぎしょまえ;fukui-joshi-odori=福井城址大名町=ふくいじょうしおおなまち;fukui-ekimae=福井駅前=ふくいえきまえ;jinai-joshi-koko=仁愛女子高校=じんあいじょしこうこう;dentetsu-toyama=電鉄富山=でんてつとやま;inarimachi=稲荷町=いなりまち;shinjo-tanaka=新庄田中=しんじょうたなか;higashi-shinjo=東新庄=ひがししんじょう;etchu-ebara=越中荏原=えっちゅうえばら;etchu-sango=越中三郷=えっちゅうさんごう;etchu-funahashi=越中舟橋=えっちゅうふなはし;terada-ct=寺田=てらだ;etchu-izumi=越中泉=えっちゅういずみ;ainoki=相ノ木=あいのき;shin-ainoki=新相ノ木=しんあいのき;kamiichi=上市=かみいち;shin-miyagawa=新宮川=しんみやがわ;naka-kazumi=中加積=なかかづみ;nishi-kazumi=西加積=にしかづみ;nishi-namerikawa=西滑川=にしなめりかわ;naka-namerikawa=中滑川=なかなめりかわ;dentetsu-uozu=電鉄魚津=でんてつうおづ;shin-uozu=新魚津=しんうおづ;kyoden=経田=きょうでん;dentetsu-ishida=電鉄石田=でんてついしだ;dentetsu-kurobe=電鉄黒部=でんてつくろべ;higashi-mikkaichi=東三日市=ひがしみっかいち;ogyu=荻生=おぎゅう;nagaya=長屋=ながや;shin-kurobe=新黒部=しんくろべ;shitayama=舌山=したやま;wakaguri=若栗=わかぐり;tochiya=栃屋=とちや;urayama=浦山=うらやま;oroshizawa=下立=おろしざわ;hongu-ct=本宮=ほんぐう;unazuki-onsen=宇奈月温泉=うなづきおんせん;gohyakkoku=五百石=ごひゃっこく;enokimachi=榎町=えのきまち;shitadan=下段=しただん;kamagafuchi=釜ヶ淵=かまがふち;sawada-ct=沢田=さわだ;iwakuraji=岩峅寺=いわくらじ;tateyama-ct=立山=たてやま;minami-toyama=南富山=みなみとやま;fujikoshi=不二越=ふじこし;oizumi-ct=大泉=おおいずみ;arisawa=有沢=ありさわ;honjoji=本郷寺=ほんごうじ;nunoichi=布市=ぬのいち;kaihotsu=開発=かいはつ;tsukioka-ct=月岡=つきおか;oshima-ct=大島=おおしま;kamidaki=上滝=かみだき;toyama-ekimae=富山駅=とやまえき;shinchi-kinenbashi=新富町=しんとみちょう;denki-biru-mae=電気ビル前=でんきびるまえ;aramachi=荒町=あらまち;sakurabashi=桜橋=さくらばし;jigyo-koen-mae=地場産業センター前=じばさんぎょうせんたーまえ;kenko-kaikan-mae=県民会館前=けんみんかいかんまえ;nishi-cho=西町=にしちょう;nakamachi-ct=中町=なかまち;taihei-dori=大平橋=たいへいばし;minami-toyama-ekimae=南富山駅前=みなみとやまえきまえ;toyama-odori=富山大橋=とやまおおはし;tomitsu=富突=とみつ;toyama-daigaku-mae=富山大学前=とやまだいがくまえ;marunouchi-ct=丸の内=まるのうち;okuda-chugakko-mae=奥田中学校前=おくだちゅうがっこうまえ;shimo-okui=下奥井=しもおくい;awajima=粟島=あわじま;etchu-hongo=越中本郷=えっちゅうほんごう;higashi-iwase=東岩瀬=ひがしいわせ;iwasehama=岩瀬浜=いわせはま;takaoka-ekimae=高岡駅前=たかおかえきまえ;suehirocho-my=末広町=すえひろちょう;kataharamachi=片原町=かたはらまち;sakashitamachi=坂下町=さかしたまち;kyukyu-iryo-center=急患医療センター前=きゅうかんいりょうせんたーまえ;hirokoji=広小路=ひろこうじ;shikino-chugakko-mae=志貴野中学校前=しきのちゅうがっこうまえ;ejiri=江尻=えじり;asahigaoka=旭ヶ丘=あさひがおか;ogino=荻布=おぎの;shin-nomachi=新能町=しんのうまち;yonezu=米島口=よねづ;nomachiguchi=能町口=のうまちぐち;shin-machiguchi=新町口=しんまちぐち;naka-shinminato=中新湊=なかしんみなと;higashi-shinminato=東新湊=ひがししんみなと;kaiomaru=海王丸=かいおうまる;koshinokata=越ノ潟=こしのかた;unazuki-kg=宇奈月=うなづき;yanagibashi=柳橋=やなぎばし;moriishi=森石=もりいし;kuronagi=黒薙=くろなぎ;kanetsuri=鐘釣=かねつり;keyakidaira=欅平=けやきだいら;hokutetsu-kanazawa=北鉄金沢=ほくてつかなざわ;nanatsuya=七ツ屋=ななつや;kamimoroe=上諸江=かみもろえ;isobe-ht=磯部=いそべ;waridashi=割出=わりだし;mitsukuchi=三口=みつくち;mitsuya=三屋=みつや;ogawa-ht=大河端=おがわばた;kagatsume=蚊爪=かがつめ;kitama=北間=きたま;nakahashi=中橋=なかはし;uchinada=内灘=うちなだ;nomachi-ht=野町=のまち;nishi-izumi=西泉=にしいずみ;shin-nishi-kanazawa=新西金沢=しんにしかなざわ;oshino=押野=おしの;nonoichi-ht=野々市=ののいち;nonoichi-kodaimae=野々市工大前=ののいちこうだいまえ;mabae=馬替=まばえ;nukajutaku-mae=額住宅前=ぬかじゅうたくまえ;otsuka-ht=乙丸=おとまる;shijima=四十万=しじま;yoheida=陽羽里=ようはだ;sodani=曽谷=そだに;dohoji=道法寺=どうほうじ;inokuchi=井口=いのくち;ko-nonoichi=小野々市=こののいち;tsurugi=鶴来=つるぎ;noto-nakajima=能登中島=のとなかじま;nishigishi=西岸=にしぎし;noto-kashima=能登鹿島=のとかしま;anamizu=穴水=あなみず"
+    ].join(";");
+    const STN9 = [
+      "owada-keihan=大和田=おおわだ;nozaki-jrw=野崎=のざき;ogimachi-osk=扇町=おうぎまち;okurayama-kobe=大倉山=おおくらやま;kencho-mae-kobe=県庁前=けんちょうまえ;midorigaoka-shinki=緑が丘=みどりがおか;hase-jrw=長谷=はせ;kitayama-kyoto=北山=きたやま"
+    ].join(";");
     /* 路線データ（第2段階追加分） */
     const LINES_EXTRA = [
       ["mito-line","jr","水戸線","#00B261",0,"oyama,2.2,3 odabayashi,2.6,3 yuki,2.3,3 tamado,2.3,3 shimodate,3.7,4 niihari,3.2,3 yamato-mito,3.1,3 iwase,2.4,3 haguro,2.6,3 fukuhara,2.9,3 inada,2.6,3 kasama,3.3,4 shishido,3.2,3 tomobe,0,0"],
@@ -2176,7 +2469,7 @@ Object.assign(COORDS, {
       ["kosei","jrwest","湖西線","#0072BC",0,"yamashina,4.3,4 otsukyo,3.3,3 karasaki,2.7,3 hieizan-sakamoto,3.0,3 ogoto-onsen,3.9,4 katata,3.8,4 mano,3.3,3 wani,4.3,4 omi-maiko,3.2,3 kita-komatsu,5.4,5 omi-takashima,5.4,5 adogawa,3.8,4 omi-imazu,5.4,5 shin-asahi,3.8,4 omi-nakasho,4.1,4 makino,5.0,5 nagahara-k,9.6,9 omi-shiotsu,0,0"],
       ["hanwa","jrwest","阪和線","#ED6C00",0,"tennoji,1.4,2 bishoen,1.2,1 minami-tanabe,1.1,1 tsurugaoka,1.2,1 nagai-jr,1.4,2 abikocho,1.1,1 sugimotocho,1.4,2 asaka-h,1.2,1 sakai-hanwa,1.6,2 mikunigaoka,1.4,2 mozu,1.3,2 uenoshiba,1.4,2 tsukuno,1.5,2 otori,1.3,2 tomiki,1.6,2 kita-shinoda,1.5,2 shinodayama,1.4,2 izumi-fuchu,1.6,2 kumeda,2.1,2 shimomatsu,1.7,2 higashi-kishiwada,2.4,3 higashi-sano,2.5,3 kumatori,3.1,3 hineno,2.6,3 nagataki,1.9,2 shinge,2.0,2 izumi-sunagawa,2.4,3 izumi-tottori,2.4,3 yamanakadani,3.2,3 kii,4.5,5 rokujuya,2.7,3 kii-nakanoshima,1.7,2 wakayama,0,0"],
       ["fukuchiyama","jrwest","福知山線（JR宝塚線）","#F8B500",0,"osaka,1.9,2 tsukamoto,3.9,4 amagasaki,2.4,3 tsukaguchi-jr,1.8,2 inadera,1.9,2 itami-jr,1.9,2 kita-itami,1.6,2 kawanishi-ikeda,2.4,3 nakayamadera,2.4,3 takarazuka,2.2,2 namaze,3.1,3 nishinomiya-najio,3.4,4 takedao,4.3,5 dojo,3.7,4 sanda,2.7,3 shin-sanda,2.0,2 hirono,2.9,3 aino,3.0,3 aimoto,2.6,3 kusano,2.5,3 furuichi-jr,3.1,3 minami-yashiro,2.2,2 sasayamaguchi,2.6,3 tamba-oyama,3.4,4 shimotaki,3.2,4 tanigawa,4.4,5 kaibara,3.2,4 iso,3.7,4 kuroi,3.4,4 ichijima,4.5,5 tamba-takeda,5.8,6 fukuchiyama,0,0"],
-      ["gakkentoshi","jrwest","片町線（学研都市線）","#C8006B",0,"kyobashi-osaka,3.0,3 hanaten,2.1,2 tokuan,1.9,2 konoike-shinden,2.0,2 suminodo,2.1,2 nozaki,1.9,2 shijonawate,2.2,2 shinobigaoka,1.8,2 neyagawa-koen,2.1,2 hoshida,1.9,2 kawachi-iwafune,2.0,2 tsuda-katano,1.8,2 fujisaka,1.7,2 nagao,1.9,2 matsuiyamate,2.0,2 ozumi,1.9,2 kyotanabe,1.9,2 doshisha-mae,1.5,2 jr-miyamaki,1.4,2 shimo-koma,2.9,3 kizu,0,0"],
+      ["gakkentoshi","jrwest","片町線（学研都市線）","#C8006B",0,"kyobashi-osaka,3.0,3 hanaten,2.1,2 tokuan,1.9,2 konoike-shinden,2.0,2 suminodo,2.1,2 nozaki-jrw,1.9,2 shijonawate,2.2,2 shinobigaoka,1.8,2 neyagawa-koen,2.1,2 hoshida,1.9,2 kawachi-iwafune,2.0,2 tsuda-katano,1.8,2 fujisaka,1.7,2 nagao,1.9,2 matsuiyamate,2.0,2 ozumi,1.9,2 kyotanabe,1.9,2 doshisha-mae,1.5,2 jr-miyamaki,1.4,2 shimo-koma,2.9,3 kizu,0,0"],
       ["osaka-higashi","jrwest","おおさか東線","#27408B",0,"shin-osaka,2.4,3 minami-suita,1.8,2 jr-awaji,2.0,2 shirokita-koendori,1.9,2 jr-noe,2.1,2 hanaten,2.2,2 takaida-chuo,1.9,2 jr-kawachi-eiwa,1.7,2 jr-shuntokudo,1.6,2 jr-nagase,1.9,2 kizuri-kamikita,2.0,2 shin-kami,1.8,2 kyuhoji,0,0"],
       ["midosuji","osakametro","御堂筋線","#E60012",0,"esaka,1.6,2 higashi-mikuni,1.8,2 shin-osaka,1.5,2 nishinakajima-minamigata,1.3,2 nakatsu-metro,1.1,1 umeda,1.3,2 yodoyabashi,1.1,1 honmachi,1.0,1 shinsaibashi,0.9,1 namba,2.4,3 daikokucho,1.5,2 dobutsuen-mae,1.7,2 tennoji,3.0,3 showacho,2.7,3 nishitanabe,2.4,3 nagai,2.5,3 abiko-metro,1.9,2 kita-hanada,1.7,2 shinkanaoka,2.0,2 nakamozu,0,0"],
       ["osakametro-chuo","osakametro","中央線","#009944",0,"yumeshima,2.0,2 cosmosquare,2.4,3 osakako,1.7,2 asashiobashi,1.5,2 bentencho,1.5,2 kujo-metro,1.7,2 awaza,1.3,2 honmachi,1.2,1 sakaisuji-honmachi,1.1,1 tanimachi-yonchome,1.4,2 morinomiya,1.4,2 midoribashi,1.5,2 fukaebashi,1.6,2 takaida-metro,1.7,2 nagata-metro,0,0"],
@@ -2184,13 +2477,13 @@ Object.assign(COORDS, {
       ["hankyu-kobe","hankyu","神戸本線","#8B4513",0,"umeda,1.5,2 nakatsu-h,1.6,2 juso,2.4,3 kanzakigawa,1.8,2 sonoda,2.1,2 tsukaguchi,2.3,3 mukonoso,2.5,3 nishinomiya-kitaguchi,2.2,2 shukugawa,1.9,2 kurakuenguchi,1.7,2 ashiyagawa,2.0,2 okamoto-hankyu,2.4,3 mikage-h,2.1,2 rokko-h,1.9,2 ojikoen,1.8,2 kasuganomichi,1.6,2 kobe-sannomiya,0,0"],
       ["hankyu-takarazuka","hankyu","宝塚本線","#8B4513",0,"umeda,1.5,2 nakatsu-h,1.6,2 juso,2.2,2 sangoku,1.7,2 shonai,1.6,2 hattori-tenjin,1.5,2 sone-h,1.6,2 okamachi,1.5,2 toyonaka-h,1.7,2 hotarugaike,2.0,2 ishibashi-handai,2.2,2 ikeda-hankyu,2.4,3 kawanishi-noseguchi,2.6,3 hibarigaoka-hanayashiki,1.9,2 yamamoto-h,2.0,2 nakayama-kannon,1.8,2 kiyoshikojin,2.1,2 takarazuka,0,0"],
       ["hanshin-main","hanshin","本線","#E60012",0,"umeda,1.3,2 fukushima-hs,1.2,1 noda-hs,1.4,2 yodogawa-hs,1.3,2 himejima,1.2,1 chibune,1.3,2 kuise,1.1,1 daimotsu,1.2,1 amagasaki-hanshin,1.4,2 deyashiki,1.2,1 amagasaki-centerpool,1.3,2 mukogawa,1.5,2 naruo,1.6,2 koshien,1.4,2 kusugawa,1.2,1 imazu-hs,1.5,2 nishinomiya-hs,1.6,2 koroen,1.3,2 uchide,1.2,1 ashiya-hanshin,1.5,2 fukae,1.3,2 aoki,1.2,1 uozaki,1.3,2 sumiyoshi-hs,1.2,1 mikage-hs,1.1,1 ishiyagawa,1.0,1 shinzaike,1.1,1 oishi,1.2,1 nishi-nada,1.1,1 iwaya,1.2,1 kasuganomichi-hs,1.1,1 kobe-sannomiya,1.3,2 motomachi-hanshin,0,0"],
-      ["keihan-main","keihan","京阪本線・鴨東線","#009944",0,"yodoyabashi,0.8,1 kitahama,1.0,1 temmabashi,1.7,2 kyobashi-osaka,1.5,2 noe,1.3,2 sekime,1.2,1 morishoji,1.1,1 senbayashi,1.2,1 takii,1.1,1 doi,1.2,1 moriguchishi,1.3,2 nishi-sanso,1.2,1 kadomashi,1.3,2 furukawabashi,1.2,1 owada,1.3,2 kayashima,1.4,2 neyagawashi,1.5,2 korien,1.4,2 hirakata-koen,1.6,2 hirakata-shi,1.5,2 gotenyama,1.4,2 makino-kh,1.5,2 kuzuha,1.7,2 hashimoto-kh,1.6,2 iwashimizu-hachimangu,1.5,2 yodo-kh,1.7,2 chushojima,1.6,2 fushimi-momoyama,1.4,2 tambabashi,1.3,2 sumizome,1.2,1 fujinomori,1.3,2 ryukoku-mae-fukakusa,1.2,1 fushimi-inari,1.1,1 tobakaido,1.0,1 tofukuji,1.1,1 shichijo,1.2,1 kiyomizu-gojo,1.1,1 gion-shijo,0.9,1 sanjo,1.3,2 jingu-marutamachi,1.2,1 demachiyanagi,0,0"],
+      ["keihan-main","keihan","京阪本線・鴨東線","#009944",0,"yodoyabashi,0.8,1 kitahama,1.0,1 temmabashi,1.7,2 kyobashi-osaka,1.5,2 noe,1.3,2 sekime,1.2,1 morishoji,1.1,1 senbayashi,1.2,1 takii,1.1,1 doi,1.2,1 moriguchishi,1.3,2 nishi-sanso,1.2,1 kadomashi,1.3,2 furukawabashi,1.2,1 owada-keihan,1.3,2 kayashima,1.4,2 neyagawashi,1.5,2 korien,1.4,2 hirakata-koen,1.6,2 hirakata-shi,1.5,2 gotenyama,1.4,2 makino-kh,1.5,2 kuzuha,1.7,2 hashimoto-kh,1.6,2 iwashimizu-hachimangu,1.5,2 yodo-kh,1.7,2 chushojima,1.6,2 fushimi-momoyama,1.4,2 tambabashi,1.3,2 sumizome,1.2,1 fujinomori,1.3,2 ryukoku-mae-fukakusa,1.2,1 fushimi-inari,1.1,1 tobakaido,1.0,1 tofukuji,1.1,1 shichijo,1.2,1 kiyomizu-gojo,1.1,1 gion-shijo,0.9,1 sanjo,1.3,2 jingu-marutamachi,1.2,1 demachiyanagi,0,0"],
       ["kintetsu-nara","kintetsu","奈良線","#E60012",0,"osaka-namba,1.1,1 kintetsu-nipponbashi,1.2,1 osaka-uehommachi,1.6,2 tsuruhashi,1.5,2 imazato-kt,1.7,2 fuse,1.6,2 kawachi-eiwa,1.3,2 kawachi-kosaka,1.4,2 yaenosato,1.5,2 wakae-iwata,1.4,2 kawachi-hanazono,1.3,2 higashi-hanazono,1.4,2 hyotanyama,1.6,2 hiraoka-kt,1.5,2 nukata,1.6,2 ishikiri,2.0,2 ikoma,1.8,2 higashi-ikoma,2.1,2 tomio,2.3,2 gakuenmae-kt,2.0,2 ayameike,1.6,2 yamato-saidaiji,1.7,2 shin-omiya,1.5,2 kintetsu-nara,0,0"],
       ["kintetsu-kyoto","kintetsu","京都線・橿原線","#E60012",0,"kintetsu-kyoto,1.2,1 toji,1.1,1 jujo-kt,1.3,2 kamitobaguchi,1.2,1 takeda,1.8,2 fushimi-kt,1.6,2 tambabashi,1.4,2 momoyama-goryomae,1.5,2 mukojima-kt,1.7,2 ogura-kt,1.8,2 iseda-kt,1.6,2 okubo-kt,1.9,2 kutsukawa,1.7,2 terada-kt,1.8,2 tonosho,1.6,2 shin-tanabe,1.9,2 kodo,1.5,2 miyamaki,1.4,2 kintetsu-miyazu,1.5,2 komada,1.6,2 shin-hosono,1.7,2 kizugawadai,1.5,2 yamadagawa,1.6,2 takanohara,1.8,2 heijo,1.6,2 yamato-saidaiji,1.5,2 nishinokyo,1.6,2 kujo-kt,1.7,2 kintetsu-koriyama,1.8,2 tsutsui,1.6,2 hirahata,1.7,2 family-koen-mae,1.5,2 yuzaki,1.6,2 iwami,1.7,2 tawaramoto,1.8,2 kasanui,1.6,2 ninokuchi,1.5,2 yamato-yagi,1.9,2 unebi-goryomae,1.4,2 kashihara-jingumae,0,0"],
       ["nankai-main","nankai","南海本線","#009AD6",0,"nankai-namba,1.0,1 imamiyaebisu,0.9,1 shin-imamiya,1.0,1 tengachaya,1.1,1 kishinosato-tamade,1.1,1 kohama-n,1.0,1 sumiyoshi-taisha,0.9,1 sumiyoshihigashi,1.0,1 sawanocho,0.9,1 abikomae,1.0,1 asakayama,1.1,1 sakai-nankai,1.3,2 shichido,1.1,1 minato-n,1.1,1 ishizugawa,1.2,1 suwanomori,1.1,1 hamadera-koen,1.0,1 hagoromo,1.1,1 takaishi,1.2,1 kita-sukematsu,1.1,1 matsunohama,1.1,1 izumi-otsu,1.3,2 tadaoka,1.2,1 haruki,1.4,2 izumi-omiya,1.3,2 kishiwada,1.4,2 takojizo,1.2,1 kaizuka,1.3,2 nishikihama,1.2,1 tsuruhara,1.1,1 iharanosato,1.1,1 izumisano,1.6,2 hagurazaki,1.7,2 yoshiminosato,1.5,2 okadaura,1.6,2 tarui-n,1.5,2 ozaki-n,1.7,2 tottorinosho,1.6,2 hakotsukuri,1.8,2 tannowa,1.7,2 misaki-koen-n,1.9,2 kyoshi,2.2,2 wakayama-daigaku-mae,2.0,2 kinokawa,1.8,2 wakayamashi,0,0"],
       ["nankai-kanku","nankai","空港線","#009AD6",0,"izumisano,6.9,8 rinku-town,1.9,2 kansai-airport,0,0"],
-      ["kyoto-karasuma","kyoto-subway","烏丸線","#009944",0,"kokusai-kaikan,1.6,2 matsugasaki,1.5,2 kitayama,1.2,1 kitaoji,1.1,1 kuramaguchi,1.0,1 imadegawa,1.3,2 marutamachi,1.5,2 karasuma-oike,1.1,1 shijo,1.0,1 gojo,1.2,1 kyoto,1.5,2 kujo,1.1,1 jujo-kyoto,1.4,2 kuinabashi,1.5,2 takeda,0,0"],
-      ["kobe-seishin","kobe-subway","西神・山手線","#009944",0,"tanigami,5.3,6 shin-kobe,2.6,3 kobe-sannomiya,1.2,1 kencho-mae,1.1,1 okurayama,1.2,1 minatogawa-koen,1.3,2 kamisawa,1.1,1 nagata-k,1.3,2 shin-nagata,1.5,2 itayado,1.7,2 myohoji,1.8,2 myodani,1.6,2 sogo-undo-koen,1.5,2 gakuen-toshi,1.7,2 ikawadani,2.0,2 seishin-minami,2.1,2 seishin-chuo,0,0"],
+      ["kyoto-karasuma","kyoto-subway","烏丸線","#009944",0,"kokusai-kaikan,1.6,2 matsugasaki,1.5,2 kitayama-kyoto,1.2,1 kitaoji,1.1,1 kuramaguchi,1.0,1 imadegawa,1.3,2 marutamachi,1.5,2 karasuma-oike,1.1,1 shijo,1.0,1 gojo,1.2,1 kyoto,1.5,2 kujo,1.1,1 jujo-kyoto,1.4,2 kuinabashi,1.5,2 takeda,0,0"],
+      ["kobe-seishin","kobe-subway","西神・山手線","#009944",0,"tanigami,5.3,6 shin-kobe,2.6,3 kobe-sannomiya,1.2,1 kencho-mae-kobe,1.1,1 okurayama-kobe,1.2,1 minatogawa-koen,1.3,2 kamisawa,1.1,1 nagata-k,1.3,2 shin-nagata,1.5,2 itayado,1.7,2 myohoji,1.8,2 myodani,1.6,2 sogo-undo-koen,1.5,2 gakuen-toshi,1.7,2 ikawadani,2.0,2 seishin-minami,2.1,2 seishin-chuo,0,0"],
       ["kitaosaka-line","kitaosaka","北大阪急行線","#009944",0,"esaka,2.3,3 momoyamadai,1.9,2 senri-chuo,0,0"]
     ];
     /* 路線データ（第4段階：関西全線化。駅間距離・所要時間は概算） */
@@ -2205,13 +2498,13 @@ Object.assign(COORDS, {
       ["wakayama-line","jrwest","和歌山線","#F0862B",0,"oji-yamatoji,1.8,2 kudo,1.7,2 shimoda-w,2.6,3 takada-yamato,3.4,4 gose,3.3,4 tamade,1.9,2 wakigami,2.2,2 yoshinoguchi,2.4,3 kitauchi,2.5,3 gojo-w,2.7,3 futami-w,2.9,3 sumita,3.1,3 shimo-hyogo,2.6,3 kii-yamada,2.8,3 hashimoto-w,2.4,3 kii-shimizu,2.2,2 koyaguchi,2.6,3 nakaiburi,2.3,2 myoji,2.5,3 otani-w,2.2,2 kasada,2.0,2 nishi-kasada,2.1,2 nate,2.6,3 kokawa,2.4,3 kii-nagata,2.2,2 uchida,2.0,2 shimoisaka,2.3,2 iwade,2.1,2 funato,2.2,2 kii-ogura,2.4,3 fuseya,2.0,2 sendan,2.1,2 tainose,1.8,2 wakayama,0,0"],
       ["kisei-line","jrwest","紀勢本線（きのくに線）","#ED6C00",0,"wakayama,1.1,1 miyamae-k,1.3,2 kiwa,3.5,4 kuroe,2.1,2 kainan,2.4,3 reisuura,2.0,2 kamogo,2.2,2 shimotsu-w,2.3,2 hatsushima,2.6,3 minoshima,2.4,3 fujinami,2.2,2 kii-miyahara,2.0,2 kibi,2.1,2 yuasa,2.3,2 hirokawa-beach,2.4,3 yura,2.6,3 kii-yura,3.4,4 gobo,3.1,3 kii-uchihara,2.8,3 dojoji,2.5,3 wasa,2.9,3 iwashiro,3.2,4 kirime,2.8,3 inami,2.6,3 inahara,3.0,3 kii-tanabe,3.4,4 hoyo,2.2,2 minabe,4.4,4 kii-tonda,3.0,3 shirahama,4.0,4 tsubaki,4.4,4 esumi,4.0,4 susami,5.6,6 kii-hiki,4.4,4 kii-uragami,4.8,5 kii-temma,3.9,4 nachi,3.5,3 kii-katsuura,3.0,3 yukawa-k,2.6,2 taiji,3.2,3 shimosato,5.1,5 shingu,0,0"],
       ["kakogawa-line","jrwest","加古川線","#00B261",0,"kakogawa,1.8,2 hioka,2.0,2 kanda-k,2.4,3 yakujin,2.2,2 ichiba-k,2.6,3 onomachi,2.4,3 ao,3.1,3 kawainishi,2.2,2 aonogahara,2.6,3 yashirocho,2.4,3 takino,2.0,2 taki,2.8,3 nishiwaki-shi,3.4,4 shin-nishiwaki,1.5,2 hie,2.2,2 nihon-heso-koen,2.4,3 kurodasho,2.0,2 hon-kuroda,2.2,2 funamachiguchi,2.4,3 kugamura,2.6,3 tanigawa,0,0"],
-      ["bantan-line","jrwest","播但線","#D4005B",0,"himeji,1.4,2 kyoguchi,1.6,2 nozato,1.8,2 tohori,1.7,2 jinpuno,2.1,2 koro,2.4,3 mizoguchi,2.6,3 fukusaki,2.5,3 amaji,2.7,3 tsurui,2.9,3 niino,3.0,3 teramae,3.4,4 hase,4.2,5 ikuno,5.6,6 arai-b,4.8,5 aokura,4.1,5 takeda-b,4.6,5 wadayama,0,0"],
+      ["bantan-line","jrwest","播但線","#D4005B",0,"himeji,1.4,2 kyoguchi,1.6,2 nozato,1.8,2 tohori,1.7,2 jinpuno,2.1,2 koro,2.4,3 mizoguchi,2.6,3 fukusaki,2.5,3 amaji,2.7,3 tsurui,2.9,3 niino,3.0,3 teramae,3.4,4 hase-jrw,4.2,5 ikuno,5.6,6 arai-b,4.8,5 aokura,4.1,5 takeda-b,4.6,5 wadayama,0,0"],
       ["kishin-line","jrwest","姫新線","#7DBB00",0,"himeji,2.2,2 harima-takaoka,2.1,2 yobe,2.3,2 oichi,2.5,3 hon-tatsuno,2.4,3 higashi-hashisaki,2.6,3 harima-shingu,2.8,3 sembon,2.4,3 nishi-kurisu,2.7,3 mikazuki,3.0,3 harima-tokusa,2.9,3 sayo,3.2,4 kozuki,0,0"],
       ["sanyo-main-jrw","jrwest","山陽本線（姫路〜相生）・赤穂線","#0072BC",0,"himeji,2.4,3 agaho,2.0,2 harima-katsuhara,2.3,2 aboshi,2.5,3 tatsuno-jr,3.4,4 aioi-jr,3.8,4 nishi-aioi,3.0,3 sakoshi,4.2,5 banshu-ako,0,0"],
       ["tanimachi","osakametro","谷町線","#800080",0,"dainichi,1.2,1 moriguchi,1.0,1 taishibashi-imaichi,1.4,2 senbayashi-omiya,1.1,1 sekime-seiiku,1.2,1 noe-uchidai,1.0,1 miyakojima,1.3,2 tenjimbashisuji-rokuchome,1.4,2 nakazakicho,1.0,1 higashi-umeda,1.2,1 minami-morimachi,1.1,1 kitahama,1.3,2 temmabashi,1.2,1 tanimachi-yonchome,1.1,1 tanimachi-rokuchome,1.0,1 tanimachi-kyuchome,1.2,1 shitennoji-mae-yuhigaoka,1.0,1 tennoji,1.2,1 abeno,1.1,1 fuminosato,1.0,1 tanabe-metro,1.3,2 komagawa-nakano,1.4,2 hirano-metro,1.7,2 kire-uriwari,1.4,2 deto,1.3,2 nagahara-m,1.5,2 yaominami,0,0"],
       ["yotsubashi","osakametro","四つ橋線","#0072BC",0,"nishi-umeda,1.1,1 higobashi,1.0,1 honmachi,1.0,1 yotsubashi,0.9,1 namba,1.4,2 daikokucho,1.3,2 hanazonocho,1.2,1 kishinosato,1.1,1 tamade-metro,1.4,2 kita-kagaya,1.7,2 suminoe-koen,0,0"],
       ["sennichimae","osakametro","千日前線","#E60012",0,"nodahanshin,1.1,1 tamagawa-metro,1.0,1 awaza,1.1,1 nishi-nagahori,1.0,1 sakuragawa-metro,0.9,1 namba,1.2,1 nipponbashi,1.1,1 tanimachi-kyuchome,1.3,2 tsuruhashi,1.4,2 imazato-metro,1.4,2 shin-fukae,1.1,1 shoji-metro,1.0,1 kita-tatsumi,1.2,1 minami-tatsumi,0,0"],
-      ["sakaisuji","osakametro","堺筋線","#8B4513",0,"tenjimbashisuji-rokuchome,1.0,1 ogimachi,1.1,1 minami-morimachi,1.0,1 kitahama,1.1,1 sakaisuji-honmachi,1.2,1 nagahoribashi,1.0,1 nipponbashi,0.9,1 ebisucho,1.1,1 dobutsuen-mae,1.3,2 tengachaya,0,0"],
+      ["sakaisuji","osakametro","堺筋線","#8B4513",0,"tenjimbashisuji-rokuchome,1.0,1 ogimachi-osk,1.1,1 minami-morimachi,1.0,1 kitahama,1.1,1 sakaisuji-honmachi,1.2,1 nagahoribashi,1.0,1 nipponbashi,0.9,1 ebisucho,1.1,1 dobutsuen-mae,1.3,2 tengachaya,0,0"],
       ["nagahori","osakametro","長堀鶴見緑地線","#A9C300",0,"taisho-osaka,1.2,1 dome-mae-chiyozaki,1.0,1 nishi-nagahori,1.1,1 nishi-ohashi,0.9,1 shinsaibashi,1.3,2 morinomiya,1.6,2 osaka-business-park,1.2,1 kyobashi-osaka,1.4,2 gamo-yonchome,1.3,2 imafuku-tsurumi,1.4,2 yokozutsumi,1.2,1 tsurumi-ryokuchi,1.6,2 kadoma-minami,0,0"],
       ["imazatosuji","osakametro","今里筋線","#F0862B",0,"itakano,1.4,2 zuiko-yonchome,1.2,1 daido-toyosato,1.3,2 taishibashi-imaichi,1.6,2 shimizu-metro,1.2,1 shimmori-furuichi,1.3,2 sekime-seiiku,1.4,2 gamo-yonchome,1.2,1 shigino,1.3,2 midoribashi,1.1,1 imazato-metro,0,0"],
       ["newtram","osakametro","ニュートラム（南港ポートタウン線）","#009AD6",0,"cosmosquare,1.0,1 trade-center-mae,0.9,1 nakafuto,1.1,1 port-town-higashi,0.9,1 port-town-nishi,1.0,1 ferry-terminal,1.3,2 nanko-higashi,1.1,1 nanko-guchi,0.9,1 hirabayashi,1.2,1 suminoe-koen,0,0"],
@@ -2251,7 +2544,7 @@ Object.assign(COORDS, {
       ["eizan-kurama","eizan","鞍馬線","#E60012",0,"takaragaike,0.8,1 hachiman-mae-e,0.9,1 iwakura,1.0,1 kibuneguchi,1.1,1 ninose,0.9,1 ichihara-e,1.0,1 kurama,0,0"],
       ["shinki-arima","shinki","有馬線・三田線","#E60012",0,"shinkaichi,1.2,1 minatogawa,1.3,2 nagata-k,1.4,2 maruyama-sk,1.5,2 hiyodorigoe,1.6,2 suzurandai,1.8,2 kita-suzurandai,1.5,2 yamanomachi,1.4,2 minotani,1.6,2 tanigami,1.7,2 hanayama,1.5,2 oike,1.6,2 shintetsu-rokko,1.7,2 karatodai,1.8,2 arimaguchi,1.6,2 gosha,1.5,2 okaba,1.7,2 taoji,1.6,2 niro,1.5,2 dojo-minamiguchi,1.6,2 shintetsu-dojo,1.5,2 yokoyama-sk,1.4,2 sanda-hommachi,1.3,2 sanda,0,0"],
       ["shinki-arima-onsen","shinki","有馬線（有馬温泉支線）","#E60012",0,"arimaguchi,1.3,2 arima-onsen,0,0"],
-      ["shinki-ao","shinki","粟生線","#E60012",0,"suzurandai,1.1,1 suzurandai-nishiguchi,1.0,1 nishi-suzurandai,1.2,1 aina,1.4,2 kawaike,1.3,2 kizu-sk,1.5,2 kobata,1.4,2 sakae-sk,1.5,2 oshibedani,1.6,2 midorigaoka,1.5,2 hirono-golfjo-mae,1.6,2 shijimi,1.5,2 ebisu-sk,1.6,2 miki-uenomaru,1.4,2 miki,1.5,2 omura,1.6,2 shinkai-sk,1.5,2 ao,0,0"],
+      ["shinki-ao","shinki","粟生線","#E60012",0,"suzurandai,1.1,1 suzurandai-nishiguchi,1.0,1 nishi-suzurandai,1.2,1 aina,1.4,2 kawaike,1.3,2 kizu-sk,1.5,2 kobata,1.4,2 sakae-sk,1.5,2 oshibedani,1.6,2 midorigaoka-shinki,1.5,2 hirono-golfjo-mae,1.6,2 shijimi,1.5,2 ebisu-sk,1.6,2 miki-uenomaru,1.4,2 miki,1.5,2 omura,1.6,2 shinkai-sk,1.5,2 ao,0,0"],
       ["shinki-koen-toshi","shinki","公園都市線","#E60012",0,"yokoyama-sk,1.3,2 flower-town,1.4,2 minami-woody-town,1.3,2 woody-town-chuo,0,0"],
       ["sanyo-main","sanyo","本線","#E60012",0,"nishidai-s,1.6,2 itayado,1.4,2 higashi-suma,1.3,2 tsukimiyama,1.2,1 sumadera,1.1,1 sanyo-suma,1.2,1 sanyo-shioya,1.4,2 takino-chaya,1.3,2 higashi-tarumi,1.2,1 sanyo-tarumi,1.3,2 kasumigaoka,1.4,2 maiko-koen,1.3,2 nishi-maiko,1.2,1 okuradani,1.4,2 hitomaru-mae,1.1,1 sanyo-akashi,1.5,2 nishi-shimmachi,1.2,1 hayashisaki-matsuekaigan,1.3,2 fujie,1.4,2 naka-yagi,1.3,2 ejigashima,1.4,2 nishi-ejigashima,1.3,2 sanyo-uozumi,1.5,2 higashi-futami,1.4,2 nishi-futami,1.5,2 harimacho,1.4,2 befu-s,1.5,2 hamanomiya,1.4,2 onoenomatsu,1.5,2 takasago-s,1.6,2 arai-s,1.5,2 iho,1.4,2 sone-s,1.6,2 sanyo-himeji,0,0"],
       ["sanyo-aboshi","sanyo","網干線","#E60012",0,"shikama,1.2,1 nishi-shikama,1.3,2 yumesakigawa,1.4,2 hirohata,1.3,2 sanyo-temma,1.4,2 hiramatsu,1.5,2 sanyo-aboshi,0,0"],
@@ -2269,10 +2562,38 @@ Object.assign(COORDS, {
       ["shigaraki-line","shigaraki","信楽線","#009944",0,"kibukawa,1.4,2 shigaraki-guchi,1.3,2 kumoi,1.5,2 chokushi,1.4,2 gyokukeiji-mae,1.3,2 shigaraki,0,0"],
       ["hojo-line","hojo","北条線","#00418E",0,"ao,1.3,2 abiki,1.4,2 tahara-h,1.3,2 hokkeguchi,1.5,2 harima-shimosato,1.4,2 cho-h,1.3,2 harima-yokota,1.5,2 ishino,1.4,2 hojomachi,0,0"]
     ];
+        /* 路線その8（第5段階：北陸全線。JR西日本北陸区間＋第三セクター＋地方私鉄・路面電車） */
+    const LINES_HOKURIKU = [
+      ["happyline-line","happyline","ハピラインふくい線","#E60012",0,"tsuruga,12.7,13 imajo,5.9,6 yunoo,3.9,4 nanjo,5.1,5 oshio,7.8,8 takefu,4.6,5 sabae,3.4,4 kita-sabae,5.7,6 odoro,2.4,3 echizen-hanando,3.0,4 fukui,4.0,4 morita,4.6,5 harue,3.4,4 maruoka,5.7,6 awaraonsen,4.0,4 hosorogi,4.7,5 ushinoya,4.9,5 daishoji,0,0"],
+      ["ir-line","ir-ishikawa","IRいしかわ鉄道線","#0072BC",0,"daishoji,4.9,5 kagaonsen,3.9,4 iburihashi,5.8,6 awazu-ir,5.9,6 komatsu,4.2,4 meiho,3.4,4 nomi-neagari,4.9,5 komaiko,3.8,4 mikawa,3.7,4 kaga-kasama,3.4,4 nishi-matto,2.7,3 matto,3.8,4 nonoichi,3.3,4 nishi-kanazawa,3.0,3 kanazawa,2.8,3 higashi-kanazawa,4.9,5 morimoto,6.2,6 tsubata,3.2,3 naka-tsubata,1.8,2 hon-tsubata,2.9,3 nose-st,3.6,4 kurikara,0,0"],
+      ["ainokaze-line","ainokaze","あいの風とやま鉄道線","#009AD6",0,"kurikara,5.9,6 ishido,8.2,8 fukuoka-tt,6.8,7 nishi-takaoka,3.4,4 takaoka-yabunami,1.9,2 takaoka,3.7,4 etchu-daimon,3.7,4 kosugi,5.5,6 kureha,6.2,6 toyama,4.8,5 higashi-toyama,5.2,5 mizuhashi,5.9,6 namerikawa,3.7,4 higashi-namerikawa,4.0,4 uozu,4.6,5 kurobe,4.6,5 ikuji,4.3,4 nyuzen,6.4,6 tomari,5.9,6 etchu-miyazaki,4.7,5 ichiburi,0,0"],
+      ["hisui-line","etoki","日本海ひすいライン","#009944",0,"ichiburi,6.6,7 oyashirazu,4.5,5 omi-itoi,4.9,5 itoigawa,5.9,6 kajiyashiki,3.2,3 uramoto,3.9,4 no-st,6.6,7 tsutsuishi,5.5,6 nadachi,4.6,5 arimagawa,4.9,5 tanihama,6.5,7 naoetsu,0,0"],
+      ["nanao-line","jrwest","七尾線","#0072BC",0,"tsubata,6.4,7 noto-ninomiya,6.1,6 kashima-nt,5.5,6 yokoyama-nt,5.2,5 takahama-nt,5.9,6 hodatsu,5.4,5 chiji,4.5,5 kanamaru,5.3,5 notobe,4.4,4 yoshikawa-nt,5.6,6 nanao,6.3,6 wakura-onsen,0,0"],
+      ["himi-line","jrwest","氷見線","#0072BC",0,"takaoka,4.4,5 etchu-kokubu,3.9,4 nomachi,1.7,2 fushiki,4.2,5 amaharashi,3.6,4 shimao,3.4,4 himi,0,0"],
+      ["johana-line","jrwest","城端線","#0072BC",0,"takaoka,3.4,4 futsukaichi,3.6,4 hayashi-jn,3.3,4 toide,3.9,4 aburaden,3.9,4 tonami,2.6,3 higashi-nojiri,3.3,4 takagi-jn,2.9,3 fukuno,3.5,4 higashi-ishiguro,3.4,4 fukumitsu,4.2,5 etchu-yamada,3.3,4 johana,0,0"],
+      ["takayama-hok","jrwest","高山本線（富山〜猪谷）","#0072BC",0,"toyama,3.6,4 nishi-toyama,2.9,3 fuchu-usaka,3.4,4 chisato,2.8,3 hayahoshi,6.9,7 inotani,0,0"],
+      ["obama-line","jrwest","小浜線","#0072BC",0,"tsuruga,3.3,4 nishi-tsuruga,5.1,5 awano,6.2,6 higashi-obama,4.4,4 obama,3.9,4 seihama,4.3,5 kato-ob,5.6,6 wakasa-hongo,6.8,7 wakasa-wada,5.4,5 wakasa-takahama,7.2,7 aoi-ob,9.8,10 matsunoodera,6.5,7 higashi-maizuru,0,0"],
+      ["etsumi-hoku","jrwest","越美北線（九頭竜線）","#0072BC",0,"echizen-hanando,2.3,3 rokujo,2.2,3 asuwa,1.7,2 echizen-togo,2.6,3 ichijodani,2.8,3 echizen-takada,2.4,3 ichinami,3.9,4 echizen-shimoyama,4.4,5 echizen-ono,5.3,6 echizen-tano,3.4,4 echizen-tomida,3.5,4 shimo-yuino,3.6,4 kakigashima,3.8,4 kuzuryuko,0,0"],
+      ["oito-hok","jrwest","大糸線（糸魚川〜南小谷）","#0072BC",0,"itoigawa,3.2,4 himekawa,4.8,5 kotaki,6.8,7 nechi,5.7,6 kubiki-ono,4.9,5 hiraiwa,7.3,8 minami-otari,0,0"],
+      ["echizen-katsuyama","echizen","勝山永平寺線","#009944",0,"fukui-eki,0.9,2 shin-fukui,1.5,2 fukuiguchi,1.4,2 echizen-kaihotsu,1.3,2 echizen-shimabashi,1.9,2 kannonmachi,2.3,3 matsuoka,2.2,3 shiizakai,2.4,3 echizen-nonaka,2.3,3 sanno-ez,2.2,3 echizen-takehara,2.3,3 kobata-ez,1.9,2 hojima,2.1,3 eiheijiguchi,2.4,3 shimoshii,2.2,3 komyoji,2.0,2 katsuyama,0,0"],
+      ["echizen-mikuni","echizen","三国芦原線","#009944",0,"fukui-eki,0.9,2 shin-fukui,1.5,2 fukuiguchi,1.1,2 matsumoto-machiya,1.0,2 nishi-bessho,1.3,2 tawaramachi-fk,1.5,2 fukudai-mae,1.0,2 nikka-kagaku-mae,1.1,2 yatsushima,1.2,2 shimba,1.3,2 nakatsuno,1.4,2 washizuka-haribara,1.5,2 taromaru,1.6,2 nishinagata-yurinosato,1.7,2 awara-yunomachi,1.8,3 mizui,1.5,2 mikuni-jinja,1.4,2 mikuni,1.2,2 mikuni-minato,0,0"],
+      ["fukutetsu-fukubu","fukutetsu","福武線","#E60012",0,"takefu-shin,1.3,2 kitago,1.2,2 sports-koen,1.1,2 iehisa,1.4,2 sano-ft,1.5,2 mizuoshi,1.3,2 shinmei,1.4,2 tobanaka,1.3,2 sanjuhassha,1.4,2 asozu,1.5,2 harmony-hall,1.3,2 seimei,1.2,2 ebata,1.1,2 bell-mae,1.2,2 akajuji-mae,1.1,2 shoko-kaigisho-mae,1.0,2 fukui-joshi-odori,0.9,2 fukui-ekimae,1.6,3 jinai-joshi-koko,1.3,2 tawaramachi-fk,0,0"],
+      ["chitetsu-hon","toyama-chitetsu","本線","#E60012",0,"dentetsu-toyama,1.1,2 inarimachi,1.7,2 shinjo-tanaka,1.4,2 higashi-shinjo,1.5,2 etchu-ebara,1.6,2 etchu-sango,1.8,2 etchu-funahashi,1.5,2 terada-ct,1.9,2 etchu-izumi,2.2,3 ainoki,1.8,2 shin-ainoki,1.6,2 kamiichi,2.4,3 shin-miyagawa,2.3,3 naka-kazumi,2.0,2 nishi-kazumi,2.1,3 nishi-namerikawa,2.6,3 naka-namerikawa,1.9,2 dentetsu-uozu,3.4,4 shin-uozu,1.8,2 kyoden,2.6,3 dentetsu-ishida,3.1,4 dentetsu-kurobe,1.9,2 higashi-mikkaichi,1.7,2 ogyu,1.9,2 nagaya,1.8,2 shin-kurobe,1.6,2 shitayama,1.5,2 wakaguri,1.7,2 tochiya,1.8,2 urayama,2.2,3 oroshizawa,2.0,2 hongu-ct,2.1,3 unazuki-onsen,0,0"],
+      ["chitetsu-tateyama","toyama-chitetsu","立山線","#E60012",0,"terada-ct,3.4,4 gohyakkoku,2.6,3 enokimachi,2.4,3 shitadan,2.5,3 kamagafuchi,2.7,3 sawada-ct,2.6,3 iwakuraji,3.1,4 tateyama-ct,0,0"],
+      ["chitetsu-fujikoshi","toyama-chitetsu","不二越・上滝線","#E60012",0,"minami-toyama,1.4,2 fujikoshi,1.5,2 oizumi-ct,1.6,2 arisawa,1.7,2 honjoji,1.6,2 nunoichi,1.8,2 kaihotsu,1.9,2 tsukioka-ct,2.0,3 oshima-ct,2.1,3 kamidaki,0,0"],
+      ["chitetsu-city","toyama-chitetsu","市内線（富山駅〜南富山）","#E60012",0,"toyama-ekimae,0.8,2 shinchi-kinenbashi,0.7,2 denki-biru-mae,0.7,2 aramachi,0.7,2 sakurabashi,0.8,2 jigyo-koen-mae,0.7,2 kenko-kaikan-mae,0.8,2 nishi-cho,0.7,2 nakamachi-ct,0.7,2 taihei-dori,0.9,2 minami-toyama-ekimae,0,0"],
+      ["chitetsu-daigaku","toyama-chitetsu","富山大学前線","#E60012",0,"sakurabashi,0.9,2 toyama-odori,1.1,2 tomitsu,0.9,2 toyama-daigaku-mae,0,0"],
+      ["chitetsu-port","toyama-chitetsu","富山港線","#E60012",0,"toyama-ekimae,1.2,2 marunouchi-ct,1.3,2 okuda-chugakko-mae,1.4,2 shimo-okui,1.5,2 awajima,1.6,3 etchu-hongo,1.7,3 higashi-iwase,1.8,3 iwasehama,0,0"],
+      ["manyo-line","manyo","万葉線（高岡軌道線・新湊港線）","#00418E",0,"takaoka-ekimae,0.5,2 suehirocho-my,0.6,2 kataharamachi,0.5,2 sakashitamachi,0.7,2 kyukyu-iryo-center,0.8,2 hirokoji,0.7,2 shikino-chugakko-mae,0.8,2 ejiri,0.9,2 asahigaoka,1.1,2 ogino,1.2,2 shin-nomachi,1.3,3 yonezu,1.4,3 nomachiguchi,1.6,3 shin-machiguchi,1.5,3 naka-shinminato,1.7,3 higashi-shinminato,1.6,3 kaiomaru,1.5,3 koshinokata,0,0"],
+      ["kurobe-gorge-line","kurobe-gorge","黒部峡谷鉄道本線","#8F7A4F",0,"unazuki-kg,2.1,4 yanagibashi,2.8,5 moriishi,5.6,9 kuronagi,6.4,10 kanetsuri,7.9,12 keyakidaira,0,0"],
+      ["hokutetsu-asanogawa","hokutetsu","浅野川線","#F8B500",0,"hokutetsu-kanazawa,0.8,2 nanatsuya,0.9,2 kamimoroe,1.0,2 isobe-ht,1.1,2 waridashi,1.0,2 mitsukuchi,1.1,2 mitsuya,1.2,2 ogawa-ht,1.3,2 kagatsume,1.2,2 kitama,1.1,2 nakahashi,1.2,2 uchinada,0,0"],
+      ["hokutetsu-ishikawa","hokutetsu","石川線","#F8B500",0,"nomachi-ht,1.3,2 nishi-izumi,1.1,2 shin-nishi-kanazawa,1.4,2 oshino,1.5,2 nonoichi-ht,1.3,2 nonoichi-kodaimae,1.2,2 mabae,1.4,2 nukajutaku-mae,1.3,2 otsuka-ht,1.4,2 shijima,1.5,2 yoheida,1.6,2 sodani,1.5,2 dohoji,1.6,2 inokuchi,1.7,3 ko-nonoichi,1.6,2 tsurugi,0,0"],
+      ["noto-line","noto","七尾線（のと鉄道）","#009944",0,"nanao,5.9,7 noto-nakajima,6.8,8 nishigishi,5.4,6 noto-kashima,6.1,7 anamizu,0,0"]
+    ];
     /* コンパクト表現 → データセットへ展開 */
     function buildStations(){
       const out = {};
-      for (const src of [STN1, STN2, STN3, STN4, STN5, STN6, STN7]){
+      for (const src of [STN1, STN2, STN3, STN4, STN5, STN6, STN7, STN8, STN9]){
         for (const ent of src.split(";")){
           if (!ent) continue;
           const p = ent.split("=");
@@ -2282,7 +2603,7 @@ Object.assign(COORDS, {
       return out;
     }
     function buildLines(){
-      const all = [].concat(LINES_JR, LINES_METRO, LINES_TOKYU, LINES_ODAKYU_KEIO, LINES_SEIBU_TOBU, LINES_KEIKYU_KEISEI, LINES_OTHER, LINES_EXTRA, LINES_KANSAI, LINES_KANSAI2);
+      const all = [].concat(LINES_JR, LINES_METRO, LINES_TOKYU, LINES_ODAKYU_KEIO, LINES_SEIBU_TOBU, LINES_KEIKYU_KEISEI, LINES_OTHER, LINES_EXTRA, LINES_KANSAI, LINES_KANSAI2, LINES_HOKURIKU);
       return all.map(L => ({
         id:L[0], op:L[1], name:L[2], color:L[3], loop:!!L[4],
         stops: L[5].trim().split(/\s+/).map(tok => { const p = tok.split(","); return [p[0], +p[1]||0, +p[2]||0]; })
@@ -2295,8 +2616,8 @@ Object.assign(COORDS, {
         if (stations[cid]){ stations[cid].lat = c[0]; stations[cid].lng = c[1]; }
       }
       return {
-        meta: { name:"関東・関西（全線）・中部（主要駅）路線網", version:"3.1.0", source:"builtin-kanto-kansai-chubu",
-                note:"関東1都6県のJR・地下鉄・大手私鉄・地方私鉄・モノレール等に加え、関西はJR西日本・阪急・阪神・近鉄・南海・京阪・Osaka Metro・京都市営・神戸市営・北大阪急行・阪堺・近江鉄道・嵐電・叡山電鉄・神戸電鉄・山陽電鉄・能勢電鉄・大阪モノレール・神戸新交通・泉北線・水間鉄道・和歌山電鐵・信楽高原鐵道・北条鉄道・神戸高速線の全線を収録しました。東海道本線の主要駅（小田原〜熱海〜名古屋〜米原）による中部連絡と北陸本線（米原〜敦賀）も含みます。北陸・中部・東海の全線は次段階で追加予定です。駅間距離・所要時間は概算、運賃・定期代は各社の公表運賃表に基づく近似値です。駅間徒歩連絡と駅座標（GPS案内用）も収録しています。実際の運賃・時刻は各事業者の案内で確認してください。",
+        meta: { name:"関東・関西（全線）・北陸（全線）・中部（主要駅）路線網", version:"3.2.0", source:"builtin-kanto-kansai-hokuriku-chubu",
+                note:"関東1都6県のJR・地下鉄・大手私鉄・地方私鉄・モノレール等に加え、関西はJR西日本・阪急・阪神・近鉄・南海・京阪・Osaka Metro・京都市営・神戸市営・北大阪急行・阪堺・近江鉄道・嵐電・叡山電鉄・神戸電鉄・山陽電鉄・能勢電鉄・大阪モノレール・神戸新交通・泉北線・水間鉄道・和歌山電鐵・信楽高原鐵道・北条鉄道・神戸高速線の全線を収録しました。北陸はJR西日本（七尾線・氷見線・城端線・高山本線北陸区間・大糸線北陸区間・小浜線・越美北線）・ハピラインふくい・IRいしかわ鉄道・あいの風とやま鉄道・えちごトキめき鉄道（日本海ひすいライン）・えちぜん鉄道・福井鉄道・富山地方鉄道（鉄道線・市内線・富山港線）・万葉線・黒部峡谷鉄道・北陸鉄道・のと鉄道の全線を収録しました。東海道本線の主要駅（小田原〜熱海〜名古屋〜米原）による中部連絡と北陸本線（米原〜敦賀）も含みます。中部・東海の全線は次段階で追加予定です。駅間距離・所要時間は概算、運賃・定期代は各社の公表運賃表に基づく近似値です。駅間徒歩連絡と駅座標（GPS案内用）も収録しています。実際の運賃・時刻は各事業者の案内で確認してください。",
                 notCovered: NOT_COVERED },
         stations,
         lines: buildLines(),
@@ -3224,7 +3545,7 @@ Object.assign(COORDS, {
           out.push('    <link a="'+escXML(w.a)+'" b="'+escXML(w.b)+'" minutes="'+w.minutes+'" meters="'+w.meters+'" note="'+escXML(w.note||"")+'"/>');
         out.push("  </walkLinks>");
         for (const p of (d.passes && d.passes.length ? d.passes : ensurePasses()))
-          out.push('  <pass id="'+escXML(p.id)+'" name="'+escXML(p.name)+'" ops="'+escXML((p.ops||[]).join("|"))+'" lines="'+escXML((p.lines||[]).join("|"))+'" zoneOps="'+escXML((p.zoneOps||[]).join("|"))+'" zoneStations="'+escXML((p.zoneStations||[]).join("|"))+'" price="'+p.price+'" priceChild="'+(p.priceChild==null?"":p.priceChild)+'" priceWeekend="'+(p.priceWeekend==null?"":p.priceWeekend)+'" days="'+escXML(p.days||"1day")+'" dayCond="'+escXML(p.dayCond||"daily")+'" elig="'+escXML(p.elig||"all")+'" note="'+escXML(p.note||"")+'" src="'+escXML(p.src||"")+'" date="'+escXML(p.date||"")+'"/>');
+          out.push('  <pass id="'+escXML(p.id)+'" name="'+escXML(p.name)+'" ops="'+escXML((p.ops||[]).join("|"))+'" lines="'+escXML((p.lines||[]).join("|"))+'" zoneOps="'+escXML((p.zoneOps||[]).join("|"))+'" zoneStations="'+escXML((p.zoneStations||[]).join("|"))+'" price="'+p.price+'" priceChild="'+(p.priceChild==null?"":p.priceChild)+'" priceWeekend="'+(p.priceWeekend==null?"":p.priceWeekend)+'" days="'+escXML(p.days||"1day")+'" dayCond="'+escXML(p.dayCond||"daily")+'" elig="'+escXML(p.elig||"all")+'" note="'+escXML(p.note||"")+'" src="'+escXML(p.src||"")+'" date="'+escXML(p.date||"")+'" priceDate="'+escXML(p.priceDate||"")+'" ended="'+(p.ended?1:0)+'" periods="'+escXML((p.periods||[]).map(r=>r.join("~")).join("|"))+'"/>');
         for (const c of (d.icCards && d.icCards.length ? d.icCards : ensureIcCards()))
           out.push('  <iccard id="'+escXML(c.id)+'" name="'+escXML(c.name)+'" issuer="'+escXML(c.issuer||"")+'" mutual="'+(c.mutual?1:0)+'" passOk="'+(c.passOk?1:0)+'" ops="'+escXML((c.ops||[]).join("|"))+'" areaLabel="'+escXML(c.areaLabel||"")+'" note="'+escXML(c.note||"")+'" discontinued="'+(c.discontinued?1:0)+'"/>');
         out.push("</glasstransit>");
@@ -3542,19 +3863,20 @@ Object.assign(COORDS, {
         return { perTrip, normalTotal, uncoveredTotal, passCost: cost, totalWithPasses: totalWith,
                  saving: normalTotal - totalWith, worthIt: totalWith < normalTotal };
       }
-      const PASS_CSV_HEAD = "id,name,ops,lines,zoneOps,zoneStations,price,priceChild,priceWeekend,days,dayCond,elig,note,src,date";
+      const PASS_CSV_HEAD = "id,name,ops,lines,zoneOps,zoneStations,price,priceChild,priceWeekend,days,dayCond,elig,note,src,date,priceDate,ended,periods";
       function passToCSVRow(p){
         const esc = v => String(v == null ? "" : v).replace(/,/g, "、");
         return [p.id, esc(p.name), (p.ops||[]).join("|"), (p.lines||[]).join("|"), (p.zoneOps||[]).join("|"), (p.zoneStations||[]).join("|"),
                 p.price, p.priceChild == null ? "" : p.priceChild, p.priceWeekend == null ? "" : p.priceWeekend,
-                p.days || "1day", p.dayCond || "daily", p.elig || "all", esc(p.note||""), esc(p.src||""), p.date || ""].join(",");
+                p.days || "1day", p.dayCond || "daily", p.elig || "all", esc(p.note||""), esc(p.src||""), p.date || "", p.priceDate || "", p.ended ? "1" : "", (p.periods || []).map(r => r.join("~")).join("|")].join(",");
       }
       function passFromCSVCells(c){
         const list = v => v ? v.split("|").map(s => s.trim()).filter(Boolean) : null;
         return { id: c[0], name: c[1], ops: (c[2]||"").split("|").filter(Boolean), lines: list(c[3]),
                  zoneOps: list(c[4]), zoneStations: list(c[5]),
                  price: +c[6] || 0, priceChild: c[7] === "" || c[7] == null ? null : +c[7], priceWeekend: c[8] === "" || c[8] == null ? null : +c[8],
-                 days: c[9] || "1day", dayCond: c[10] || "daily", elig: c[11] || "all", note: c[12] || "", src: c[13] || "", date: c[14] || "" };
+                 days: c[9] || "1day", dayCond: c[10] || "daily", elig: c[11] || "all", note: c[12] || "", src: c[13] || "", date: c[14] || "",
+priceDate: c[15] || "", ended: c[16] === "1", periods: c[17] ? c[17].split("|").map(r => r.split("~")) : null };
       }
       function passesToCSV(list){ return ["# GlassTransit passes CSV", "[passes]", PASS_CSV_HEAD].concat(list.map(passToCSVRow)).join("\n"); }
       function passesFromCSV(text){
@@ -3585,7 +3907,7 @@ Object.assign(COORDS, {
                      priceChild: el.getAttribute("priceChild") === "" || el.getAttribute("priceChild") == null ? null : +el.getAttribute("priceChild"),
                      priceWeekend: el.getAttribute("priceWeekend") === "" || el.getAttribute("priceWeekend") == null ? null : +el.getAttribute("priceWeekend"),
                      days: el.getAttribute("days") || "1day", dayCond: el.getAttribute("dayCond") || "daily", elig: el.getAttribute("elig") || "all",
-                     note: el.getAttribute("note") || "", src: el.getAttribute("src") || "", date: el.getAttribute("date") || "" });
+                     note: el.getAttribute("note") || "", src: el.getAttribute("src") || "", date: el.getAttribute("date") || "", priceDate: el.getAttribute("priceDate") || "", ended: el.getAttribute("ended") === "1", periods: el.getAttribute("periods") ? el.getAttribute("periods").split("|").map(r => r.split("~")) : null });
         });
         return out;
       }
@@ -3625,7 +3947,7 @@ Object.assign(COORDS, {
         mizuma:"kansai-ic", "wakayama-dentetsu":"kansai-ic", ohmi:"icoca" };
       function opIcInfo(opId){
         const op = (DB && DB.operators && DB.operators[opId]) || {};
-        if (op.ic) return { supported: op.ic !== "none", zone: op.icZone || OP_IC_ZONE[opId] || "pasmo" };
+        if (op.ic) return { supported: op.ic !== "none", zone: op.icZone || OP_IC_ZONE[opId] || "pasmo", onlyCardId: op.icOnly || null };
         if (OP_IC_NONE.includes(opId)) return { supported: false, zone: null };
         return { supported: true, zone: OP_IC_ZONE[opId] || "pasmo" };
       }
@@ -3636,7 +3958,7 @@ Object.assign(COORDS, {
         return icCatalog.length;
       }
       function getIcBoundaries(){
-        return IC_BOUNDARIES.map(b => Object.assign({}, b, { inDataset: !!(DB && DB.stations[b.station]) }));
+        return ensureBoundaries().map(b => Object.assign({}, b, { inDataset: !!(DB && DB.stations[b.station]) }));
       }
       function checkIcRestrictions(route, cardId, opts){
         opts = opts || {};
@@ -3665,6 +3987,23 @@ Object.assign(COORDS, {
           } else flushNone(leg.stations[0]);
         }
         flushNone(route.stations[route.stations.length-1]);
+        /* 事業者専用カードのみ対応の区間（例：富山地鉄はecomyca専用） */
+        if (card){
+          const onlyBad = new Map();
+          for (const leg of route.legs){
+            if (leg.walk) continue;
+            const inf = opIcInfo(opOf(leg.lineId));
+            if (inf.onlyCardId && inf.onlyCardId !== card.id){
+              if (!onlyBad.has(opOf(leg.lineId))) onlyBad.set(opOf(leg.lineId), inf.onlyCardId);
+            }
+          }
+          for (const [opId, onlyId] of onlyBad){
+            const onlyCard = ensureIcCards().find(c => c.id === onlyId);
+            alerts.push({ level:"block", type:"only-card", fromStation: null,
+              message: opInfo(opId).name + " は専用カード「" + (onlyCard ? onlyCard.name : onlyId) + "」のみ対応で、" + card.name + " など全国相互利用カードは使えません。この区間はきっぷ／現金か専用カードが必要です",
+              alternative: "この区間の終端駅で出場し、きっぷに切り替えてください" });
+          }
+        }
         /* ICエリア跨ぎ */
         const zones = [];
         for (const leg of route.legs){
@@ -3678,11 +4017,31 @@ Object.assign(COORDS, {
           const prev = zones[i-1], cur = zones[i];
           if (zoneGroup(prev.zone) === zoneGroup(cur.zone)) continue;
           const st = cur.station;
-          if (!boundaries.includes(st)) boundaries.push(st);
-          const b = IC_BOUNDARIES.find(x => x.station === st);
-          alerts.push({ level:"block", type:"area-cross", station: st,
-            message: b ? b.note : (stNameSafe(st) + " でICエリアが変わります（" + prev.zone + " ⇔ " + cur.zone + "）。ICカードでエリアを跨ぐ通し乗車はできないため、" + stNameSafe(st) + " で一度出場し、再入場してください。運賃は " + stNameSafe(st) + " で分割して計算されます"),
-            alternative: "境界駅で出場・再入場するか、きっぷを通しで購入する方法があります" });
+          
+          const b = ensureBoundaries().find(x => x.station === st);
+          const act = b ? (b.action || (b.through ? "through" : "exit")) : "none";
+          if (act === "exit" || act === "touch" || act === "unknown"){ if (!boundaries.includes(st)) boundaries.push(st); }
+          if (act === "none"){
+            /* ICカードの種類・事業者が変わるだけではエリア跨ぎと判定しない。
+               相互利用・連絡運輸で通算できる境界では警告を出さず、確認済みの境界駅リストにある駅でのみ案内する */
+          } else
+          if (act === "through"){
+            alerts.push({ level:"info", type:"area-through", station: st,
+              message: stNameSafe(st) + " はICエリアの境界駅ですが、そのまま通し乗車できます（連絡運輸・相互利用で運賃は通算されます）。" + (b ? b.note : ""),
+              alternative: "" });
+          } else if (act === "touch"){
+            alerts.push({ level:"warn", type:"area-cross", station: st,
+              message: stNameSafe(st) + " では、ホームの中間改札・タッチ機でICカードの処理が必要です。" + (b ? b.note : ""),
+              alternative: "中間改札のタッチ機にタッチしてから乗り換えてください" });
+          } else if (act === "unknown"){
+            alerts.push({ level:"warn", type:"area-cross", station: st,
+              message: stNameSafe(st) + " のICエリア跨ぎの扱いは要確認です。" + (b ? b.note : ""),
+              alternative: "駅係員に確認するか、きっぷの利用を検討してください" });
+          } else {
+            alerts.push({ level:"block", type:"area-cross", station: st,
+              message: b ? b.note : (stNameSafe(st) + " でICエリアが変わります（" + prev.zone + " ⇔ " + cur.zone + "）。ICカードでエリアを跨ぐ通し乗車はできないため、" + stNameSafe(st) + " で一度出場し、再入場してください。運賃は " + stNameSafe(st) + " で分割して計算されます"),
+              alternative: "境界駅で出場・再入場するか、きっぷを通しで購入する方法があります" });
+          }
         }
         /* 地域限定カードのエリア外利用 */
         if (card && !card.mutual){
@@ -3708,13 +4067,495 @@ Object.assign(COORDS, {
           message: "乗り放題パスの多くは専用きっぷ・デジタル券として発売され、ICカードの運賃引き落としとは別扱いです。パスが使える区間をICカードで入場すると通常運賃が引き落とされる場合があるため、パスの利用方法は各社の案内で確認してください" });
         if (opts.commuter) alerts.push({ level:"info", type:"pass-ic",
           message: "IC定期券は、定期区間がICエリアを跨ぐ場合は発売できないことがあります。エリアを跨ぐ定期は、きっぷ型定期やエリアごとの分割発売になる場合があります" });
-        if (card && card.id !== "pitapa" && opts.balance != null && opts.balance !== "" && !isNaN(+opts.balance)){
-          if (+opts.balance < (route.fare || 0)) alerts.push({ level:"warn", type:"balance",
-            message: "残高の目安（¥" + (+opts.balance).toLocaleString("ja-JP") + "）が運賃（¥" + (route.fare || 0).toLocaleString("ja-JP") + "）を下回っています。乗車前にチャージしてください" });
-        }
         return { alerts, boundaries, ok: !alerts.some(a => a.level === "block"),
                  card: card ? card.name : (cardId === "ticket" ? "きっぷ（ICなし）" : null) };
       }
+      /* ================= 時刻表（モデルダイヤ） ================= */
+      let ttConfig = null;
+      function ensureTtConfig(){
+        if (!ttConfig) ttConfig = JSON.parse(JSON.stringify(DEFAULT_TT_CONFIG));
+        return ttConfig;
+      }
+      function getTimetableConfig(){ return ensureTtConfig(); }
+      function setTimetableConfig(cfg){
+        if (!cfg || typeof cfg !== "object") throw new Error("時刻表データの形式が不正です");
+        ttConfig = { meta: cfg.meta || DEFAULT_TT_CONFIG.meta, opMeta: cfg.opMeta || {}, lines: cfg.lines || {} };
+        return true;
+      }
+      function trainTypeLabel(opId, typeKey){
+        const m = OP_TYPE_LABELS[opId] || OP_TYPE_LABELS.default || {};
+        if (m[typeKey]) return m[typeKey];
+        return TRAIN_TYPE_DEFAULT_LABELS[typeKey] || typeKey;
+      }
+      function getTrainTypes(opId){
+        const keys = Object.keys(TRAIN_TYPE_DEFAULT_LABELS);
+        return keys.map(k => ({ key: k, label: trainTypeLabel(opId || "default", k), color: TRAIN_TYPE_COLORS[k] }));
+      }
+      function ttPatternFor(line){
+        const cfg = ensureTtConfig();
+        const op = (DB.operators || {})[line.op] || {};
+        const subway = ["metro","toei","osakametro","kyoto-subway","kobe-subway","nagoya-subway"].includes(line.op);
+        let base;
+        if (subway) base = { first: 300, last: 1430, peak: 5, day: 8, off: 12, types: ["local"] };
+        else if (op.region === "hokuriku" || op.region === "chubu") base = { first: 320, last: 1410, peak: 30, day: 40, off: 60, types: ["local"] };
+        else base = { first: 290, last: 1440, peak: 8, day: 12, off: 20, types: ["local"] };
+        if (!subway && line.stops.length >= 18 && (op.region === "kanto" || op.region === "kansai")){
+          if (["jr","jrwest","jrc"].includes(line.op)) base.types = ["local","local","kaisoku"];
+          else if (["hankyu","hanshin","keihan","kintetsu","nankai","tokyu","odakyu","keio","seibu","tobu","keikyu","keisei","meitetsu"].includes(line.op)) base.types = ["local","local","kyuko"];
+        }
+        const o = (cfg.lines || {})[line.id];
+        if (o) base = Object.assign(base, o);
+        return base;
+      }
+      function ttMetaFor(line){
+        const cfg = ensureTtConfig();
+        const m = (cfg.opMeta || {})[line.op];
+        return m || cfg.meta || DEFAULT_TT_CONFIG.meta;
+      }
+      function ttOriginDeps(pat, dayType){
+        const out = [];
+        const first = pat.first + (dayType === "weekend" ? 15 : 0);
+        const last = pat.last;
+        let t = first, i = 0;
+        while (t <= last && out.length < 220){
+          const h = Math.floor(t / 60);
+          let hw = pat.off;
+          if (dayType !== "weekend" && ((h >= 7 && h < 9) || (h >= 17 && h < 19))) hw = pat.peak;
+          else if (h >= 9 && h < 17) hw = pat.day;
+          if (dayType === "weekend" && hw === pat.peak) hw = pat.day;
+          const type = pat.types[i % pat.types.length];
+          out.push({ t, type });
+          t += Math.max(1, hw); i++;
+        }
+        return out;
+      }
+      function getTimetable(stationId, opts){
+        opts = opts || {};
+        if (!DB || !DB.stations[stationId]) return { error: "駅が見つかりません" };
+        const dayType = opts.dayType === "weekend" ? "weekend" : "weekday";
+        const st = DB.stations[stationId];
+        const lines = stationLines(stationId);
+        const result = { station: { id: stationId, name: st.name, kana: st.kana || "" }, dayType, model: true,
+          note: "モデルダイヤ（サンプル）：運転パターンから生成した目安の時刻で、実ダイヤではありません",
+          lines: [] };
+        for (const line of lines){
+          const stops = line.stops;
+          const idx = stops.findIndex(x => x[0] === stationId);
+          if (idx < 0) continue;
+          const pat = ttPatternFor(line);
+          const meta = ttMetaFor(line);
+          const cum = [0];
+          for (let i = 1; i < stops.length; i++) cum[i] = cum[i-1] + (stops[i-1][2] || 0);
+          const total = cum[cum.length - 1];
+          const opName = ((DB.operators || {})[line.op] || {}).name || line.op;
+          const dirs = [];
+          const mkDir = (dirIdx, towardId, offset, destId, loopLabel) => {
+            const deps = ttOriginDeps(pat, dayType).map(d => {
+              const tt = d.t + offset;
+              if (tt > pat.last + 90) return null;
+              return { time: Math.floor(tt / 60) + ":" + String(tt % 60).padStart(2, "0"), minutes: tt,
+                       type: d.type, typeLabel: trainTypeLabel(line.op, d.type), typeColor: TRAIN_TYPE_COLORS[d.type] || "#636366",
+                       dest: (DB.stations[destId] || {}).name || destId };
+            }).filter(Boolean);
+            return { toward: loopLabel || ((DB.stations[towardId] || {}).name || towardId), destName: (DB.stations[destId] || {}).name || destId, departures: deps };
+          };
+          if (line.loop){
+            const fwd = stops[(idx + 3) % stops.length][0];
+            const back = stops[(idx - 3 + stops.length) % stops.length][0];
+            dirs.push(mkDir(0, fwd, cum[idx], stops[0][0], "外回り（" + ((DB.stations[fwd] || {}).name || fwd) + "方面）"));
+            dirs.push(mkDir(1, back, total - cum[idx], stops[0][0], "内回り（" + ((DB.stations[back] || {}).name || back) + "方面）"));
+          } else {
+            dirs.push(mkDir(0, stops[stops.length-1][0], cum[idx], stops[stops.length-1][0], null));
+            if (idx > 0) dirs.push(mkDir(1, stops[0][0], total - cum[idx], stops[0][0], null));
+            else dirs.splice(0, 0);
+            if (idx === 0) dirs.shift();
+          }
+          result.lines.push({ lineId: line.id, lineName: line.name, color: line.color, op: line.op, opName,
+                              meta, directions: dirs });
+        }
+        return result;
+      }
+      function exportTimetable(format){
+        const cfg = ensureTtConfig();
+        if (format === "json") return JSON.stringify(cfg, null, 2);
+        if (format === "xml"){
+          const out = ['<?xml version="1.0" encoding="UTF-8"?>', "<timetable>"];
+          out.push('  <meta rev="' + escXML(cfg.meta.rev) + '" updated="' + escXML(cfg.meta.updated) + '" src="' + escXML(cfg.meta.src) + '"/>');
+          for (const [op, m] of Object.entries(cfg.opMeta || {}))
+            out.push('  <opMeta op="' + escXML(op) + '" rev="' + escXML(m.rev) + '" updated="' + escXML(m.updated) + '" src="' + escXML(m.src) + '"/>');
+          for (const [lid, o] of Object.entries(cfg.lines || {}))
+            out.push('  <line id="' + escXML(lid) + '" first="' + (o.first ?? "") + '" last="' + (o.last ?? "") + '" peak="' + (o.peak ?? "") + '" day="' + (o.day ?? "") + '" off="' + (o.off ?? "") + '" types="' + escXML((o.types || []).join("|")) + '"/>');
+          out.push("</timetable>");
+          return out.join("\\n");
+        }
+        const out = ["# GlassTransit timetable CSV", "[meta]", "rev,updated,src", [cfg.meta.rev, cfg.meta.updated, String(cfg.meta.src).replace(/,/g, "、")].join(","),
+                     "", "[opMeta]", "op,rev,updated,src"];
+        for (const [op, m] of Object.entries(cfg.opMeta || {})) out.push([op, m.rev, m.updated, String(m.src).replace(/,/g, "、")].join(","));
+        out.push("", "[lines]", "id,first,last,peak,day,off,types");
+        for (const [lid, o] of Object.entries(cfg.lines || {})) out.push([lid, o.first ?? "", o.last ?? "", o.peak ?? "", o.day ?? "", o.off ?? "", (o.types || []).join("|")].join(","));
+        return out.join("\\n");
+      }
+      function importTimetable(text, format){
+        format = (!format || format === "auto") ? detectFormat(text) : format;
+        let cfg;
+        if (format === "json"){ cfg = JSON.parse(text); }
+        else if (format === "xml"){
+          const doc = new DOMParser().parseFromString(text, "text/xml");
+          cfg = { meta: {}, opMeta: {}, lines: {} };
+          const me = doc.querySelector("meta");
+          if (me) cfg.meta = { rev: me.getAttribute("rev") || "", updated: me.getAttribute("updated") || "", src: me.getAttribute("src") || "" };
+          doc.querySelectorAll("opMeta").forEach(el => { cfg.opMeta[el.getAttribute("op")] = { rev: el.getAttribute("rev") || "", updated: el.getAttribute("updated") || "", src: el.getAttribute("src") || "" }; });
+          doc.querySelectorAll("line").forEach(el => {
+            const o = {};
+            for (const k of ["first","last","peak","day","off"]){ const v = el.getAttribute(k); if (v !== "" && v != null) o[k] = +v; }
+            const ty = el.getAttribute("types"); if (ty) o.types = ty.split("|").filter(Boolean);
+            cfg.lines[el.getAttribute("id")] = o;
+          });
+        } else {
+          cfg = { meta: {}, opMeta: {}, lines: {} };
+          let section = "";
+          for (const raw of text.split(/\r?\n/)){
+            const line = raw.trim();
+            if (!line || line.startsWith("#")) continue;
+            if (line.startsWith("[")){ section = line; continue; }
+            const c = splitCSVLine(line);
+            if (section === "[meta]"){ if (c[0] !== "rev") cfg.meta = { rev: c[0] || "", updated: c[1] || "", src: c[2] || "" }; }
+            else if (section === "[opMeta]"){ if (c[0] !== "op") cfg.opMeta[c[0]] = { rev: c[1] || "", updated: c[2] || "", src: c[3] || "" }; }
+            else if (section === "[lines]"){ if (c[0] !== "id"){ const o = {}; const keys = ["first","last","peak","day","off"]; keys.forEach((k, i) => { if (c[i+1] !== "" && c[i+1] != null) o[k] = +c[i+1]; }); if (c[6]) o.types = c[6].split("|").filter(Boolean); cfg.lines[c[0]] = o; } }
+          }
+        }
+        setTimetableConfig(cfg);
+        return Object.keys(cfg.lines || {}).length;
+      }
+      /* ================= IC境界駅データの入出力 ================= */
+      let icBoundariesData = null;
+      function ensureBoundaries(){
+        if (!icBoundariesData) icBoundariesData = JSON.parse(JSON.stringify(IC_BOUNDARIES));
+        return icBoundariesData;
+      }
+      function exportIcBoundaries(format){
+        const list = ensureBoundaries();
+        if (format === "json") return JSON.stringify({ icBoundaries: list }, null, 2);
+        if (format === "xml"){
+          const out = ['<?xml version="1.0" encoding="UTF-8"?>', "<icBoundaries>"];
+          for (const b of list) out.push('  <boundary station="' + escXML(b.station) + '" name="' + escXML(b.name) + '" between="' + escXML(b.between) + '" action="' + escXML(b.action || "") + '" through="' + (b.through ? 1 : 0) + '" note="' + escXML(b.note) + '" src="' + escXML(b.src) + '" date="' + escXML(b.date) + '" checked="' + escXML(b.checked || "") + '"/>');
+          out.push("</icBoundaries>");
+          return out.join("\n");
+        }
+        const esc = v => String(v == null ? "" : v).replace(/,/g, "、");
+        return ["# GlassTransit IC boundaries CSV", "[boundaries]", "station,name,between,action,through,note,src,date,checked"]
+          .concat(list.map(b => [b.station, esc(b.name), esc(b.between), b.action || "", b.through ? 1 : 0, esc(b.note), esc(b.src), b.date || "", b.checked || ""].join(","))).join("\n");
+      }
+      function importIcBoundaries(text, format){
+        format = (!format || format === "auto") ? detectFormat(text) : format;
+        let list;
+        if (format === "json"){ const d = JSON.parse(text); list = Array.isArray(d) ? d : d.icBoundaries; }
+        else if (format === "xml"){
+          const doc = new DOMParser().parseFromString(text, "text/xml");
+          list = [];
+          doc.querySelectorAll("boundary").forEach(el => list.push({ station: el.getAttribute("station"), name: el.getAttribute("name"), between: el.getAttribute("between"), action: el.getAttribute("action") || "", through: el.getAttribute("through") === "1", note: el.getAttribute("note") || "", src: el.getAttribute("src") || "", date: el.getAttribute("date") || "", checked: el.getAttribute("checked") || "" }));
+        } else {
+          list = [];
+          for (const raw of text.split(/\r?\n/)){
+            const line = raw.trim();
+            if (!line || line.startsWith("#") || line.startsWith("[")) continue;
+            const c = splitCSVLine(line);
+            if (c[0] === "station") continue;
+            if (c.length >= 6) list.push({ station: c[0], name: c[1], between: c[2], action: c[3] || "", through: c[4] === "1", note: c[5] || "", src: c[6] || "", date: c[7] || "", checked: c[8] || "" });
+          }
+        }
+        if (!Array.isArray(list) || !list.length) throw new Error("境界駅データが読み取れませんでした");
+        icBoundariesData = list;
+        return list.length;
+      }
+
+      /* ================= 路線メタ（駅ナンバリング・代表車両） ================= */
+      /* numbering: anchor 駅の番号を基準に stops の並び順で増減する。実在しない駅・路線には付けない。
+         vehicle: 代表車両の形式名（目安）。写真は権利の都合で使わず、UI側で路線カラーのSVGシルエットと組み合わせて表示する */
+      let lineMetaData = null;
+      const DEFAULT_LINE_META = {
+        "noda": { n: { p: "TD", a: "omiya", num: 1 }, v: "8000系" },
+        "tojo": { n: { p: "TJ", a: "ikebukuro", num: 1 }, v: "50000系" },
+        "isesaki": { n: { p: "TS", a: "asakusa", num: 1 }, v: "50050系" },
+        "ikebukuro-seibu": { n: { p: "SI", a: "ikebukuro", num: 1 }, v: "40000系" },
+        "shinjuku-seibu": { n: { p: "SS", a: "seibu-shinjuku", num: 1 }, v: "20000系" },
+        "toyoko": { n: { p: "TY", a: "shibuya", num: 1 }, v: "5050系" },
+        "denentoshi": { n: { p: "DT", a: "shibuya", num: 1 }, v: "5000系" },
+        "meguro-line": { n: { p: "MG", a: "meguro", num: 1 }, v: "3000系" },
+        "oimachi": { n: { p: "OM", a: "oimachi", num: 1 }, v: "6000系" },
+        "keio-line": { n: { p: "KO", a: "shinjuku", num: 1 }, v: "9000系" },
+        "inokashira": { n: { p: "IN", a: "shibuya", num: 1 }, v: "1000系" },
+        "odawara": { n: { p: "OH", a: "shinjuku", num: 1 }, v: "4000形" },
+        "keikyu-main": { n: { p: "KK", a: "shinagawa", num: 1 }, v: "1000形" },
+        "keisei-main": { n: { p: "KS", a: "keisei-ueno", num: 1 }, v: "3700形" },
+        "ginza": { n: { p: "G", a: "shibuya", num: 1 }, v: "1000系" },
+        "marunouchi": { v: "2000系" },
+        "hibiya": { n: { p: "H", a: "nakameguro", num: 1 }, v: "13000系" },
+        "tozai": { n: { p: "T", a: "nakano", num: 1 }, v: "15000系" },
+        "chiyoda": { n: { p: "C", a: "yoyogi-uehara", num: 1 }, v: "16000系" },
+        "yurakucho": { n: { p: "Y", a: "wakoshi", num: 1 }, v: "17000系" },
+        "hanzomon": { n: { p: "Z", a: "shibuya", num: 1 }, v: "18000系" },
+        "namboku": { n: { p: "N", a: "meguro", num: 1 }, v: "9000系" },
+        "fukutoshin": { n: { p: "F", a: "wakoshi", num: 1 }, v: "17000系" },
+        "asakusa": { n: { p: "A", a: "nishi-magome", num: 1 }, v: "5500形" },
+        "mita": { n: { p: "I", a: "meguro", num: 1 }, v: "6500形" },
+        "shinjuku-toei": { n: { p: "S", a: "shinjuku", num: 1 }, v: "10-300形" },
+        "oedo": { v: "12-600形" },
+        "midosuji": { n: { p: "M", a: "umeda", num: 16 }, v: "30000系" },
+        "chuo": { n: { p: "JC", a: "tokyo", num: 1 }, v: "E233系" },
+        "tokaido": { n: { p: "JT", a: "tokyo", num: 1 }, v: "E233系" },
+        "yokosuka": { n: { p: "JO", a: "tokyo", num: 1 }, v: "E235系" },
+        "keiyo": { n: { p: "JE", a: "tokyo", num: 1 }, v: "E233系" },
+        "nambu": { n: { p: "JN", a: "kawasaki", num: 1 }, v: "E233系" },
+        "yokohama-line": { n: { p: "JH", a: "higashikanagawa", num: 1 }, v: "E233系" },
+        "yamanote": { v: "E235系" },
+        "chuo-sobu": { v: "E231系" },
+        "sobu": { v: "E235系" },
+        "keihintohoku": { v: "E233系" },
+        "saikyo": { v: "E233系" },
+        "jrwest-tokaido": { v: "225系" },
+        "osaka-loop": { v: "323系" },
+        "hankyu-kobe": { v: "1000系" },
+        "hankyu-kyoto": { v: "9300系" },
+        "hankyu-takarazuka": { v: "1000系" },
+        "happyline-line": { v: "521系" },
+        "ir-line": { v: "521系" },
+        "ainokaze-line": { v: "521系" },
+        "hisui-line": { v: "ET122形" },
+        "chitetsu-hon": { v: "14760形" },
+        "fukutetsu-fukubu": { v: "F1000形" },
+        "chitetsu-city": { v: "T100形" },
+        "chitetsu-port": { v: "TLR0600形" },
+        "manyo-line": { v: "MLRV1000形" },
+        "hokutetsu-asanogawa": { v: "8000系" }
+      };
+      function ensureLineMeta(){
+        if (!lineMetaData) lineMetaData = JSON.parse(JSON.stringify(DEFAULT_LINE_META));
+        return lineMetaData;
+      }
+      function getLineMeta(){ return ensureLineMeta(); }
+      function lineVehicle(lineId){
+        const m = ensureLineMeta()[lineId];
+        return m && m.v ? m.v : "";
+      }
+      function stationNumber(lineId, stationId){
+        const m = ensureLineMeta()[lineId];
+        if (!m || !m.n || !DB) return "";
+        const line = (DB.lines || []).find(function(x){ return x.id === lineId; });
+        if (!line) return "";
+        const ai = line.stops.findIndex(function(x){ return x[0] === m.n.a; });
+        const si = line.stops.findIndex(function(x){ return x[0] === stationId; });
+        if (ai < 0 || si < 0) return "";
+        const num = m.n.num + (si - ai);
+        if (num < 1 || num > 99) return "";
+        return m.n.p + String(num).padStart(2, "0");
+      }
+      function exportLineMeta(format){
+        const meta = ensureLineMeta();
+        if (format === "json") return JSON.stringify({ lineMeta: meta }, null, 2);
+        if (format === "xml"){
+          const out = ['<?xml version="1.0" encoding="UTF-8"?>', "<lineMeta>"];
+          for (const entry of Object.entries(meta)){
+            const lid = entry[0], m = entry[1];
+            out.push('  <line id="' + escXML(lid) + '" vehicle="' + escXML(m.v || "") + '"' +
+              (m.n ? ' prefix="' + escXML(m.n.p) + '" anchor="' + escXML(m.n.a) + '" num="' + m.n.num + '"' : "") + "/>");
+          }
+          out.push("</lineMeta>");
+          return out.join(String.fromCharCode(10));
+        }
+        const esc = function(v){ return String(v == null ? "" : v).replace(/,/g, "、"); };
+        return ["# GlassTransit line meta CSV", "[lineMeta]", "lineId,vehicle,prefix,anchor,num"]
+          .concat(Object.entries(meta).map(function(entry){
+            const lid = entry[0], m = entry[1];
+            return [lid, esc(m.v || ""), m.n ? m.n.p : "", m.n ? m.n.a : "", m.n ? m.n.num : ""].join(",");
+          })).join(String.fromCharCode(10));
+      }
+      function importLineMeta(text, format){
+        format = (!format || format === "auto") ? detectFormat(text) : format;
+        let meta;
+        if (format === "json"){ const d = JSON.parse(text); meta = d.lineMeta || d; }
+        else if (format === "xml"){
+          const doc = new DOMParser().parseFromString(text, "text/xml");
+          meta = {};
+          doc.querySelectorAll("line").forEach(function(el){
+            const m = {};
+            const v = el.getAttribute("vehicle"); if (v) m.v = v;
+            const px = el.getAttribute("prefix");
+            if (px) m.n = { p: px, a: el.getAttribute("anchor") || "", num: +(el.getAttribute("num") || 1) };
+            meta[el.getAttribute("id")] = m;
+          });
+        } else {
+          meta = {};
+          for (const raw of String(text).split(String.fromCharCode(10))){
+            const line = raw.trim();
+            if (!line || line.startsWith("#") || line.startsWith("[")) continue;
+            const c = splitCSVLine(line);
+            if (c[0] === "lineId") continue;
+            const m = {};
+            if (c[1]) m.v = c[1];
+            if (c[2]) m.n = { p: c[2], a: c[3] || "", num: +(c[4] || 1) };
+            meta[c[0]] = m;
+          }
+        }
+        if (!meta || typeof meta !== "object" || !Object.keys(meta).length) throw new Error("路線メタが読み取れませんでした");
+        lineMetaData = meta;
+        return Object.keys(meta).length;
+      }
+
+      /* ================= 遅延・運転情報 ================= */
+      /* 静的サイトのため各社公式のリアルタイム情報を直接は取得できない。
+         Yahoo!路線情報のエリア別ページHTMLを解析する方式（要プロキシ設定の場合あり）と、
+         手動登録・JSON/CSV/XMLインポートでデータを保持する。取得に失敗した場合は正直にエラー表示する */
+      let delayAuto = [];
+      let delayManual = [];
+      let delayFetchedAt = "";
+      let delaySource = "";
+      let delayLastError = "";
+      function getDelayInfo(){
+        return { items: delayManual.concat(delayAuto), fetchedAt: delayFetchedAt, source: delaySource, lastError: delayLastError };
+      }
+      function setDelayInfo(items){
+        if (!Array.isArray(items)) throw new Error("遅延情報の配列が必要です");
+        delayManual = items.filter(function(x){ return x && x.lineName; }).map(function(x){
+          return { lineId: x.lineId || "", lineName: String(x.lineName), company: x.company || "", region: x.region || "その他",
+                   status: ["delay","suspended","partial","info","normal"].includes(x.status) ? x.status : "delay",
+                   minutes: x.minutes != null && x.minutes !== "" ? +x.minutes : null,
+                   cause: x.cause || "理由不明", detail: x.detail || "", updated: x.updated || "", source: x.source || "手動登録" };
+        });
+        return delayManual.length;
+      }
+      function normLineName(n){
+        let x = String(n || "");
+        x = x.split(" ").join("").split("　").join("");
+        const bi = x.indexOf("[");
+        if (bi >= 0) x = x.slice(0, bi);
+        const prefixes = ["JR東日本", "JR西日本", "JR東海", "東京メトロ", "都営", "東武", "西武", "東急", "京王", "小田急", "京急", "京成", "阪急", "阪神", "近鉄", "南海", "京阪", "OsakaMetro", "大阪メトロ", "JR"];
+        for (const px of prefixes){ if (x.indexOf(px) === 0){ x = x.slice(px.length); break; } }
+        return x;
+      }
+      function delayForRoute(route){
+        const out = [];
+        if (!route || !route.legs) return out;
+        const items = getDelayInfo().items.filter(function(x){ return x.status === "delay" || x.status === "suspended" || x.status === "partial" || x.status === "info"; });
+        route.legs.forEach(function(leg, li){
+          if (leg.walk) return;
+          const line = lineById.get(leg.lineId);
+          const lname = line ? line.name : leg.lineId;
+          const nl = normLineName(lname);
+          for (const it of items){
+            if (it.lineId && it.lineId === leg.lineId){ out.push(Object.assign({ legIndex: li, lineId: leg.lineId, lineName: lname }, it)); continue; }
+            const ni = normLineName(it.lineName);
+            if (ni && nl && (ni === nl || (ni.length >= 2 && nl.indexOf(ni) >= 0) || (nl.length >= 2 && ni.indexOf(nl) >= 0))){
+              out.push(Object.assign({ legIndex: li, lineId: leg.lineId, lineName: lname }, it));
+            }
+          }
+        });
+        return out;
+      }
+      function exportDelayInfo(format){
+        const items = getDelayInfo().items;
+        if (format === "json") return JSON.stringify({ delayInfo: items }, null, 2);
+        if (format === "xml"){
+          const out = ['<?xml version="1.0" encoding="UTF-8"?>', "<delayInfo>"];
+          for (const d of items) out.push('  <item lineId="' + escXML(d.lineId || "") + '" lineName="' + escXML(d.lineName) + '" company="' + escXML(d.company || "") + '" region="' + escXML(d.region || "") + '" status="' + escXML(d.status) + '" minutes="' + (d.minutes == null ? "" : d.minutes) + '" cause="' + escXML(d.cause || "") + '" detail="' + escXML(d.detail || "") + '" updated="' + escXML(d.updated || "") + '" source="' + escXML(d.source || "") + '"/>');
+          out.push("</delayInfo>");
+          return out.join(String.fromCharCode(10));
+        }
+        const esc = function(v){ return String(v == null ? "" : v).replace(/,/g, "、"); };
+        return ["# GlassTransit delay info CSV", "[delay]", "lineId,lineName,company,region,status,minutes,cause,detail,updated,source"]
+          .concat(items.map(function(d){ return [d.lineId || "", esc(d.lineName), esc(d.company || ""), esc(d.region || ""), d.status, d.minutes == null ? "" : d.minutes, esc(d.cause || ""), esc(d.detail || ""), esc(d.updated || ""), esc(d.source || "")].join(","); })).join(String.fromCharCode(10));
+      }
+      function importDelayInfo(text, format){
+        format = (!format || format === "auto") ? detectFormat(text) : format;
+        let items;
+        if (format === "json"){ const d = JSON.parse(text); items = Array.isArray(d) ? d : d.delayInfo; }
+        else if (format === "xml"){
+          const doc = new DOMParser().parseFromString(text, "text/xml");
+          items = [];
+          doc.querySelectorAll("item").forEach(function(el){
+            items.push({ lineId: el.getAttribute("lineId") || "", lineName: el.getAttribute("lineName") || "", company: el.getAttribute("company") || "", region: el.getAttribute("region") || "", status: el.getAttribute("status") || "delay", minutes: el.getAttribute("minutes") === "" ? null : +(el.getAttribute("minutes")), cause: el.getAttribute("cause") || "理由不明", detail: el.getAttribute("detail") || "", updated: el.getAttribute("updated") || "", source: el.getAttribute("source") || "インポート" });
+          });
+        } else {
+          items = [];
+          for (const raw of String(text).split(String.fromCharCode(10))){
+            const line = raw.trim();
+            if (!line || line.startsWith("#") || line.startsWith("[")) continue;
+            const c = splitCSVLine(line);
+            if (c[0] === "lineId") continue;
+            if (c.length >= 5) items.push({ lineId: c[0] || "", lineName: c[1] || "", company: c[2] || "", region: c[3] || "", status: c[4] || "delay", minutes: c[5] === "" || c[5] == null ? null : +c[5], cause: c[6] || "理由不明", detail: c[7] || "", updated: c[8] || "", source: c[9] || "インポート" });
+          }
+        }
+        return setDelayInfo(items || []);
+      }
+      const DELAY_CAUSE_KEYS = [
+        ["人身事故", "人身事故"], ["車両故障", "車両故障"], ["車両点検", "車両点検"], ["車両確認", "車両確認"],
+        ["信号確認", "信号確認"], ["信号トラブル", "信号トラブル"], ["信号故障", "信号故障"], ["ポイント点検", "ポイント点検"],
+        ["踏切", "踏切での安全確認"], ["強風", "強風（天候）"], ["大雪", "大雪（天候）"], ["大雨", "大雨（天候）"],
+        ["落石", "落石"], ["倒木", "倒木"], ["停電", "停電"], ["地震", "地震"], ["線路内", "線路内への人の立入"],
+        ["急病人", "急病人救護"], ["混雑", "混雑"], ["作業遅延", "作業遅延"], ["ドア点検", "ドア点検"],
+        ["車内点検", "車内点検"], ["信号", "信号確認"], ["車両", "車両点検"], ["点検", "点検作業"], ["安全確認", "安全確認"], ["遅延の影響", "他線区の遅延の影響"]
+      ];
+      function extractDelayCause(detail){
+        const t = String(detail || "");
+        for (const pair of DELAY_CAUSE_KEYS){ if (t.indexOf(pair[0]) >= 0) return pair[1]; }
+        return "理由不明";
+      }
+      function parseYahooDelay(html, region){
+        const doc = new DOMParser().parseFromString(html, "text/html");
+        const updEl = doc.querySelector(".labelLarge .subText");
+        const updated = updEl ? updEl.textContent.trim() : "";
+        const items = [];
+        const seen = new Set();
+        doc.querySelectorAll("#mdStatusTroubleLine .elmTblLstLine table tr").forEach(function(tr){
+          const tds = tr.querySelectorAll("td");
+          if (tds.length < 3) return;
+          const a = tds[0].querySelector("a");
+          const rawName = (a ? a.textContent : tds[0].textContent).trim();
+          if (!rawName || seen.has(rawName)) return;
+          seen.add(rawName);
+          const statusText = tds[1].textContent.trim();
+          const detail = tds[2].textContent.trim();
+          const status = statusText.indexOf("見合わせ") >= 0 ? "suspended"
+            : statusText.indexOf("運休") >= 0 ? "partial"
+            : (statusText.indexOf("遅延") >= 0 || statusText.indexOf("遅れ") >= 0) ? "delay" : "info";
+          let minutes = null;
+          const mm = detail.replace(/[０-９]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 65248); }).match(/([0-9]+)分/);
+          if (mm && detail.indexOf("遅") >= 0) minutes = parseInt(mm[1], 10);
+          items.push({ lineId: "", lineName: rawName, company: "", region: region || "その他", status,
+                       minutes, cause: extractDelayCause(detail), detail, updated, source: "Yahoo!路線情報" });
+        });
+        return { items, updated };
+      }
+      async function fetchYahooDelay(proxyPrefix){
+        const areas = [
+          ["関東", "https://transit.yahoo.co.jp/diainfo/area/4"],
+          ["中部・東海・北陸", "https://transit.yahoo.co.jp/diainfo/area/5"],
+          ["関西", "https://transit.yahoo.co.jp/diainfo/area/6"]
+        ];
+        const all = [];
+        let updated = "", okCount = 0, lastErr = null;
+        for (const area of areas){
+          try {
+            const res = await fetch((proxyPrefix || "") + area[1], { credentials: "omit" });
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            const html = await res.text();
+            const parsed = parseYahooDelay(html, area[0]);
+            for (const it of parsed.items) all.push(it);
+            if (parsed.updated) updated = parsed.updated;
+            okCount++;
+          } catch(e){ lastErr = e; }
+        }
+        if (!okCount){
+          delayLastError = "Yahoo!路線情報の取得に失敗しました（" + String(lastErr && lastErr.message ? lastErr.message : lastErr) + "）。CORS制限の可能性が高いため、プロキシ設定を使うか公式情報を確認してください";
+          return { ok: false, error: delayLastError };
+        }
+        delayAuto = all;
+        delayFetchedAt = new Date().toISOString();
+        delaySource = "Yahoo!路線情報";
+        delayLastError = "";
+        return { ok: true, count: all.length, updated };
+      }
+
       function exportIcCards(format){
         const list = ensureIcCards();
         if (format === "json") return JSON.stringify({ icCards: list }, null, 2);
@@ -3761,7 +4602,9 @@ Object.assign(COORDS, {
                getStationCoord, nearestStation, startGuidance, guidanceStatus, guidanceUpdate, guidanceAdvance,
                setGuidanceOptions, stopGuidance,
                listPasses, passById, applyPasses, comparePasses, fareWithCovers, setPasses, exportPasses, importPasses,
-               listIcCards, setIcCards, checkIcRestrictions, getIcBoundaries, opIcInfo, exportIcCards, importIcCards };
+               listIcCards, setIcCards, checkIcRestrictions, getIcBoundaries, opIcInfo, exportIcCards, importIcCards,
+getTimetable, getTrainTypes, exportTimetable, importTimetable, setTimetableConfig, getTimetableConfig,
+exportIcBoundaries, importIcBoundaries, getLineMeta, stationNumber, lineVehicle, exportLineMeta, importLineMeta, getDelayInfo, setDelayInfo, delayForRoute, exportDelayInfo, importDelayInfo, parseYahooDelay, fetchYahooDelay };
     })();
     /*__API_END__*/
 
@@ -3801,9 +4644,12 @@ Object.assign(COORDS, {
         const list = GlassTransitAPI.searchStations(input.value, 12);
         if (!list.length){ close(); return; }
         box.innerHTML = list.map(st => {
-          const lines = GlassTransitAPI.stationLines(st.id)
-            .map(l => '<span style="display:inline-block;width:9px;height:9px;border-radius:3px;background:'+esc(l.color)+'"></span>').join("");
-          return '<button type="button" data-id="'+esc(st.id)+'"><span>'+esc(st.name)+'</span><span class="kana">'+esc(st.kana)+'</span><span class="lines">'+lines+'</span></button>';
+          const sl = GlassTransitAPI.stationLines(st.id);
+          const lines = sl.map(l => '<span style="display:inline-block;width:9px;height:9px;border-radius:3px;background:'+esc(l.color)+'"></span>').join("");
+          const allSt = GlassTransitAPI.getDataset().stations;
+          const dupName = Object.values(allSt).filter(x => x.name === st.name).length > 1;
+          const lineLabel = dupName ? '<span class="kana">'+esc(sl.map(l => l.name).join("・"))+'</span>' : "";
+          return '<button type="button" data-id="'+esc(st.id)+'"><span>'+esc(st.name)+'</span><span class="kana">'+esc(st.kana)+'</span>'+lineLabel+'<span class="lines">'+lines+'</span></button>';
         }).join("");
         box.classList.add("open");
         box.querySelectorAll("button").forEach(btn => btn.addEventListener("click", () => {
@@ -3985,18 +4831,18 @@ Object.assign(COORDS, {
           const line = lineInfo(leg.lineId);
           const dark = isLightColor(line.color) ? " dark" : "";
           html += '<div class="leg"><div class="rail"><span class="dot'+(i===0?" start":"")+'"></span><span class="bar" style="background:'+esc(line.color)+'"></span></div>' +
-            '<div class="body"><div class="st">'+esc(stName(from))+viaBadge+'</div>' +
-            '<span class="line-chip'+dark+'" style="background:'+esc(line.color)+'">'+esc(line.name)+'</span>' +
+            '<div class="body"><div class="st">'+esc(stName(from))+viaBadge+numBadgeFor(leg.lineId, from)+'</div>' +
+            '<span class="line-chip'+dark+'" style="background:'+esc(line.color)+'">'+esc(line.name)+'</span>' + typeChipHTML(lineOpId(leg.lineId), "local") + vehicleChipHTML(leg.lineId) +
             '<div class="detail">'+(leg.stations.length-1)+' 駅 ・ '+leg.minutes+' 分 ・ '+kmFmt(leg.km)+'</div></div></div>';
         }
         if (i === legs.length-1){
           const toVia = (route.vias && route.vias.includes(to)) ? ' <span class="badge blue">経由</span>' : "";
-          html += '<div class="leg"><div class="rail"><span class="dot end"></span></div><div class="body"><div class="st">'+esc(stName(to))+toVia+'</div></div></div>';
+          html += '<div class="leg"><div class="rail"><span class="dot end"></span></div><div class="body"><div class="st">'+esc(stName(to))+toVia+numBadgeFor(leg.lineId, to)+'</div></div></div>';
         }
       });
       html += '</div>';
       html += '<details class="stations"><summary>停車駅をすべて見る（'+route.stations.length+'駅）</summary><div class="station-list">' +
-        route.stations.map(id => "<span>"+esc(stName(id))+((route.vias||[]).includes(id) ? "（経由）" : "")+"</span>").join("") + '</div></details>';
+        route.stations.map(id => '<button type="button" data-stlink="' + id + '">' + esc(stName(id)) + ((route.vias||[]).includes(id) ? "（経由）" : "") + '</button>').join("") + '</div></details>';
       if (route.breakdown && route.breakdown.items && route.breakdown.items.length){
         const bd = route.breakdown;
         html += '<div class="kv" style="margin-top:10px">' + bd.items.map(g =>
@@ -4032,15 +4878,13 @@ Object.assign(COORDS, {
       if (res.error){ box.innerHTML = '<div class="empty">'+esc(res.error)+'</div>'; return; }
       lastSearchRoutes = res.routes;
       const cardId = $("icCardSel") ? $("icCardSel").value : "suica";
-      const balRaw = $("icBalanceInput") ? $("icBalanceInput").value : "";
-      const balance = balRaw === "" ? null : +balRaw;
-      lastIcByRoute = res.routes.map(r => GlassTransitAPI.checkIcRestrictions(r, cardId, { balance, passesSelected: selPasses.length > 0, commuter: useCommuter }));
+      lastIcByRoute = res.routes.map(r => GlassTransitAPI.checkIcRestrictions(r, cardId, { passesSelected: selPasses.length > 0, commuter: useCommuter }));
       box.innerHTML = res.routes.map((r, i) => {
         const ap = r.passApplied;
         const disp = ap ? Object.assign({}, r, { breakdown: ap.breakdown, fare: ap.uncoveredFare }) : r;
         let footer = "";
         if (ap) footer += passCompareHTML(ap);
-        footer += icAlertsHTML(lastIcByRoute[i]);
+        footer += icAlertsHTML(lastIcByRoute[i]); footer += delayAlertsHTML(r);
         footer += '<div class="btn-row"><button type="button" class="ghost-btn" data-guide="' + i + '">この経路で案内開始（GPS）</button></div>';
         return routeCardHTML(disp, { extraMeta:
           (i === 0 ? '<span class="meta-chip" style="background:rgba(0,113,227,.14);color:var(--accent)">おすすめ</span>' : "") +
@@ -4221,7 +5065,7 @@ Object.assign(COORDS, {
     });
     const segGuideVoice = wireSeg("guideVoiceSeg", "gv", "on", v => { guideSettings.voice = v === "on"; });
 
-    const VIEW_TITLES = { search:"乗換検索", detour:"大回り乗車", pass:"定期・差し引き", farepass:"乗り放題パス・IC", guide:"GPS案内", data:"データ", api:"API仕様" };
+    const VIEW_TITLES = { search:"乗換検索", detour:"大回り乗車", pass:"定期・差し引き", farepass:"乗り放題パス・IC", guide:"GPS案内", data:"データ", timetable:"駅時刻表", api:"API仕様" };
     let currentViewName = "search";
     function showView(name){
       currentViewName = name;
@@ -4233,6 +5077,12 @@ Object.assign(COORDS, {
         if (on) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current");
       });
       window.scrollTo(0, 0);
+      /* パス一覧は表示先ビューの分だけを、フレームを空けてから遅延描画する */
+      if (name === "data") requestAnimationFrame(() => { try { flushCoverage(); if (typeof flushDelayView === "function") flushDelayView(); } catch(e){} });
+      if (name === "timetable") requestAnimationFrame(() => { try { flushTimetableView(); } catch(e){} });
+      if ((name === "farepass" || name === "search") && typeof flushPassLists === "function"){
+        requestAnimationFrame(() => { try { flushPassLists(); } catch(e){} });
+      }
     }
     function guideKindLabel(kind){
       return kind === "transfer" ? "乗り換え" : kind === "walk-start" ? "徒歩連絡" : kind === "alight" ? "降車" : kind === "via" ? "経由" : "";
@@ -4263,7 +5113,7 @@ Object.assign(COORDS, {
         if (ev.type === "approach"){
           const icMsg = guideIcMap[ev.stop.id];
           if (icMsg){
-            const m2 = "ICエリアのお知らせ：" + icMsg;
+            const m2 = icMsg.indexOf("運行情報：") === 0 ? icMsg : "ICエリアのお知らせ：" + icMsg;
             guideBanner(m2, true);
             guideNotify("GlassTransit IC案内", m2);
             guideSpeak(m2);
@@ -4356,9 +5206,21 @@ Object.assign(COORDS, {
           if (a.type === "no-ic" && a.fromStation) guideIcMap[a.fromStation] = a.message;
         }
       } catch(e){}
-      $("guideRouteLabel").textContent = stName(route.from) + " → " +
-        (route.vias || []).map(id => stName(id) + "（経由）→ ").join("") + stName(route.to) +
-        " ・ " + route.totalMinutes + " 分 ・ " + kmFmt(route.totalKm);
+      try {
+        for (const d of GlassTransitAPI.delayForRoute(route)){
+          const leg = route.legs[d.legIndex];
+          if (leg && leg.stations && leg.stations[0] && !guideIcMap[leg.stations[0]]){
+            guideIcMap[leg.stations[0]] = "運行情報：" + d.lineName + " に" +
+              (d.status === "suspended" ? "運転見合わせ" : d.status === "partial" ? "一部運休" : "遅延") +
+              "の情報があります。原因：" + (d.cause || "理由不明") + (d.minutes ? "（遅延約" + d.minutes + "分）" : "（遅延分数は不明）");
+          }
+        }
+      } catch(e){}
+      $("guideRouteLabel").innerHTML = esc(stName(route.from)) + " → " +
+        (route.vias || []).map(id => esc(stName(id)) + "（経由）→ ").join("") + esc(stName(route.to)) +
+        " ・ " + route.totalMinutes + " 分 ・ " + kmFmt(route.totalKm) + " " +
+        typeChipHTML(lineOpId((route.legs.find(l => !l.walk) || {}).lineId), "local") +
+        vehicleChipHTML((route.legs.find(l => !l.walk) || {}).lineId);
       $("guideBanner").classList.remove("show");
       showView("guide");
       guideGeoMode = "GPS取得を開始しています…";
@@ -4452,7 +5314,11 @@ Object.assign(COORDS, {
       renderCoverage();
       renderStorageInfo();
     }
+    let coverageDirty = true;
+    function flushCoverage(){ if (coverageDirty && currentViewName === "data"){ coverageDirty = false; renderCoverage(); } }
     function renderCoverage(){
+      if (currentViewName !== "data"){ coverageDirty = true; return; }
+      coverageDirty = false;
       const box = $("coverageBody");
       if (!box || !GlassTransitAPI.getCoverage) return;
       const cov = GlassTransitAPI.getCoverage();
@@ -4552,6 +5418,8 @@ Object.assign(COORDS, {
 
     /* ================= 乗り放題パス / ICカード UI ================= */
     let passDayType = store.get("glasstransit.daytype.v1", "weekday");
+    let useDateISO = "";
+    let dayOverride = null;
     let selectedPassIds = new Set(store.get(LS_KEYS.passSel, []));
     let itinTrips = [];
     let builtinPasses = null, builtinIcCards = null;
@@ -4573,48 +5441,99 @@ Object.assign(COORDS, {
     function passBadges(p){
       let b = "";
       if (p.dayCond === "weekend") b += ' <span class="badge">土休日のみ</span>';
+      if (p.dayCond === "weekday") b += ' <span class="badge">平日のみ</span>';
       if (p.dayCond === "season") b += ' <span class="badge">期間限定</span>';
       if (p.elig === "visitor") b += ' <span class="badge" style="background:rgba(217,44,44,.13);color:var(--bad);border-color:rgba(217,44,44,.35)">訪日客限定・一般利用不可</span>';
       if (p.days && p.days !== "1day") b += ' <span class="badge blue">' + (PASS_DAYS_LABEL[p.days] || p.days) + '有効</span>';
       return b;
     }
     function opNames(ids){ return (ids || []).map(id => { const o = (GlassTransitAPI.getDataset().operators || {})[id]; return o ? o.name : id; }).join("・"); }
-    function passItemHTML(p, catalog){
-      const price = GlassTransitAPI.listPasses({ dayType: passDayType }).find(x => x.id === p.id);
-      const yenP = price ? price.priceFor : p.price;
-      const unusable = p.dayCond === "weekend" && passDayType === "weekday";
-      const checked = selectedPassIds.has(p.id) ? " checked" : "";
-      const disabled = unusable ? " disabled" : "";
-      return '<div class="pass-item">' +
+    function passItemHTML(p, catalog, priceMap){
+      const yenP = priceMap && priceMap[p.id] != null ? priceMap[p.id] : p.price;
+      const u = passUsableOn(p);
+      const checked = (selectedPassIds.has(p.id) && u.ok) ? " checked" : "";
+      const disabled = u.ok ? "" : " disabled";
+      const priceInfo = p.priceDate
+        ? '<span class="pass-checked">価格確認日：' + esc(p.priceDate) + '</span>'
+        : '<span class="pass-checked stale">価格未確認（要確認）・表示価格は旧時点の近似値です</span>';
+      return '<div class="pass-item' + (u.ok ? "" : " unusable") + '">' +
         '<label class="pass-check"><input type="checkbox" data-pass-id="' + esc(p.id) + '"' + checked + disabled + ' /></label>' +
-        '<div class="pass-main"><span class="pass-title">' + esc(p.name) + passBadges(p) + '</span>' +
+        '<div class="pass-main"><span class="pass-title">' + esc(p.name) + passBadges(p) +
+        (p.ended ? ' <span class="badge" style="background:rgba(217,44,44,.13);color:var(--bad);border-color:rgba(217,44,44,.35)">発売終了</span>' : '') + '</span>' +
         '<span class="pass-sub">' + esc(opNames(p.ops)) + ' ・ ' + (PASS_DAYS_LABEL[p.days] || "1日") +
-        (unusable ? '<br><span class="pass-warn">平日は利用できません（土休日のみ有効）</span>' : '') +
+        (u.ok ? "" : '<br><span class="pass-reason">' + esc(u.reason) + '</span>') +
+        (p.dayCond === "season" && !p.periods ? '<br><span class="pass-reason">期間限定（発売期間は要確認）</span>' : '') +
         (p.elig === "visitor" ? '<br><span class="pass-warn">訪日客限定のため、一般の方は購入・利用できません</span>' : '') +
         '<br>' + esc(p.note || "") +
+        '<br>' + priceInfo +
         '<br><span style="font-size:11px;color:var(--ink-3)">' + esc(p.src || "") + '</span></span></div>' +
         '<div class="pass-side"><span class="pass-price">' + yen(yenP) + '</span>' +
         (catalog ? '<button type="button" class="ghost-btn" data-pedit="' + esc(p.id) + '">編集</button>' : '') +
         '</div></div>';
     }
-    function renderPassLists(){
-      const all = GlassTransitAPI.listPasses({});
-      const sel = $("passSelList");
-      if (sel){
-        const st = sel.scrollTop;
-        sel.innerHTML = '<div class="pass-list">' + all.map(p => passItemHTML(p, false)).join("") + '</div>';
-        sel.scrollTop = st;
+    /* パス一覧の遅延描画：価格表は1回だけ計算し、表示中ビューの一覧だけを再構築する。
+       非表示側は dirty のまま残し、そのビューを開いたときに初めて描く（showView から呼ばれる）。
+       以前は検索画面とパス画面の両方を毎回同期的に全再構築し、項目ごとに listPasses を
+       再計算していたため、タブ切替時にメインスレッドが塞がっていた。 */
+    const passDirty = { sel: true, cat: true };
+    let passRenderToken = 0;
+    function pruneSelectedPasses(){
+      const removed = [];
+      for (const p of rawPasses()){
+        if (selectedPassIds.has(p.id) && !passUsableOn(p).ok){ selectedPassIds.delete(p.id); removed.push(p.name); }
       }
-      const cat = $("passCatalogList");
-      if (cat){
-        const q = ($("passSearch") && $("passSearch").value || "").trim();
-        const list = all.filter(p => !q || p.name.includes(q) || opNames(p.ops).includes(q));
-        const st2 = cat.scrollTop;
-        cat.innerHTML = list.length ? '<div class="pass-list">' + list.map(p => passItemHTML(p, true)).join("") + '</div>'
-                                     : '<div class="empty">該当するパスがありません</div>';
-        cat.scrollTop = st2;
+      if (removed.length){
+        persistPassSel();
+        toast("利用日に使えないパスを選択解除しました：" + removed.join("、"));
+      }
+    }
+    function renderPassLists(){
+      pruneSelectedPasses();
+      const priceMap = {};
+      for (const x of GlassTransitAPI.listPasses({ dayType: passDayType })) priceMap[x.id] = x.priceFor;
+      const all = GlassTransitAPI.listPasses({});
+      if (currentViewName === "farepass"){
+        renderPassCatalog(all, priceMap);
+        passDirty.cat = false; passDirty.sel = true;
+      } else {
+        renderPassSel(all, priceMap);
+        passDirty.sel = false; passDirty.cat = true;
       }
       updatePassSummary();
+    }
+    /* 段階描画：まず24件だけ描き、残りは requestAnimationFrame で少しずつ追加する。
+       トークンで古い描画の続きを打ち切り、連続した再描画でもメインスレッドを塞がない */
+    function chunkInto(container, itemsHTML, emptyHTML){
+      const token = ++passRenderToken;
+      container._passToken = token;
+      if (!itemsHTML.length){ container.innerHTML = emptyHTML || ""; return; }
+      const CH = 24;
+      container.innerHTML = '<div class="pass-list">' + itemsHTML.slice(0, CH).join("") + '</div>';
+      const listEl = container.firstElementChild;
+      let i = CH;
+      const step = () => {
+        if (container._passToken !== token || i >= itemsHTML.length) return;
+        listEl.insertAdjacentHTML("beforeend", itemsHTML.slice(i, i + CH).join(""));
+        i += CH;
+        if (i < itemsHTML.length) requestAnimationFrame(step);
+      };
+      if (i < itemsHTML.length) requestAnimationFrame(step);
+    }
+    function renderPassSel(all, priceMap){
+      const sel = $("passSelList");
+      if (!sel) return;
+      chunkInto(sel, all.map(p => passItemHTML(p, false, priceMap)), '<div class="empty">パスがありません</div>');
+    }
+    function renderPassCatalog(all, priceMap){
+      const cat = $("passCatalogList");
+      if (!cat) return;
+      const q = ($("passSearch") && $("passSearch").value || "").trim();
+      const list = all.filter(p => !q || p.name.includes(q) || opNames(p.ops).includes(q));
+      chunkInto(cat, list.map(p => passItemHTML(p, true, priceMap)), '<div class="empty">該当するパスがありません</div>');
+    }
+    function flushPassLists(){
+      if (currentViewName === "farepass" && passDirty.cat) renderPassLists();
+      else if (currentViewName === "search" && passDirty.sel) renderPassLists();
     }
     function updatePassSummary(){
       const el = $("passSelSummary");
@@ -4705,9 +5624,9 @@ Object.assign(COORDS, {
       if (!box) return;
       box.innerHTML = '<div class="kv">' + GlassTransitAPI.getIcBoundaries().map(b =>
         '<div class="row"><span class="k"><strong>' + esc(b.name) + '</strong>' +
-        (b.through ? ' <span class="badge blue">エリア内／参考</span>' : ' <span class="badge" style="background:rgba(217,44,44,.13);color:var(--bad);border-color:rgba(217,44,44,.35)">通し乗車不可</span>') +
+        (b.action === "through" ? ' <span class="badge green">そのまま通し乗車可</span>' : b.action === "touch" ? ' <span class="badge blue">中間改札・タッチ処理</span>' : b.action === "unknown" ? ' <span class="badge">要確認</span>' : ' <span class="badge" style="background:rgba(217,44,44,.13);color:var(--bad);border-color:rgba(217,44,44,.35)">出場・再入場が必要</span>') +
         (b.inDataset ? ' <span class="badge green">収録済み・自動警告</span>' : ' <span class="badge">未収録（参考）</span>') +
-        '<br><span style="font-size:12px">' + esc(b.between) + '<br>' + esc(b.note) + '<br>出典：' + esc(b.src) + '（基準日 ' + esc(b.date) + '）</span></span></div>').join("") + '</div>';
+        '<br><span style="font-size:12px">' + esc(b.between) + '<br>' + esc(b.note) + '<br>出典：' + esc(b.src) + '（基準日 ' + esc(b.date) + '／区分確認日：' + (b.checked ? esc(b.checked) : '未確認（要確認）') + '）</span></span></div>').join("") + '</div>';
     }
     function populateIcSelect(){
       const sel = $("icCardSel");
@@ -4760,7 +5679,13 @@ Object.assign(COORDS, {
       renderPassLists(); renderIcCards(); renderIcBoundaries(); renderItinList();
       populateIcSelect();
       if ($("icCardSel")) $("icCardSel").addEventListener("change", updateIcInfo);
-      if ($("passSearch")) $("passSearch").addEventListener("input", renderPassLists);
+      if ($("passSearch")){
+        let passSearchTimer = 0;
+        $("passSearch").addEventListener("input", () => {
+          cancelAnimationFrame(passSearchTimer);
+          passSearchTimer = requestAnimationFrame(() => renderPassLists());
+        });
+      }
 
       for (const contId of ["passSelList", "passCatalogList"]){
         const cont = $(contId);
@@ -4931,7 +5856,7 @@ Object.assign(COORDS, {
         run:() => GlassTransitAPI.comparePasses([{ from:"shinjuku", to:"yokohama" }, { from:"yokohama", to:"shinjuku" }, { from:"shinjuku", to:"omiya" }], ["jr-holiday"], { dayType:"weekend" }) },
       { sig:"exportPasses(format) / importPasses(text, format) / setPasses(list)", desc:"パスカタログのJSON／CSV／XML入出力と差し替え。CSV・XMLでは対象事業者・路線・ゾーン駅を | 区切りで保持します。",
         run:() => GlassTransitAPI.exportPasses("csv").split("\n").slice(0, 4).join("\n") + "\n…" },
-      { sig:"checkIcRestrictions(route, cardId, {balance, passesSelected, commuter}) → {alerts:[{level, type, message, alternative}], boundaries, ok}", desc:"ICカード利用時の制約を判定します。エリア跨ぎ（熱海＝Suica/TOICA境界、米原＝TOICA/ICOCA境界など・通し乗車不可）、IC未対応区間、地域限定カードのエリア外利用、JR東日本Suicaエリアの200km制限、残高不足の目安を、重大度（block / warn / info）付きで返します。",
+      { sig:"checkIcRestrictions(route, cardId, {passesSelected, commuter}) → {alerts:[{level, type, message, alternative}], boundaries, ok}", desc:"ICカード利用時の制約を判定します。エリア跨ぎ（熱海＝Suica/TOICA境界、米原＝TOICA/ICOCA境界など・通し乗車不可）、IC未対応区間、地域限定カードのエリア外利用、JR東日本Suicaエリアの200km制限を、重大度（block / warn / info）付きで返します。",
         run:() => { const r = GlassTransitAPI.findRoutes("tokyo", "nagoya", {}).routes[0]; return GlassTransitAPI.checkIcRestrictions(r, "suica", {}); } },
       { sig:"listIcCards() / getIcBoundaries() / exportIcCards(format) / importIcCards(text, format)", desc:"交通系ICカード全種（全国相互利用10カード＋地域限定カード）のカタログと、主なICエリア境界駅の一覧を返します。カタログはJSON／CSV／XMLで入出力できます。",
         run:() => ({ cards: GlassTransitAPI.listIcCards().length, boundaries: GlassTransitAPI.getIcBoundaries().map(b => b.name + (b.inDataset ? "（収録）" : "（参考）")) }) }
@@ -4968,6 +5893,469 @@ Object.assign(COORDS, {
     inTFrom.setById("akabane"); inTTo.setById("yokohama");
     renderFavs(); renderMyPass(); refreshDataView(); initPassUI();
     $("searchBtn").click();
-    </script>
+    
+    /* ================= 利用日・祝日判定／パス有効判定 ================= */
+    /* useDateISO wa pasu UI setsu de senkou sengen */
+    
+    const HOLIDAY_CACHE = {};
+    function pad2(n){ return String(n).padStart(2, "0"); }
+    function isoOf(d){ return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+    function jpHolidays(year){
+      if (HOLIDAY_CACHE[year]) return HOLIDAY_CACHE[year];
+      const map = new Map();
+      const add = (m, d, name) => map.set(year + "-" + pad2(m) + "-" + pad2(d), name);
+      add(1, 1, "元日"); add(2, 11, "建国記念の日"); add(2, 23, "天皇誕生日"); add(4, 29, "昭和の日");
+      add(5, 3, "憲法記念日"); add(5, 4, "みどりの日"); add(5, 5, "こどもの日"); add(8, 11, "山の日");
+      add(11, 3, "文化の日"); add(11, 23, "勤労感謝の日");
+      const nthMon = (m, n) => { const d = new Date(year, m - 1, 1); const off = (8 - d.getDay()) % 7; return 1 + off + (n - 1) * 7; };
+      add(1, nthMon(1, 2), "成人の日"); add(7, nthMon(7, 3), "海の日"); add(9, nthMon(9, 3), "敬老の日"); add(10, nthMon(10, 2), "スポーツの日");
+      const eq = Math.floor((year - 1980) / 4);
+      add(3, Math.floor(20.8431 + 0.242194 * (year - 1980)) - eq, "春分の日");
+      add(9, Math.floor(23.2488 + 0.242194 * (year - 1980)) - eq, "秋分の日");
+      for (const iso of Array.from(map.keys())){
+        const dt = new Date(iso + "T00:00:00");
+        if (dt.getDay() === 0){
+          const cur = new Date(dt);
+          do { cur.setDate(cur.getDate() + 1); } while (map.has(isoOf(cur)));
+          map.set(isoOf(cur), "振替休日");
+        }
+      }
+      for (let m = 1; m <= 12; m++){
+        const dim = new Date(year, m, 0).getDate();
+        for (let d = 2; d < dim; d++){
+          const iso = year + "-" + pad2(m) + "-" + pad2(d);
+          if (map.has(iso)) continue;
+          const dow = new Date(year, m - 1, d).getDay();
+          if (dow === 0 || dow === 6) continue;
+          const prev = isoOf(new Date(year, m - 1, d - 1));
+          const next = isoOf(new Date(year, m - 1, d + 1));
+          if (map.has(prev) && map.has(next)) map.set(iso, "国民の休日");
+        }
+      }
+      HOLIDAY_CACHE[year] = map;
+      return map;
+    }
+    function dateInfo(iso){
+      const dt = new Date(iso + "T00:00:00");
+      const hol = jpHolidays(dt.getFullYear()).get(iso) || "";
+      const dow = dt.getDay();
+      const isWeekendDay = dow === 0 || dow === 6 || !!hol;
+      return { iso, dow, dowName: "日月火水木金土"[dow], holiday: hol, isWeekendDay,
+        label: dt.getFullYear() + "年" + (dt.getMonth() + 1) + "月" + dt.getDate() + "日（" + "日月火水木金土"[dow] + "）" +
+               (hol ? "・祝日「" + hol + "」" : "") + " → " + (isWeekendDay ? "土休日扱い" : "平日扱い") };
+    }
+    function useDateMD(){ return (useDateISO || isoOf(new Date())).slice(5); }
+    function mdLabel(md){ const a = md.split("-"); return (+a[0]) + "月" + (+a[1]) + "日"; }
+    function passUsableOn(p){
+      if (p.ended) return { ok: false, reason: "発売終了" };
+      if (p.dayCond === "weekend" && passDayType === "weekday") return { ok: false, reason: "土休日のみ有効" };
+      if (p.dayCond === "weekday" && passDayType === "weekend") return { ok: false, reason: "平日のみ有効" };
+      if (p.periods && p.periods.length){
+        const md = useDateMD();
+        const inside = p.periods.some(function(pr){ return pr[0] <= md && md <= pr[1]; });
+        if (!inside) return { ok: false, reason: "有効期間外（" + p.periods.map(function(pr){ return mdLabel(pr[0]) + "〜" + mdLabel(pr[1]); }).join("・") + "）" };
+      }
+      return { ok: true, reason: "" };
+    }
+    function syncDaySegs(){
+      for (const id of ["dayTypeSeg", "dayTypeSeg2"]){
+        const el = $(id);
+        if (el) el.querySelectorAll("button").forEach(function(b){ b.setAttribute("aria-pressed", String(b.dataset.day === passDayType)); });
+      }
+    }
+    function applyUseDate(){
+      if (!useDateISO) useDateISO = isoOf(new Date());
+      const info = dateInfo(useDateISO);
+      passDayType = dayOverride || (info.isWeekendDay ? "weekend" : "weekday");
+      try { store.set("glasstransit.daytype.v1", passDayType); } catch(e){}
+      const el = $("useDateInfo");
+      if (el) el.textContent = info.label + (dayOverride ? "（平日／土休日ボタンで手動上書き中）" : "");
+      const td = $("toolbarDay");
+      if (td) td.textContent = useDateISO.slice(5).replace("-", "/") + " " + info.dowName + (info.holiday ? "・祝" : "") + " " + (passDayType === "weekend" ? "土休日" : "平日");
+      syncDaySegs();
+      passDirty.sel = true; passDirty.cat = true;
+      renderPassLists();
+      if (ttCurrentStation) renderTimetable(ttCurrentStation);
+    }
+
+    /* ================= 種別チップ ================= */
+    function trainSvg(){ return '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="3" width="14" height="13" rx="3"/><path d="M5 10h14"/><path d="M9 21l1.5-5M15 21l-1.5-5"/></svg>'; }
+    function typeChipHTML(opId, typeKey){
+      const types = GlassTransitAPI.getTrainTypes(opId || "default");
+      const t = types.find(function(x){ return x.key === typeKey; }) || types[0];
+      if (!t) return "";
+      return '<span class="type-chip" style="background:' + t.color + '22;color:' + t.color + ';border:1px solid ' + t.color + '66">' + trainSvg() + esc(t.label) + '</span>';
+    }
+    function lineOpId(lineId){
+      const L = (GlassTransitAPI.getDataset().lines || []).find(function(x){ return x.id === lineId; });
+      return L ? L.op : "";
+    }
+
+    /* ================= 駅時刻表UI ================= */
+    const inTt = setupStationInput("ttInput", "ttSuggest");
+    let ttCurrentStation = null;
+    let ttViewDirty = true;
+    function flushTimetableView(){ if (ttViewDirty){ ttViewDirty = false; renderTtLegend(); } }
+    function renderTtLegend(){
+      const el = $("ttLegend");
+      if (!el) return;
+      el.innerHTML = GlassTransitAPI.getTrainTypes("default").map(function(t){
+        return '<span class="type-chip" style="background:' + t.color + '22;color:' + t.color + ';border:1px solid ' + t.color + '66">' + trainSvg() + esc(t.label) + '</span>';
+      }).join(" ");
+    }
+    function openTimetableFor(stationId){
+      ttCurrentStation = stationId;
+      try { inTt.setById(stationId); } catch(e){}
+      showView("timetable");
+      renderTimetable(stationId);
+    }
+    function renderTimetable(stationId){
+      const box = $("ttResult");
+      if (!box) return;
+      const tt = GlassTransitAPI.getTimetable(stationId, { dayType: passDayType });
+      if (tt.error){ box.innerHTML = '<div class="empty">' + esc(tt.error) + '</div>'; return; }
+      let html = '<div class="glass card"><h2>' + esc(tt.station.name) + ' の時刻表 ' + stationNumbersHTML(stationId) + '</h2>' +
+        '<p class="sub">' + (tt.dayType === "weekend" ? "土休日ダイヤ" : "平日ダイヤ") + '（利用日 ' + esc(useDateISO || "") + ' で判定）</p>' +
+        '<div class="note-box" style="margin-top:8px">モデルダイヤ（サンプル）：運転パターンから生成した目安の時刻で、実際の時刻表ではありません。必ず各社の公式時刻表で確認してください。</div>';
+      for (const L of tt.lines){
+        html += '<div class="tt-line-head"><span class="line-chip" style="background:' + esc(L.color) + '">' + esc(L.lineName) + '</span>' +
+          vehicleChipHTML(L.lineId) +
+          '<span style="font-size:12px;color:var(--ink-2)">' + esc(L.opName) + '</span></div>' +
+          '<div class="tt-meta">ダイヤ改正日（データ基準）：' + esc(L.meta.rev || "不明") + ' ／ データ更新日：' + esc(L.meta.updated || "不明") + '<br>出典：' + esc(L.meta.src || "") + '</div>';
+        for (const d of L.directions){
+          html += '<div class="tt-dir">' + esc(d.toward) + ' 方面</div>';
+          const byHour = {};
+          for (const dep of d.departures){ const h = Math.floor(dep.minutes / 60); (byHour[h] = byHour[h] || []).push(dep); }
+          for (let h = 5; h <= 24; h++){
+            const deps = byHour[h];
+            if (!deps || !deps.length) continue;
+            html += '<div class="tt-hour"><span class="h">' + h + '<small>時</small></span><span class="tt-deps">' +
+              deps.map(function(dep){ return '<span class="tt-dep"><span class="m">' + pad2(dep.minutes % 60) + '</span>' + typeChipHTML(L.op, dep.type) + '<span class="dest">' + esc(dep.dest) + '</span></span>'; }).join("") +
+              '</span></div>';
+          }
+        }
+      }
+      html += '</div>';
+      box.innerHTML = html;
+    }
+    if ($("ttShowBtn")) $("ttShowBtn").addEventListener("click", function(){
+      const id = inTt.resolve();
+      if (!id){ toast("駅名を入力し、候補から選んでください"); return; }
+      ttCurrentStation = id;
+      renderTimetable(id);
+    });
+    document.addEventListener("click", function(e){
+      const b = e.target && e.target.closest ? e.target.closest("[data-stlink]") : null;
+      if (b) openTimetableFor(b.getAttribute("data-stlink"));
+    });
+    document.querySelectorAll("[data-ttexport]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        const f = btn.getAttribute("data-ttexport");
+        download("glasstransit-timetable." + f, GlassTransitAPI.exportTimetable(f), f === "json" ? "application/json" : f === "xml" ? "application/xml" : "text/csv");
+        toast("時刻表パターンを " + f.toUpperCase() + " で書き出しました");
+      });
+    });
+    if ($("ttImportBtn")) $("ttImportBtn").addEventListener("click", function(){
+      const t = $("ttImportText").value;
+      if (!t.trim()){ $("ttImportMsg").textContent = "時刻表データを貼り付けてください"; return; }
+      try {
+        const n = GlassTransitAPI.importTimetable(t, "auto");
+        $("ttImportMsg").innerHTML = '<div class="note-box blue" style="margin-top:10px">時刻表パターンを読み込みました（路線上書き ' + n + ' 件）。即時反映されています。</div>';
+        if (ttCurrentStation) renderTimetable(ttCurrentStation);
+      } catch(e){
+        $("ttImportMsg").innerHTML = '<div class="note-box" style="margin-top:10px">読み込みに失敗しました：' + esc(e.message || e) + '</div>';
+      }
+    });
+    if ($("ttResetBtn")) $("ttResetBtn").addEventListener("click", function(){
+      try {
+        GlassTransitAPI.setTimetableConfig(JSON.parse(JSON.stringify(DEFAULT_TT_CONFIG)));
+        $("ttImportMsg").innerHTML = '<div class="note-box blue" style="margin-top:10px">時刻表パターンを初期状態に戻しました。</div>';
+        if (ttCurrentStation) renderTimetable(ttCurrentStation);
+      } catch(e){ toast("リセットに失敗しました"); }
+    });
+
+    /* ================= IC境界データ入出力UI ================= */
+    document.querySelectorAll("[data-bexport]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        const f = btn.getAttribute("data-bexport");
+        download("glasstransit-ic-boundaries." + f, GlassTransitAPI.exportIcBoundaries(f), f === "json" ? "application/json" : f === "xml" ? "application/xml" : "text/csv");
+        toast("IC境界駅データを " + f.toUpperCase() + " で書き出しました");
+      });
+    });
+    if ($("bImportBtn")) $("bImportBtn").addEventListener("click", function(){
+      const t = $("bImportText").value;
+      if (!t.trim()){ $("bImportMsg").textContent = "境界駅データを貼り付けてください"; return; }
+      try {
+        const n = GlassTransitAPI.importIcBoundaries(t, "auto");
+        $("bImportMsg").innerHTML = '<div class="note-box blue" style="margin-top:10px">IC境界駅データを読み込みました（' + n + ' 件）。検索結果の警告に即時反映されます。</div>';
+        renderIcBoundaries();
+      } catch(e){
+        $("bImportMsg").innerHTML = '<div class="note-box" style="margin-top:10px">読み込みに失敗しました：' + esc(e.message || e) + '</div>';
+      }
+    });
+
+    /* ================= 利用日の初期化 ================= */
+    (function initUseDate(){
+      const inp = $("useDateInput");
+      useDateISO = isoOf(new Date());
+      dayOverride = null;
+      if (inp){
+        inp.value = useDateISO;
+        inp.addEventListener("change", function(){
+          useDateISO = inp.value || isoOf(new Date());
+          dayOverride = null;
+          applyUseDate();
+        });
+      }
+      applyUseDate();
+    })();
+  
+    /* ================= 車両アイコン／駅ナンバリング ================= */
+    function vehicleSvg(){ return '<svg width="22" height="15" viewBox="0 0 28 18" fill="currentColor" aria-hidden="true"><path d="M4 1h20a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H4a3 3 0 0 1-3-3V4a3 3 0 0 1 3-3z"/><rect x="4" y="4" width="4.4" height="4" rx="1" fill="#fff" opacity=".85"/><rect x="9.6" y="4" width="4.4" height="4" rx="1" fill="#fff" opacity=".85"/><rect x="15.2" y="4" width="4.4" height="4" rx="1" fill="#fff" opacity=".85"/><rect x="20.8" y="4" width="3.4" height="4" rx="1" fill="#fff" opacity=".85"/><circle cx="8" cy="16.4" r="1.5"/><circle cx="20" cy="16.4" r="1.5"/></svg>'; }
+    function vehicleChipHTML(lineId){
+      if (!lineId) return "";
+      let v = "";
+      try { v = GlassTransitAPI.lineVehicle(lineId); } catch(e){}
+      if (!v) return "";
+      const L = (GlassTransitAPI.getDataset().lines || []).find(function(x){ return x.id === lineId; });
+      const color = L ? L.color : "#636366";
+      return '<span class="vehicle-chip" style="color:' + esc(color) + '" title="代表車両（目安）">' + vehicleSvg() + '<span>' + esc(v) + '</span></span>';
+    }
+    function numBadgeFor(lineId, stationId){
+      if (!lineId || !stationId) return "";
+      let n = "";
+      try { n = GlassTransitAPI.stationNumber(lineId, stationId); } catch(e){}
+      if (!n) return "";
+      const L = (GlassTransitAPI.getDataset().lines || []).find(function(x){ return x.id === lineId; });
+      const color = L ? L.color : "#636366";
+      return '<span class="num-badge" style="border-color:' + esc(color) + ';color:' + esc(color) + '">' + esc(n) + '</span>';
+    }
+    function stationNumbersHTML(stationId){
+      const lines = (GlassTransitAPI.getDataset().lines || []).filter(function(L){
+        return (L.stops || []).some(function(st){ return st[0] === stationId; });
+      });
+      const out = [];
+      for (const L of lines){ const b = numBadgeFor(L.id, stationId); if (b) out.push(b); }
+      return out.join(" ");
+    }
+
+    /* ================= 運行情報（遅延）UI ================= */
+    const delayUi = { lastFetch: 0, cacheFetchedAt: "" };
+    function delayManualKeep(){
+      return GlassTransitAPI.getDelayInfo().items.filter(function(i){
+        return i.source !== "Yahoo!路線情報" && String(i.source || "").indexOf("キャッシュ") < 0;
+      });
+    }
+    function persistDelayCache(){
+      try {
+        const info = GlassTransitAPI.getDelayInfo();
+        const auto = info.items.filter(function(i){ return i.source === "Yahoo!路線情報"; });
+        store.set("glasstransit.delaycache.v1", { items: auto, fetchedAt: info.fetchedAt });
+      } catch(e){}
+    }
+    function restoreDelayCache(){
+      try {
+        const c = store.get("glasstransit.delaycache.v1", null);
+        if (c && c.items && c.items.length){
+          delayUi.cacheFetchedAt = c.fetchedAt || "";
+          GlassTransitAPI.setDelayInfo(c.items.map(function(it){
+            return Object.assign({}, it, { source: (it.source || "Yahoo!路線情報") + "（キャッシュ）" });
+          }));
+        }
+      } catch(e){}
+    }
+    const DELAY_STATUS_LABEL = { delay: "遅延", suspended: "運転見合わせ", partial: "一部運休", info: "運行情報あり", normal: "平常運転" };
+    function flushDelayView(){ renderDelaySection(); }
+    function renderDelaySection(){
+      const box = $("delayList");
+      if (!box) return;
+      const info = GlassTransitAPI.getDelayInfo();
+      const meta = $("delayMeta");
+      if (meta){
+        if (info.fetchedAt){
+          const ageMin = Math.floor((Date.now() - new Date(info.fetchedAt).getTime()) / 60000);
+          meta.textContent = "出典：" + (info.source || "") + " ／ 最終取得：" + new Date(info.fetchedAt).toLocaleString("ja-JP") +
+            (ageMin >= 15 ? "（" + ageMin + "分前の情報です。古い可能性があるため公式情報も確認してください）" : "");
+        } else if (delayUi.cacheFetchedAt){
+          meta.textContent = "前回取得分のキャッシュを表示しています（取得日時：" + new Date(delayUi.cacheFetchedAt).toLocaleString("ja-JP") + "）。古い情報です。";
+        } else {
+          meta.textContent = "未取得です。「今すぐ更新」か、手動登録・インポートで情報を表示できます。";
+        }
+      }
+      const errBox = $("delayError");
+      if (errBox) errBox.innerHTML = info.lastError ? '<div class="note-box" style="margin-top:8px">' + esc(info.lastError) + '</div>' : "";
+      const items = info.items.filter(function(i){ return i.status !== "normal"; });
+      if (!items.length){ box.innerHTML = '<div class="empty">現在、表示できる遅延・運転情報はありません。</div>'; return; }
+      const order = ["関東", "関西", "北陸", "中部・東海・北陸", "中部・東海", "中部", "東海", "その他"];
+      const groups = {};
+      for (const it of items){ (groups[it.region || "その他"] = groups[it.region || "その他"] || []).push(it); }
+      let html = "";
+      for (const region of order){
+        const g = groups[region];
+        if (!g || !g.length) continue;
+        html += '<h3 style="margin:12px 0 2px;font-size:14.5px">' + esc(region) + '</h3>';
+        html += g.map(function(it){
+          const bad = it.status === "suspended" || it.status === "partial";
+          return '<div class="delay-row"><span class="badge" style="' + (bad ? "background:rgba(217,44,44,.13);color:var(--bad);border-color:rgba(217,44,44,.35)" : "background:rgba(232,137,12,.16);color:var(--warn);border-color:rgba(232,137,12,.35)") + '">' +
+            esc(DELAY_STATUS_LABEL[it.status] || it.status) + '</span> <strong>' + esc(it.lineName) + '</strong>' +
+            (it.minutes ? ' <span>約' + it.minutes + '分</span>' : ' <span style="color:var(--ink-3)">遅延分数は不明</span>') +
+            '<br><span style="font-size:12.5px">原因：' + esc(it.cause || "理由不明") + (it.detail ? ' ／ ' + esc(it.detail) : '') + '</span>' +
+            '<br><span style="font-size:11px;color:var(--ink-3)">' + esc(it.source || "") + (it.updated ? ' ／ ' + esc(it.updated) : '') + '</span></div>';
+        }).join("");
+      }
+      box.innerHTML = html;
+    }
+    async function fetchDelayNow(manual){
+      const now = Date.now();
+      if (manual && now - delayUi.lastFetch < 30000){ toast("更新間隔が短すぎます。少し待ってから再試行してください"); return; }
+      delayUi.lastFetch = now;
+      try { GlassTransitAPI.setDelayInfo(delayManualKeep()); } catch(e){}
+      const proxy = ($("delayProxy") && $("delayProxy").value.trim()) || "";
+      const meta = $("delayMeta");
+      if (meta) meta.textContent = "Yahoo!路線情報を取得中…";
+      let r;
+      try { r = await GlassTransitAPI.fetchYahooDelay(proxy); }
+      catch(e){ r = { ok: false, error: String(e && e.message || e) }; }
+      if (r.ok){
+        persistDelayCache();
+        toast("運行情報を更新しました（" + r.count + "件）");
+      } else if (manual){
+        toast("運行情報の取得に失敗しました（CORS制限の可能性があります）");
+      }
+      renderDelaySection();
+    }
+    function delayAlertsHTML(route){
+      let ds = [];
+      try { ds = GlassTransitAPI.delayForRoute(route); } catch(e){ return ""; }
+      if (!ds.length) return "";
+      let totalDelay = 0;
+      const parts = ds.map(function(d){
+        if (d.minutes) totalDelay += d.minutes;
+        const bad = d.status === "suspended" || d.status === "partial";
+        return '<div class="note-box" style="margin-top:0;' + (bad ? "background:rgba(217,44,44,.08);border-color:rgba(217,44,44,.4)" : "background:rgba(232,137,12,.08);border-color:rgba(232,137,12,.35)") + '">' +
+          '<span class="badge" style="background:rgba(232,137,12,.16);color:var(--warn);border-color:rgba(232,137,12,.35)">運行情報</span> ' +
+          esc(d.lineName) + '：' + esc(DELAY_STATUS_LABEL[d.status] || d.status) + (d.minutes ? '（遅延約' + d.minutes + '分）' : '（遅延分数は不明）') +
+          '<br><span style="font-size:12.5px">原因：' + esc(d.cause || "理由不明") + (d.detail ? ' ／ ' + esc(d.detail) : '') + '</span>' +
+          (bad ? '<br><span style="font-size:12.5px">この区間は利用できない可能性があります。「大回り乗車」タブや別経路での検索も検討してください。</span>' : '') +
+          '</div>';
+      });
+      let html = '<div style="margin-top:12px;display:grid;gap:8px">' + parts.join("");
+      if (totalDelay > 0) html += '<div class="note-box blue" style="margin-top:0">遅延を加味した到着見込み：約 ' + (route.totalMinutes + totalDelay) + ' 分（通常 ' + route.totalMinutes + ' 分 ＋ 遅延約 ' + totalDelay + ' 分）</div>';
+      html += '</div>';
+      return html;
+    }
+    (function initDelayUI(){
+      restoreDelayCache();
+      try {
+        if ($("delayProxy")) $("delayProxy").value = store.get("glasstransit.delayproxy.v1", "");
+        if ($("delayCustomUrl")) $("delayCustomUrl").value = store.get("glasstransit.delayurl.v1", "");
+        if ($("delayOdptToken")) $("delayOdptToken").value = store.get("glasstransit.odpttoken.v1", "");
+      } catch(e){}
+      if ($("delayFetchBtn")) $("delayFetchBtn").addEventListener("click", function(){ fetchDelayNow(true); });
+      if ($("delaySaveSettingsBtn")) $("delaySaveSettingsBtn").addEventListener("click", function(){
+        try {
+          store.set("glasstransit.delayproxy.v1", $("delayProxy").value.trim());
+          store.set("glasstransit.delayurl.v1", $("delayCustomUrl").value.trim());
+          store.set("glasstransit.odpttoken.v1", $("delayOdptToken").value.trim());
+          toast("取得設定を保存しました（端末内のみ）");
+        } catch(e){ toast("保存に失敗しました"); }
+      });
+      if ($("delayFetchCustomBtn")) $("delayFetchCustomBtn").addEventListener("click", async function(){
+        const url = ($("delayCustomUrl") && $("delayCustomUrl").value.trim()) || "";
+        if (!url){ toast("カスタム取得先URLを入力してください"); return; }
+        const token = ($("delayOdptToken") && $("delayOdptToken").value.trim()) || "";
+        let full = url;
+        if (token) full += (full.indexOf("?") >= 0 ? "&" : "?") + "acl:consumerKey=" + encodeURIComponent(token);
+        const proxy = ($("delayProxy") && $("delayProxy").value.trim()) || "";
+        try {
+          const res = await fetch(proxy + full, { credentials: "omit" });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const text = await res.text();
+          const trimmed = text.trim();
+          if (trimmed.startsWith("{") || trimmed.startsWith("[")){
+            const n = GlassTransitAPI.importDelayInfo(text, "json");
+            toast("カスタムURLから遅延情報を読み込みました（" + n + "件）");
+          } else {
+            const parsed = GlassTransitAPI.parseYahooDelay(text, "その他");
+            const keep = delayManualKeep();
+            GlassTransitAPI.setDelayInfo(keep.concat(parsed.items));
+            toast("カスタムURLのHTMLから運行情報を抽出しました（" + parsed.items.length + "件）");
+          }
+        } catch(e){
+          toast("カスタムURLからの取得に失敗しました：" + (e.message || e));
+        }
+        renderDelaySection();
+      });
+      if ($("delayAddBtn")) $("delayAddBtn").addEventListener("click", function(){
+        const name = $("delayLineName").value.trim();
+        if (!name){ toast("路線名を入力してください"); return; }
+        const keep = delayManualKeep();
+        const mv = $("delayMinutes").value;
+        keep.push({ lineId: "", lineName: name, company: "", region: $("delayRegionSel").value,
+                    status: $("delayStatusSel").value, minutes: mv === "" ? null : +mv,
+                    cause: $("delayCause").value.trim() || "理由不明", detail: "", updated: "", source: "手動登録" });
+        GlassTransitAPI.setDelayInfo(keep);
+        renderDelaySection();
+        toast("運行情報を登録しました");
+      });
+      if ($("delaySampleBtn")) $("delaySampleBtn").addEventListener("click", function(){
+        const keep = delayManualKeep();
+        keep.push({ lineId: "", lineName: "山手線", company: "JR東日本", region: "関東", status: "delay", minutes: 10, cause: "車両点検", detail: "", updated: "", source: "サンプル（手動登録）" });
+        keep.push({ lineId: "", lineName: "IRいしかわ鉄道線", company: "IRいしかわ鉄道", region: "北陸", status: "delay", minutes: 15, cause: "大雪（天候）", detail: "", updated: "", source: "サンプル（手動登録）" });
+        GlassTransitAPI.setDelayInfo(keep);
+        renderDelaySection();
+        toast("サンプルの運行情報を登録しました（実情報ではありません）");
+      });
+      if ($("delayClearBtn")) $("delayClearBtn").addEventListener("click", function(){
+        GlassTransitAPI.setDelayInfo([]);
+        renderDelaySection();
+        toast("手動登録の運行情報を消去しました");
+      });
+      document.querySelectorAll("[data-dexport]").forEach(function(btn){
+        btn.addEventListener("click", function(){
+          const f = btn.getAttribute("data-dexport");
+          download("glasstransit-delay." + f, GlassTransitAPI.exportDelayInfo(f), f === "json" ? "application/json" : f === "xml" ? "application/xml" : "text/csv");
+          toast("遅延情報を " + f.toUpperCase() + " で書き出しました");
+        });
+      });
+      if ($("delayImportBtn")) $("delayImportBtn").addEventListener("click", function(){
+        const t = $("delayImportText").value;
+        if (!t.trim()){ $("delayImportMsg").textContent = "遅延データを貼り付けてください"; return; }
+        try {
+          const n = GlassTransitAPI.importDelayInfo(t, "auto");
+          $("delayImportMsg").innerHTML = '<div class="note-box blue" style="margin-top:10px">遅延情報を読み込みました（' + n + ' 件）。</div>';
+          renderDelaySection();
+        } catch(e){
+          $("delayImportMsg").innerHTML = '<div class="note-box" style="margin-top:10px">読み込みに失敗しました：' + esc(e.message || e) + '</div>';
+        }
+      });
+      document.querySelectorAll("[data-lmexport]").forEach(function(btn){
+        btn.addEventListener("click", function(){
+          const f = btn.getAttribute("data-lmexport");
+          download("glasstransit-line-meta." + f, GlassTransitAPI.exportLineMeta(f), f === "json" ? "application/json" : f === "xml" ? "application/xml" : "text/csv");
+          toast("路線メタを " + f.toUpperCase() + " で書き出しました");
+        });
+      });
+      if ($("lmImportBtn")) $("lmImportBtn").addEventListener("click", function(){
+        const t = $("lmImportText").value;
+        if (!t.trim()){ $("lmImportMsg").textContent = "路線メタを貼り付けてください"; return; }
+        try {
+          const n = GlassTransitAPI.importLineMeta(t, "auto");
+          $("lmImportMsg").innerHTML = '<div class="note-box blue" style="margin-top:10px">路線メタを読み込みました（' + n + ' 路線）。即時反映されます。</div>';
+        } catch(e){
+          $("lmImportMsg").innerHTML = '<div class="note-box" style="margin-top:10px">読み込みに失敗しました：' + esc(e.message || e) + '</div>';
+        }
+      });
+      renderDelaySection();
+      /* 取得タイマー：初回読み込み時に1回、表示中は5分以上経過したら再取得（検索ごとには取得しない） */
+      setTimeout(function(){ fetchDelayNow(false); }, 1500);
+      setInterval(function(){
+        if (document.visibilityState === "visible" && Date.now() - delayUi.lastFetch >= 300000) fetchDelayNow(false);
+      }, 60000);
+      document.addEventListener("visibilitychange", function(){
+        if (document.visibilityState === "visible" && Date.now() - delayUi.lastFetch >= 300000) fetchDelayNow(false);
+      });
+    })();
+  </script>
   </body>
 </html>
