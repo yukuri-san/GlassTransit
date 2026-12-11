@@ -215,12 +215,17 @@
       }
       .leg .line-chip.dark{ color:#1c1c1e; }
       .leg .detail{ font-size:13px; color:var(--ink-3); }
-      details.stations{ margin-top:6px; }
-      details.stations summary{ font-size:13px; font-weight:600; color:var(--accent); cursor:pointer; padding:6px 0; list-style:none; }
-      details.stations summary::-webkit-details-marker{ display:none; }
-      .station-list{ font-size:13.5px; color:var(--ink-2); padding:6px 0 2px 2px; display:flex; flex-wrap:wrap; gap:4px 0; }
-      .station-list span::after{ content:"→"; margin:0 6px; color:var(--ink-3); }
-      .station-list span:last-child::after{ content:""; }
+      details.leg-stations{ margin-top:2px; }
+      details.leg-stations summary{ font-size:12.5px; font-weight:600; color:var(--accent); cursor:pointer; padding:4px 0; list-style:none; }
+      details.leg-stations summary::-webkit-details-marker{ display:none; }
+      details.leg-stations summary::before{ content:"▸"; display:inline-block; margin-right:4px; transition:transform .15s; }
+      details.leg-stations[open] summary::before{ transform:rotate(90deg); }
+      .leg-station-list{ list-style:none; margin:2px 0 4px 5px; padding:0 0 0 14px; border-left:3px solid var(--ink-3); display:grid; gap:1px; }
+      .leg-station-list li{ position:relative; display:flex; align-items:center; gap:6px; font-size:13.5px; line-height:1.45; padding:1px 0; }
+      .leg-station-list li::before{ content:""; position:absolute; left:-19.5px; top:50%; transform:translateY(-50%); width:7px; height:7px; border-radius:50%; background:var(--glass-bg-strong); border:2px solid var(--ink-3); }
+      .leg-station-list li.edge{ font-weight:700; }
+      .leg-station-list li.edge::before{ width:9px; height:9px; left:-20.5px; }
+      .leg-station-list .st-tag{ font-size:10.5px; font-weight:700; color:var(--ink-3); border:1px solid var(--ink-3); border-radius:6px; padding:0 5px; line-height:1.6; }
 
       .compare{ display:grid; gap:6px; margin-top:9px; }
       .compare .row{ display:grid; grid-template-columns:86px 1fr 1fr; gap:8px; font-size:13.5px; align-items:baseline; }
@@ -533,7 +538,7 @@
       .pass-item, .route-card, .itin-row{ content-visibility:auto; contain-intrinsic-size:auto 92px; }
       .stop-list li{ content-visibility:auto; contain-intrinsic-size:auto 30px; }
       /* ---- 駅名リンク（時刻表へ） ---- */
-      .station-list button{
+      .leg-station-list button{
         background:none; border:none; padding:0; font:inherit; color:var(--accent);
         font-weight:600; cursor:pointer; min-height:0; text-decoration:underline; text-underline-offset:2px;
       }
@@ -5879,6 +5884,24 @@ return '<div><button type="button" class="delay-badge" data-delaylink="1">' + la
       const r = (n>>16)&255, g = (n>>8)&255, b = n&255;
       return (0.299*r + 0.587*g + 0.114*b) > 165;
     }
+    function legStationsHTML(route, leg, legIndex){
+      if (!leg || leg.walk || !leg.stations || leg.stations.length <= 2) return "";
+      const line = lineInfo(leg.lineId);
+      const last = leg.stations.length - 1;
+      const rows = leg.stations.map((id, j) => {
+        const edge = (j === 0 || j === last);
+        let tag = "";
+        if (j === 0) tag = legIndex === 0 ? "出発" : "乗換・乗車";
+        else if (j === last) tag = legIndex === route.legs.length - 1 ? "到着" : "降車・乗換";
+        if ((route.vias || []).includes(id)) tag = tag ? tag + "・経由" : "経由";
+        return '<li class="' + (edge ? "edge" : "") + '">' +
+          '<button type="button" data-stlink="' + id + '">' + esc(stName(id)) + '</button>' +
+          numBadgeFor(leg.lineId, id) +
+          (tag ? '<span class="st-tag">' + tag + '</span>' : "") + '</li>';
+      }).join("");
+      return '<details class="leg-stations"><summary>停車駅 ' + leg.stations.length + '駅</summary>' +
+        '<ol class="leg-station-list" style="border-left-color:' + esc(line.color) + '">' + rows + '</ol></details>';
+    }
     function routeCardHTML(route, opts){
       opts = opts || {};
       const legs = route.legs;
@@ -5907,7 +5930,8 @@ return '<div><button type="button" class="delay-badge" data-delaylink="1">' + la
           html += '<div class="leg"><div class="rail"><span class="dot'+(i===0?" start":"")+'"></span><span class="bar" style="background:'+esc(line.color)+'"></span></div>' +
             '<div class="body"><div class="st">'+esc(stName(from))+viaBadge+numBadgeFor(leg.lineId, from)+'</div>' +
             '<span class="line-chip'+dark+'" style="background:'+esc(line.color)+'">'+esc(line.name)+'</span>' + (leg.lineId.indexOf("sk-") === 0 ? typeChipHTML(lineOpId(leg.lineId), skTypeKey(leg.lineId)) : typeChipHTML(lineOpId(leg.lineId), "local")) + vehicleChipHTML(leg.lineId) + directBadgeHTML(route, i) + delayBadgeHTML(route, i) +
-            '<div class="detail">'+(leg.stations.length-1)+' 駅 ・ '+leg.minutes+' 分 ・ '+kmFmt(leg.km)+'</div></div></div>';
+            '<div class="detail">'+(leg.stations.length-1)+' 駅 ・ '+leg.minutes+' 分 ・ '+kmFmt(leg.km)+'</div>' +
+            legStationsHTML(route, leg, i) + '</div></div>';
         }
         if (i === legs.length-1){
           const toVia = (route.vias && route.vias.includes(to)) ? ' <span class="badge blue">経由</span>' : "";
@@ -5915,8 +5939,6 @@ return '<div><button type="button" class="delay-badge" data-delaylink="1">' + la
         }
       });
       html += '</div>';
-      html += '<details class="stations"><summary>停車駅をすべて見る（'+route.stations.length+'駅）</summary><div class="station-list">' +
-        route.stations.map(id => '<button type="button" data-stlink="' + id + '">' + esc(stName(id)) + ((route.vias||[]).includes(id) ? "（経由）" : "") + '</button>').join("") + '</div></details>';
       if (route.breakdown && route.breakdown.items && route.breakdown.items.length){
         const bd = route.breakdown;
         html += '<div class="kv" style="margin-top:10px">' + bd.items.map(g =>
