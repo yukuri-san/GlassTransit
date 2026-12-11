@@ -222,7 +222,7 @@
       details.leg-stations[open] summary::before{ transform:rotate(90deg); }
       .leg-station-list{ list-style:none; margin:2px 0 4px 5px; padding:0 0 0 14px; border-left:3px solid var(--ink-3); display:grid; gap:1px; }
       .leg-station-list li{ position:relative; display:flex; align-items:center; gap:6px; font-size:13.5px; line-height:1.45; padding:1px 0; }
-      .leg-station-list li::before{ content:""; position:absolute; left:-19.5px; top:50%; transform:translateY(-50%); width:7px; height:7px; border-radius:50%; background:var(--glass-bg-strong); border:2px solid var(--ink-3); }
+      .leg-station-list li::before{ content:""; position:absolute; left:-19.5px; top:50%; transform:translateY(-50%); width:7px; height:7px; border-radius:50%; background:var(--glass-bg-strong); border:2px solid var(--lc,var(--ink-3)); }
       .leg-station-list li.edge{ font-weight:700; }
       .leg-station-list li.edge::before{ width:9px; height:9px; left:-20.5px; }
       .leg-station-list .st-tag{ font-size:10.5px; font-weight:700; color:var(--ink-3); border:1px solid var(--ink-3); border-radius:6px; padding:0 5px; line-height:1.6; }
@@ -2708,7 +2708,7 @@ Object.assign(COORDS, {
       "kusatsu=草津=くさつ;otsu=大津=おおつ;kyoto=京都=きょうと;takatsuki=高槻=たかつき;ibaraki-osaka=茨木=いばらき;shin-osaka=新大阪=しんおおさか;osaka=大阪=おおさか;amagasaki=尼崎=あまがさき;nishinomiya=西宮=にしのみや;ashiya=芦屋=あしや;sannomiya=三宮=さんのみや;kobe=神戸=こうべ;akashi=明石=あかし;kakogawa=加古川=かこがわ;himeji=姫路=ひめじ;kyobashi-osaka=京橋=きょうばし;morinomiya=森ノ宮=もりのみや;tamatsukuri=玉造=たまつくり;tsuruhashi=鶴橋=つるはし;momodani=桃谷=ももだに;teradacho=寺田町=てらだちょう;tennoji=天王寺=てんのうじ;ashiharabashi=芦原橋=あしはらばし;imamiya=今宮=いまみや;shin-imamiya=新今宮=しんいまみや;taisho-osaka=大正=たいしょう;bentencho=弁天町=べんてんちょう;nishikujo=西九条=にしくじょう;noda-jr=野田=のだ",
       "oji-yamatoji=王寺=おうじ;yamato-koriyama=大和郡山=やまとこおりやま;nara=奈良=なら;tofukuji=東福寺=とうふくじ;inari=稲荷=いなり;uji=宇治=うじ;kizu=木津=きづ;nijo=二条=にじょう;saga-arashiyama=嵯峨嵐山=さがあらしやま;kameoka=亀岡=かめおか;sonobe=園部=そのべ;yamashina=山科=やましな;otsukyo=大津京=おおつきょう;katata=堅田=かたた;omi-shiotsu=近江塩津=おうみしおつ;otori=鳳=おおとり;izumi-fuchu=和泉府中=いずみふちゅう;higashi-kishiwada=東岸和田=ひがしきしわだ;kumatori=熊取=くまとり;hineno=日根野=ひねの;rinku-town=りんくうタウン=りんくうたうん;kansai-airport=関西空港=かんさいくうこう;kawanishi-ikeda=川西池田=かわにしいけだ;takarazuka=宝塚=たからづか;shijonawate=四条畷=しじょうなわて;matsuiyamate=松井山手=まついやまて;doshisha-mae=同志社前=どうししゃまえ;hanaten=放出=はなてん;shigino=鴫野=しぎの;kyuhoji=久宝寺=きゅうほうじ;osaka-abenobashi=大阪阿部野橋=おおさかあべのばし",
       "esaka=江坂=えさか;umeda=梅田=うめだ;yodoyabashi=淀屋橋=よどやばし;honmachi=本町=ほんまち;shinsaibashi=心斎橋=しんさいばし;namba=なんば=なんば;daikokucho=大国町=だいこくちょう;dobutsuen-mae=動物園前=どうぶつえんまえ;showacho=昭和町=しょうわちょう;nishitanabe=西田辺=にしたなべ;nagai=長居=ながい;abiko-metro=あびこ=あびこ;nakamozu=なかもず=なかもず;cosmosquare=コスモスクエア=こすもすくえあ;osakako=大阪港=おおさかこう;awaza=阿波座=あわざ;nagata-metro=長田=ながた;senri-chuo=千里中央=せんりちゅうおう",
-      "awaji-hankyu=淡路=あわじ;takatsuki-shi=高槻市=たかつきし;katsura=桂=かつら;karasuma=烏丸=からすま;kyoto-kawaramachi=京都河原町=きょうとかわらまち;tsukaguchi=塚口=つかぐち;nishinomiya-kitaguchi=西宮北口=にしのみやきたぐち;shukugawa=夙川=しゅくがわ;okamoto-hankyu=岡本=おかもと;kobe-sannomiya=神戸三宮=こうべさんのみや;ishibashi-handai=石橋阪大前=いしばしはんだいまえ;ikeda-hankyu=池田=いけだ;kawanishi-noseguchi=川西能勢口=かわにしのせぐち;amagasaki-hanshin=尼崎=あまがさき;koshien=甲子園=こうしえん;ashiya-hanshin=芦屋=あしや;uozaki=魚崎=うおざき;motomachi-hanshin=元町=もとまち;kosoku-kobe=高速神戸=こうそくこうべ",
+      "awaji-hankyu=淡路=あわじ;takatsuki-shi=高槻市=たかつきし;katsura=桂=かつら;karasuma=烏丸=からすま;kyoto-kawaramachi=京都河原町=きょうとかわらまち;saiin-hankyu=西院=さいいん;omiya-hankyu=大宮=おおみや;tsukaguchi=塚口=つかぐち;nishinomiya-kitaguchi=西宮北口=にしのみやきたぐち;shukugawa=夙川=しゅくがわ;okamoto-hankyu=岡本=おかもと;kobe-sannomiya=神戸三宮=こうべさんのみや;ishibashi-handai=石橋阪大前=いしばしはんだいまえ;ikeda-hankyu=池田=いけだ;kawanishi-noseguchi=川西能勢口=かわにしのせぐち;amagasaki-hanshin=尼崎=あまがさき;koshien=甲子園=こうしえん;ashiya-hanshin=芦屋=あしや;uozaki=魚崎=うおざき;motomachi-hanshin=元町=もとまち;kosoku-kobe=高速神戸=こうそくこうべ",
       "kitahama=北浜=きたはま;temmabashi=天満橋=てんまばし;hirakata-shi=枚方市=ひらかたし;chushojima=中書島=ちゅうしょじま;fushimi-inari=伏見稲荷=ふしみいなり;shichijo=七条=しちじょう;gion-shijo=祇園四条=ぎおんしじょう;sanjo=三条=さんじょう;jingu-marutamachi=神宮丸太町=じんぐうまるたまち;demachiyanagi=出町柳=でまちやなぎ;osaka-namba=大阪難波=おおさかなんば;ikoma=生駒=いこま;gakuenmae-kt=学園前=がくえんまえ;yamato-saidaiji=大和西大寺=やまとさいだいじ;kintetsu-nara=近鉄奈良=きんてつなら;kintetsu-kyoto=近鉄京都=きんてつきょうと;tambabashi=丹波橋=たんばばし;takeda=竹田=たけだ;nankai-namba=難波=なんば;sakai-nankai=堺=さかい;kishiwada=岸和田=きしわだ;izumisano=泉佐野=いずみさの;wakayamashi=和歌山市=わかやまし",
       "kitaoji=北大路=きたおうじ;karasuma-oike=烏丸御池=からすまおいけ;shijo=四条=しじょう;gojo=五条=ごじょう;kujo=九条=くじょう;jujo-kyoto=十条=じゅうじょう;tanigami=谷上=たにがみ;shin-kobe=新神戸=しんこうべ;itayado=板宿=いたやど;shin-nagata=新長田=しんながた;seishin-minami=西神南=せいしんみなみ;seishin-chuo=西神中央=せいしんちゅうおう"
     ].join(";");
@@ -2937,7 +2937,7 @@ Object.assign(COORDS, {
       ["osaka-higashi","jrwest","おおさか東線","#27408B",0,"shin-osaka,2.4,3 minami-suita,1.8,2 jr-awaji,2.0,2 shirokita-koendori,1.9,2 jr-noe,2.1,2 hanaten,2.2,2 takaida-chuo,1.9,2 jr-kawachi-eiwa,1.7,2 jr-shuntokudo,1.6,2 jr-nagase,1.9,2 kizuri-kamikita,2.0,2 shin-kami,1.8,2 kyuhoji,0,0"],
       ["midosuji","osakametro","御堂筋線","#E60012",0,"esaka,1.6,2 higashi-mikuni,1.8,2 shin-osaka,1.5,2 nishinakajima-minamigata,1.3,2 nakatsu-metro,1.1,1 umeda,1.3,2 yodoyabashi,1.1,1 honmachi,1.0,1 shinsaibashi,0.9,1 namba,2.4,3 daikokucho,1.5,2 dobutsuen-mae,1.7,2 tennoji,3.0,3 showacho,2.7,3 nishitanabe,2.4,3 nagai,2.5,3 abiko-metro,1.9,2 kita-hanada,1.7,2 shinkanaoka,2.0,2 nakamozu,0,0"],
       ["osakametro-chuo","osakametro","中央線","#009944",0,"yumeshima,2.0,2 cosmosquare,2.4,3 osakako,1.7,2 asashiobashi,1.5,2 bentencho,1.5,2 kujo-metro,1.7,2 awaza,1.3,2 honmachi,1.2,1 sakaisuji-honmachi,1.1,1 tanimachi-yonchome,1.4,2 morinomiya,1.4,2 midoribashi,1.5,2 fukaebashi,1.6,2 takaida-metro,1.7,2 nagata-metro,0,0"],
-      ["hankyu-kyoto","hankyu","京都本線","#8B4513",0,"umeda,2.6,3 juso,2.0,2 minamikata,1.4,2 sozenji,1.3,2 awaji-hankyu,1.6,2 kami-shinjo,1.5,2 aikawa,1.7,2 shojaku,1.6,2 settsu-shi,1.5,2 minami-ibaraki,1.9,2 ibaraki-shi,2.0,2 sojiji-h,1.7,2 tonda,1.6,2 takatsuki-shi,2.1,2 kammaki,2.0,2 minase,1.8,2 oyamazaki,1.7,2 nishiyama-tennozan,2.1,2 nagaoka-tenjin,1.7,2 nishi-muko,1.5,2 higashi-muko,1.6,2 rakusaiguchi,1.9,2 katsura,1.4,2 nishi-kyogoku,2.1,2 karasuma,1.4,2 kyoto-kawaramachi,0,0"],
+      ["hankyu-kyoto","hankyu","京都本線","#8B4513",0,"umeda,2.6,3 juso,2.0,2 minamikata,1.4,2 sozenji,1.3,2 awaji-hankyu,1.6,2 kami-shinjo,1.5,2 aikawa,1.7,2 shojaku,1.6,2 settsu-shi,1.5,2 minami-ibaraki,1.9,2 ibaraki-shi,2.0,2 sojiji-h,1.7,2 tonda,1.6,2 takatsuki-shi,2.1,2 kammaki,2.0,2 minase,1.8,2 oyamazaki,1.7,2 nishiyama-tennozan,2.1,2 nagaoka-tenjin,1.7,2 nishi-muko,1.5,2 higashi-muko,1.6,2 rakusaiguchi,1.9,2 katsura,1.4,2 nishi-kyogoku,1.1,2 saiin-hankyu,1.0,2 omiya-hankyu,0.9,2 karasuma,0.5,1 kyoto-kawaramachi,0,0"],
       ["hankyu-kobe","hankyu","神戸本線","#8B4513",0,"umeda,1.5,2 nakatsu-h,1.6,2 juso,2.4,3 kanzakigawa,1.8,2 sonoda,2.1,2 tsukaguchi,2.3,3 mukonoso,2.5,3 nishinomiya-kitaguchi,2.2,2 shukugawa,1.9,2 kurakuenguchi,1.7,2 ashiyagawa,2.0,2 okamoto-hankyu,2.4,3 mikage-h,2.1,2 rokko-h,1.9,2 ojikoen,1.8,2 kasuganomichi,1.6,2 kobe-sannomiya,0,0"],
       ["hankyu-takarazuka","hankyu","宝塚本線","#8B4513",0,"umeda,1.5,2 nakatsu-h,1.6,2 juso,2.2,2 sangoku,1.7,2 shonai,1.6,2 hattori-tenjin,1.5,2 sone-h,1.6,2 okamachi,1.5,2 toyonaka-h,1.7,2 hotarugaike,2.0,2 ishibashi-handai,2.2,2 ikeda-hankyu,2.4,3 kawanishi-noseguchi,2.6,3 hibarigaoka-hanayashiki,1.9,2 yamamoto-h,2.0,2 nakayama-kannon,1.8,2 kiyoshikojin,2.1,2 takarazuka,0,0"],
       ["hanshin-main","hanshin","本線","#E60012",0,"umeda,1.3,2 fukushima-hs,1.2,1 noda-hs,1.4,2 yodogawa-hs,1.3,2 himejima,1.2,1 chibune,1.3,2 kuise,1.1,1 daimotsu,1.2,1 amagasaki-hanshin,1.4,2 deyashiki,1.2,1 amagasaki-centerpool,1.3,2 mukogawa,1.5,2 naruo,1.6,2 koshien,1.4,2 kusugawa,1.2,1 imazu-hs,1.5,2 nishinomiya-hs,1.6,2 koroen,1.3,2 uchide,1.2,1 ashiya-hanshin,1.5,2 fukae,1.3,2 aoki,1.2,1 uozaki,1.3,2 sumiyoshi-hs,1.2,1 mikage-hs,1.1,1 ishiyagawa,1.0,1 shinzaike,1.1,1 oishi,1.2,1 nishi-nada,1.1,1 iwaya,1.2,1 kasuganomichi-hs,1.1,1 kobe-sannomiya,1.3,2 motomachi-hanshin,0,0"],
@@ -3259,10 +3259,87 @@ function buildStations(){
       ["sk-kyushu","jrk","九州新幹線","#B03A5B",0,"ky-hakata,26.3,11 ky-shin-tosu,9.4,5 ky-kurume,19.3,9 sk-chikugo-funagoya,21.1,9 sk-shin-omuta,20.8,9 sk-shin-tamana,21.5,9 ky-kumamoto,32.9,13 ky-shin-yatsushiro,42.8,16 ky-shin-minamata-or,24.5,10 sk-izumi,24.2,10 ky-sendai,46.1,17 ky-kagoshima-chuo,0,0"],
       ["sk-nishi-kyushu","jrk","西九州新幹線","#C0392B",0,"ky-takeo-onsen,10.9,6 ky-ureshino-onsen,12.0,6 ky-shin-omura,21.7,10 ky-isahaya,21.8,10 ky-nagasaki,0,0"]
     ];
+
+    /* 路線色（最大3色帯）: [代表色, 帯色2, 帯色3]。公式路線色が無い私鉄等は車両の帯色・車体色で補完 */
+    const LINE_COLORS = {
+      "shonan":["#27408B","#F0862B","#009944"],"ueno-tokyo":["#F68B1E","#00B261"],
+      "joban-local":["#00B261","#7DBB00"],"saikyo":["#00AC9B","#27408B"],"kawagoe":["#00AC9B","#27408B"],
+      "yokosuka":["#005BAC","#F5E9C9"],"sobu":["#0075C2","#F5E9C9"],
+      "musashino":["#F15A22","#8B4513"],"nanbu":["#C7A900","#FFD400"],"nanbu-branch":["#C7A900","#FFD400"],
+      "sagami":["#009944","#7DBB00"],"tsurumi":["#C7A900","#FFD400"],"tsurumi-umi":["#C7A900","#FFD400"],"tsurumi-okawa":["#C7A900","#FFD400"],
+      "ome":["#0075C2","#F15A22"],"itsukaichi":["#F0862B","#0075C2"],"hachiko":["#8F7A4F","#7DBB00"],"hachiko-north":["#8F7A4F","#7DBB00"],
+      "narita":["#00B261","#27408B"],"narita-abiko":["#00B261","#27408B"],"narita-main":["#00B261","#27408B"],
+      "sotobo":["#D93A2B","#F8B500"],"uchibo":["#0075C2","#F8B500"],
+      "fukutoshin":["#9C5E31","#C1A470"],
+      "toyoko":["#DA0442"],"meguro-line":["#009CD2"],"denentoshi":["#20A288","#E60012"],
+      "oimachi":["#F68B1E","#20A288"],"ikegami":["#EE86A7"],"tamagawa-line":["#AE0378"],"setagaya":["#A9C300"],
+      "odawara":["#0065B5","#009AD6"],"enoshima":["#0065B5","#009AD6"],"tama-odakyu":["#0065B5","#009AD6"],
+      "keio-line":["#DD0077","#00418E"],"keio-shinjuku":["#DD0077","#00418E"],"sagamihara-keio":["#DD0077","#00418E"],
+      "takao-keio":["#DD0077","#00418E"],"keibajo":["#DD0077","#00418E"],"dobutsuen":["#DD0077","#00418E"],
+      "inokashira":["#00418E","#DD0077"],
+      "ikebukuro-seibu":["#F15A22"],"chichibu-seibu":["#F15A22"],"toshima-seibu":["#F15A22"],
+      "shinjuku-seibu":["#009AD6"],"haijima-seibu":["#009AD6"],"kokubunji-seibu":["#009944"],
+      "tamako-seibu":["#F8B500"],"seibuen":["#F8B500"],"yurakucho-seibu":["#C1A470"],"yamaguchi-seibu":["#009944"],
+      "skytree":["#F0862B","#00418E","#00B2E5"],"isesaki":["#F0862B","#00418E","#00B2E5"],"nikko":["#F0862B","#00418E"],
+      "kinugawa":["#F0862B","#00418E"],"utsunomiya-tobu":["#F0862B","#00418E"],
+      "noda":["#005BAC","#00B2E5"],"tojo":["#00418E","#009AD6"],"ogose":["#00418E","#009AD6"],
+      "sano":["#F0862B"],"kiryu":["#F0862B"],"koizumi":["#F0862B"],"koizumi-ota":["#F0862B"],
+      "kameido":["#F0862B"],"daishi-tobu":["#F0862B"],
+      "keisei-main":["#00418E","#E60012","#009AD6"],"keisei-oshiage":["#00418E","#E60012"],"keisei-chiba":["#00418E","#E60012"],
+      "keisei-chihara":["#00418E","#E60012"],"keisei-kanamachi":["#00418E","#E60012"],
+      "keisei-higashi-narita":["#00418E","#E60012"],"keisei-matsudo":["#00418E","#E60012"],
+      "skyaccess":["#F0862B","#00418E"],"hokuso":["#00418E","#009AD6","#E60012"],
+      "sotetsu-izumino":["#009AD6","#00418E","#DA0442"],"sotetsu-shinyoko":["#00418E","#DA0442"],
+      "rinkai":["#00418E","#00AC9B"],"tx":["#00418E","#E60012"],"toyo":["#009944","#009AD6"],
+      "saitama-rapid":["#00418E","#00AC9B"],"yurikamome":["#E60012","#00418E"],
+      "tama-mono":["#E60012","#F8B500"],"tokyo-monorail":["#00418E","#E60012"],
+      "sagano":["#8F76D6"],"sanin-east":["#8F76D6"],"sanin-main":["#8F76D6"],
+      "sennichimae":["#E85298"],
+      "hanshin-main":["#00418E","#E60012"],"hanshin-namba":["#00418E","#E60012"],"hanshin-mukogawa":["#00418E","#E60012"],
+      "keihan-main":["#007A33","#A9C300"],"keihan-uji":["#007A33","#A9C300"],"keihan-keishin":["#007A33","#A9C300"],
+      "keihan-ishiyama":["#007A33","#A9C300"],"keihan-katano":["#007A33","#A9C300"],"keihan-nakanoshima":["#007A33","#A9C300"],
+      "nankai-main":["#009944","#7DBB00"],"nankai-kanku":["#009944","#7DBB00"],"nankai-koya":["#009944","#7DBB00"],
+      "nankai-shiomi":["#009944","#7DBB00"],"nankai-tanagawa":["#009944","#7DBB00"],"nankai-kada":["#009944","#7DBB00"],
+      "semboku-line":["#009AD6","#009944"],
+      "shinki-arima":["#E60012","#C8A96A"],"shinki-arima-onsen":["#E60012","#C8A96A"],
+      "shinki-ao":["#E60012","#C8A96A"],"shinki-koen-toshi":["#E60012","#C8A96A"],
+      "sanyo-electric-main":["#E60012","#00418E"],"sanyo-aboshi":["#E60012","#00418E"],
+      "wakayama-dentetsu-line":["#E85298"],"happyline-line":["#E85298","#009944"],
+      "nagoya-higashiyama":["#F8B500"],"nagoya-meijo":["#8F76D6"],"nagoya-meiko":["#8F76D6"],
+      "nagoya-tsurumai":["#00A7DB"],"nagoya-sakuradori":["#E60012"],"nagoya-kamiiida":["#E85298"],
+      "aonami-line":["#00418E","#009AD6"],"aikan-line":["#009AD6","#F8B500"],
+      "izukyu-line":["#00418E","#E60012"],"gakunan-line":["#F0862B"],"fujikyu-line":["#E60012","#00418E"],
+      "iga-line":["#E85298"],
+      "hiroden-main":["#009944"],"hiroden-miyajima":["#009944"],"hiroden-ujina":["#009944"],
+      "hiroden-eba":["#009944"],"hiroden-yokogawa":["#009944"],"hiroden-hakushima":["#009944"],
+      "yosan-line":["#F0862B","#009944"],
+      "iyotetsu-gunchu":["#ED6C00","#009944"],"iyotetsu-yokogawara":["#ED6C00","#009944"],
+      "iyotetsu-takahama":["#ED6C00","#009944"],"iyotetsu-city":["#ED6C00","#009944"],
+      "kagoshima-main":["#E60012","#F8B500"],"kagoshima-main2":["#E60012","#F8B500"],
+      "chikuhi-line":["#E60012","#00418E"],"chikuhi-west":["#E60012","#00418E"],
+      "nishitetsu-tenjin-omuta":["#7A1E2B","#C8A96A"],"nishitetsu-dazaifu":["#7A1E2B","#C8A96A"],
+      "nishitetsu-amagi":["#7A1E2B","#C8A96A"],"nishitetsu-kaizuka":["#7A1E2B","#C8A96A"],
+      "kitakyushu-mono":["#00418E","#F8B500"],"kumamoto-tram-b":["#009944"],
+      "tohoku-main":["#009944","#F15A22"],
+      "hakodate-main":["#E60012","#009944"],
+      "sk-tohoku":["#009944","#E85298","#00418E"],"sk-hokkaido":["#7DBB00","#8F76D6"],
+      "sk-hokuriku":["#B8860B","#00418E"],"sk-kyushu":["#B03A5B","#C8A96A"],
+      "sk-sanyo":["#004B8D","#0072BC"]
+    };
+    /* 事業者単位の代表色（路線色が無い私鉄は車体色・帯色） */
+    const OP_LINE_COLORS = {
+      hankyu:["#67243B"], kintetsu:["#7A1F2B","#ED6C00","#C8A96A"], meitetsu:["#D7000F"],
+      keikyu:["#D7000F"], jrc:["#ED6C00"]
+    };
+    function lineColorsOf(id, op, fallback){
+      const c = LINE_COLORS[id] || OP_LINE_COLORS[op] || [fallback];
+      return c.slice(0, 3);
+    }
     function buildLines(){
       const all = [].concat(LINES_JR, LINES_METRO, LINES_TOKYU, LINES_ODAKYU_KEIO, LINES_SEIBU_TOBU, LINES_KEIKYU_KEISEI, LINES_OTHER, LINES_EXTRA, LINES_KANSAI, LINES_KANSAI2, LINES_HOKURIKU, LINES_TOKAI, LINES_TOHOKU, LINES_HOKKAIDO, LINES_CHUGOKU, LINES_SHIKOKU, LINES_KYUSHU, LINES_OKINAWA, LINES_SK);
       return all.map(L => ({
-        id:L[0], op:L[1], name:L[2], color:L[3], loop:!!L[4],
+        id:L[0], op:L[1], name:L[2], color:lineColorsOf(L[0], L[1], L[3])[0],
+        colors:lineColorsOf(L[0], L[1], L[3]), loop:!!L[4],
         stops: L[5].trim().split(/\s+/).map(tok => { const p = tok.split(","); return [p[0], +p[1]||0, +p[2]||0]; })
       }));
     }
@@ -4976,15 +5053,15 @@ priceDate: c[15] || "", ended: c[16] === "1", periods: c[17] ? c[17].split("|").
             if (realE[dayType]["1"] && idx > 0) rdirs.push({ toward: (DB.stations[stops[0][0]] || {}).name || stops[0][0], destName: (DB.stations[stops[0][0]] || {}).name || "", departures: mkDeps(realE[dayType]["1"]) });
             if (rdirs.length){
               result.hasReal = true;
-              result.lines.push({ lineId: line.id, lineName: line.name, color: line.color, op: line.op, opName,
+              result.lines.push({ lineId: line.id, lineName: line.name, color: line.color, colors: line.colors, op: line.op, opName,
                 meta: { rev: realE.rev, updated: realE.updated, src: realE.src }, directions: rdirs, real: true });
               continue;
             }
-            result.unrecorded.push({ lineId: line.id, lineName: line.name, color: line.color, opName,
+            result.unrecorded.push({ lineId: line.id, lineName: line.name, color: line.color, colors: line.colors, opName,
               reason: "この曜日区分（" + (dayType === "weekend" ? "土休日" : "平日") + "）の実ダイヤは未収録です" });
             continue;
           }
-          result.unrecorded.push({ lineId: line.id, lineName: line.name, color: line.color, opName, reason: "時刻表データ未収録" });
+          result.unrecorded.push({ lineId: line.id, lineName: line.name, color: line.color, colors: line.colors, opName, reason: "時刻表データ未収録" });
         }
         return result;
       }
@@ -5681,10 +5758,10 @@ exportIcBoundaries, importIcBoundaries, getLineMeta, stationNumber, lineVehicle,
         if (!list.length){ close(); return; }
         box.innerHTML = list.map(st => {
           const sl = GlassTransitAPI.stationLines(st.id);
-          const lines = sl.map(l => '<span style="display:inline-block;width:9px;height:9px;border-radius:3px;background:'+esc(l.color)+'"></span>').join("");
+          const lines = sl.map(l => '<span style="display:inline-block;width:9px;height:9px;border-radius:3px;'+esc(lineBarStyle(l))+'"></span>').join("");
           const allSt = GlassTransitAPI.getDataset().stations;
           const dupName = Object.values(allSt).filter(x => x.name === st.name).length > 1;
-          const lineLabel = dupName ? '<span class="kana">'+esc(sl.map(l => l.name).join("・"))+'</span>' : "";
+          const lineLabel = dupName ? '<span class="kana">'+esc(sl.map(l => (((GlassTransitAPI.getDataset().operators||{})[l.op]||{}).name||"") + l.name).join("・"))+'</span>' : "";
           return '<button type="button" data-id="'+esc(st.id)+'"><span>'+esc(st.name)+'</span><span class="kana">'+esc(st.kana)+'</span>'+lineLabel+'<span class="lines">'+lines+'</span></button>';
         }).join("");
         box.classList.add("open");
@@ -5884,6 +5961,36 @@ return '<div><button type="button" class="delay-badge" data-delaylink="1">' + la
       const r = (n>>16)&255, g = (n>>8)&255, b = n&255;
       return (0.299*r + 0.587*g + 0.114*b) > 165;
     }
+
+    /* 路線色帯（最大3色）表示ヘルパー */
+    function lineColors(line){
+      const c = (line && Array.isArray(line.colors) && line.colors.length) ? line.colors : [line && line.color || "#888"];
+      return c.slice(0, 3);
+    }
+    function stripeGradient(colors, dir){
+      if (colors.length === 1) return colors[0];
+      const n = colors.length, parts = [];
+      colors.forEach(function(c, i){ parts.push(c + " " + (i * 100 / n) + "% " + ((i + 1) * 100 / n) + "%"); });
+      return "linear-gradient(" + dir + "," + parts.join(",") + ")";
+    }
+    function lineBarStyle(line){ return "background:" + stripeGradient(lineColors(line), "90deg"); }
+    function lineChipStyle(line){
+      const c = lineColors(line);
+      if (c.length === 1) return "background:" + c[0];
+      /* バッジは代表色を主体に、下部へ帯色を重ねる */
+      const band = c.slice(1).map(function(col, i){
+        const top = 100 - (c.length - 1 - i) * 16;
+        return col + " " + top + "% " + (top + 16) + "%";
+      }).join(",");
+      return "background:linear-gradient(180deg," + c[0] + " 0% " + (100 - (c.length - 1) * 16) + "%," + band + ")";
+    }
+    function lineListStyle(line){
+      const c = lineColors(line);
+      if (c.length === 1) return "border-left-color:" + c[0] + ";--lc:" + c[0];
+      return "border-left-color:transparent;--lc:" + c[0] +
+        ";background-image:" + stripeGradient(c, "90deg") +
+        ";background-size:3px 100%;background-repeat:no-repeat;background-position:left top";
+    }
     function legStationsHTML(route, leg, legIndex){
       if (!leg || leg.walk || !leg.stations || leg.stations.length <= 2) return "";
       const line = lineInfo(leg.lineId);
@@ -5900,7 +6007,7 @@ return '<div><button type="button" class="delay-badge" data-delaylink="1">' + la
           (tag ? '<span class="st-tag">' + tag + '</span>' : "") + '</li>';
       }).join("");
       return '<details class="leg-stations"><summary>停車駅 ' + leg.stations.length + '駅</summary>' +
-        '<ol class="leg-station-list" style="border-left-color:' + esc(line.color) + '">' + rows + '</ol></details>';
+        '<ol class="leg-station-list" style="' + esc(lineListStyle(line)) + '">' + rows + '</ol></details>';
     }
     function routeCardHTML(route, opts){
       opts = opts || {};
@@ -5927,9 +6034,9 @@ return '<div><button type="button" class="delay-badge" data-delaylink="1">' + la
         } else {
           const line = lineInfo(leg.lineId);
           const dark = isLightColor(line.color) ? " dark" : "";
-          html += '<div class="leg"><div class="rail"><span class="dot'+(i===0?" start":"")+'"></span><span class="bar" style="background:'+esc(line.color)+'"></span></div>' +
+          html += '<div class="leg"><div class="rail"><span class="dot'+(i===0?" start":"")+'"></span><span class="bar" style="'+esc(lineBarStyle(line))+'"></span></div>' +
             '<div class="body"><div class="st">'+esc(stName(from))+viaBadge+numBadgeFor(leg.lineId, from)+'</div>' +
-            '<span class="line-chip'+dark+'" style="background:'+esc(line.color)+'">'+esc(line.name)+'</span>' + (leg.lineId.indexOf("sk-") === 0 ? typeChipHTML(lineOpId(leg.lineId), skTypeKey(leg.lineId)) : typeChipHTML(lineOpId(leg.lineId), "local")) + vehicleChipHTML(leg.lineId) + directBadgeHTML(route, i) + delayBadgeHTML(route, i) +
+            '<span class="line-chip'+dark+'" style="'+esc(lineChipStyle(line))+'">'+esc(line.name)+'</span>' + (leg.lineId.indexOf("sk-") === 0 ? typeChipHTML(lineOpId(leg.lineId), skTypeKey(leg.lineId)) : typeChipHTML(lineOpId(leg.lineId), "local")) + vehicleChipHTML(leg.lineId) + directBadgeHTML(route, i) + delayBadgeHTML(route, i) +
             '<div class="detail">'+(leg.stations.length-1)+' 駅 ・ '+leg.minutes+' 分 ・ '+kmFmt(leg.km)+'</div>' +
             legStationsHTML(route, leg, i) + '</div></div>';
         }
@@ -7627,6 +7734,25 @@ let y = 16;
 for (const b of blocks){ b.draw(ctx, y); y += b.h;}
 return cv;
 }
+
+function drawLineBar(ctx, line, x, y, w, h){
+const c = lineColors(line);
+if (c.length === 1){ ctx.fillStyle = c[0]; rrPath(ctx, x, y, w, h, w / 2); ctx.fill(); return; }
+ctx.save(); rrPath(ctx, x, y, w, h, w / 2); ctx.clip();
+const sw = w / c.length;
+c.forEach(function(col, i){ ctx.fillStyle = col; ctx.fillRect(x + i * sw, y, sw + 0.5, h); });
+ctx.restore();
+}
+function drawLineChip(ctx, line, x, y, w, h){
+const c = lineColors(line);
+ctx.fillStyle = c[0]; rrPath(ctx, x, y, w, h, h / 2); ctx.fill();
+if (c.length > 1){
+ctx.save(); rrPath(ctx, x, y, w, h, h / 2); ctx.clip();
+const bh = Math.max(3, h * 0.16);
+c.slice(1).forEach(function(col, i){ ctx.fillStyle = col; ctx.fillRect(x, y + h - bh * (c.length - 1 - i), w, bh + 0.5); });
+ctx.restore();
+}
+}
 function routeImageCanvas(route, opts){
 opts = opts || {};
 const W = 880, M = 36, CW = W - M * 2;
@@ -7674,13 +7800,13 @@ try { num = GlassTransitAPI.stationNumber(leg.lineId, from) || "";} catch(e){}
 try { veh = GlassTransitAPI.lineVehicle(leg.lineId) || "";} catch(e){}
 const dit = delayMap[i];
 blocks.push({ h: dit? 110: 86, draw: function(ctx, y){
-ctx.fillStyle = line.color; rrPath(ctx, M + 6.5, y + 20, 5, (dit? 110: 86) - 16, 2.5); ctx.fill();
+drawLineBar(ctx, line, M + 6.5, y + 20, 5, (dit? 110: 86) - 16);
 ctx.fillStyle = line.color; ctx.beginPath(); ctx.arc(M + 9, y + 12, 6, 0, 7); ctx.fill();
 ctx.fillStyle = "#1c1c1e"; ctx.font = "700 17px sans-serif";
 ctx.fillText(stName(from) + (num? " [" + num + "]": ""), M + 18, y + 19);
 ctx.font = "700 13px sans-serif";
 const tw = ctx.measureText(line.name).width;
-ctx.fillStyle = line.color; rrPath(ctx, M + 18, y + 28, tw + 24, 24, 12); ctx.fill();
+drawLineChip(ctx, line, M + 18, y + 28, tw + 24, 24);
 ctx.fillStyle = isLightColor(line.color)? "#1c1c1e": "#ffffff";
 ctx.fillText(line.name, M + 30, y + 44);
 ctx.fillStyle = "#6e6e73"; ctx.font = "600 12.5px sans-serif";
@@ -7779,7 +7905,7 @@ for (const L of tt.lines){
 blocks.push({ h: 34, draw: function(ctx, y){
 ctx.font = "700 14px sans-serif";
 const tw = ctx.measureText(L.lineName).width;
-ctx.fillStyle = L.color; rrPath(ctx, M, y + 4, tw + 24, 24, 12); ctx.fill();
+drawLineChip(ctx, L, M, y + 4, tw + 24, 24);
 ctx.fillStyle = isLightColor(L.color)? "#1c1c1e": "#ffffff";
 ctx.fillText(L.lineName, M + 12, y + 20);
 ctx.fillStyle = "#6e6e73"; ctx.font = "600 12px sans-serif";
