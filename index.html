@@ -7634,6 +7634,10 @@ route.legs.forEach(function(leg, i){
 const from = leg.stations[0];
 if (leg.walk){
 blocks.push({ h: 58, draw: function(ctx, y){
+ctx.fillStyle = "#8e8e93";
+for (let by = y + 20; by < y + 62; by += 10) ctx.fillRect(M + 7, by, 4, Math.min(5, y + 62 - by));
+ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(M + 9, y + 12, 6, 0, 7); ctx.fill();
+ctx.strokeStyle = "#8e8e93"; ctx.lineWidth = 2.5; ctx.setLineDash([3, 2]); ctx.beginPath(); ctx.arc(M + 9, y + 12, 5, 0, 7); ctx.stroke(); ctx.setLineDash([]);
 ctx.fillStyle = "#1c1c1e"; ctx.font = "700 17px sans-serif";
 ctx.fillText(stName(from), M + 18, y + 22);
 ctx.fillStyle = "#8e8e93"; rrPath(ctx, M + 18, y + 30, 230, 22, 11); ctx.fill();
@@ -7648,6 +7652,7 @@ try { num = GlassTransitAPI.stationNumber(leg.lineId, from) || "";} catch(e){}
 try { veh = GlassTransitAPI.lineVehicle(leg.lineId) || "";} catch(e){}
 const dit = delayMap[i];
 blocks.push({ h: dit? 110: 86, draw: function(ctx, y){
+ctx.fillStyle = line.color; rrPath(ctx, M + 6.5, y + 20, 5, (dit? 110: 86) - 16, 2.5); ctx.fill();
 ctx.fillStyle = line.color; ctx.beginPath(); ctx.arc(M + 9, y + 12, 6, 0, 7); ctx.fill();
 ctx.fillStyle = "#1c1c1e"; ctx.font = "700 17px sans-serif";
 ctx.fillText(stName(from) + (num? " [" + num + "]": ""), M + 18, y + 19);
