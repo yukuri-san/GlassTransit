@@ -569,7 +569,7 @@ border-radius:8px; font-size:11.5px; font-weight:700; vertical-align:2px;
     </header>
     <div class="wrap">
       <div class="statusline">
-        <span class="badge green">関東・関西・北陸・東海・中部山岳・東北・北海道対応（中国・四国・九州・沖縄は次段階）</span>
+        <span class="badge green">日本全国対応（美祢線など一部路線は未収録）</span>
         <span id="dataStatus">路線網を読み込み中…</span>
         <span class="badge blue">運賃計算は端末内処理／遅延情報のみ外部取得（任意）</span>
       </div>
@@ -1968,7 +1968,7 @@ real: {"nagoya": {"jrc-chuo": {"rev": "2025-03-15", "updated": "2026-12-08", "sr
       { id:"sugoca", name:"SUGOCA", issuer:"JR九州", mutual:true, passOk:true, areaLabel:"SUGOCAエリア（福岡・佐賀・大分・熊本ほか）ほか全国相互利用エリア", note:"" },
       { id:"nimoca", name:"nimoca", issuer:"ニモカ（西鉄グループ）", mutual:true, passOk:true, areaLabel:"nimocaエリア（福岡・大分ほか）ほか全国相互利用エリア", note:"" },
       { id:"hayakaken", name:"はやかけん", issuer:"福岡市交通局", mutual:true, passOk:true, areaLabel:"はやかけんエリア（福岡市地下鉄）ほか全国相互利用エリア", note:"" },
-      { id:"icsca", name:"icsca", issuer:"仙台市交通局", mutual:false, passOk:true, ops:[], areaLabel:"仙台圏（地下鉄・バス・JR仙台エリアの一部）", note:"全国相互利用の対象外。本データ収録範囲（関東・関西・中部）では利用できない" },
+      { id:"icsca", name:"icsca", issuer:"仙台市交通局", mutual:false, passOk:true, ops:["sendai-subway"], areaLabel:"仙台圏（地下鉄・バス・JR仙台エリアの一部）", note:"全国相互利用の対象外。仙台市営地下鉄で利用可（JR仙台エリアの一部でも使えるが、本アプリの判定は地下鉄のみ）" },
       { id:"noruca", name:"NORUCA", issuer:"新潟交通", mutual:false, passOk:false, ops:[], areaLabel:"新潟市内バス等", note:"全国相互利用の対象外。本データ収録範囲では利用できない" },
       { id:"luluca", name:"LuLuCa", issuer:"静岡鉄道", mutual:false, passOk:true, ops:["shizutetsu"], areaLabel:"静鉄電車・バス（静岡市）", note:"全国相互利用の対象外。JR東海（TOICAエリア）では使えない。本データでは静岡鉄道でのみ利用可" },
       { id:"iruca", name:"IruCa", issuer:"ことでん（高松琴平電気鉄道）", mutual:false, passOk:true, ops:["kotoden"], areaLabel:"ことでん電車・バス（高松）", note:"全国相互利用の対象外。ことでんでのみ利用可" },
@@ -1978,8 +1978,7 @@ real: {"nagoya": {"jrc-chuo": {"rev": "2025-03-15", "updated": "2026-12-08", "sr
 { id:"pasmo-mobile", name:"モバイルPASMO", issuer:"PASMO協議会", mutual:true, passOk:true, mobile:true, areaLabel:"PASMOエリア（首都圏私鉄・地下鉄・バス）ほか全国相互利用エリア", note:"スマートフォンで使うモバイル版。利用可否・エリア等の制約は実カードと同等"},
 { id:"icoca-mobile", name:"モバイルICOCA", issuer:"JR西日本", mutual:true, passOk:true, mobile:true, areaLabel:"ICOCAエリア（近畿・中国・北陸の一部ほか）ほか全国相互利用エリア", note:"スマートフォンで使うモバイル版。利用可否・エリア等の制約は実カードと同等"},
 { id:"denden-nimoca", name:"でんでんnimoca", issuer:"熊本市交通局", mutual:true, passOk:false, areaLabel:"熊本市電ほか全国相互利用エリア（nimocaとして利用可）", note:"nimocaの一種として全国相互利用の対象" },
-      { id:"rapica", name:"RapiCa", issuer:"鹿児島市交通局・南国交通・鹿児島交通", mutual:false, passOk:true, ops:[], areaLabel:"鹿児島市電・バス等", note:"全国相互利用の対象外。本データ収録範囲では利用できない" },
-      { id:"okica", name:"OKICA", issuer:"沖縄都市モノレール等", mutual:false, passOk:true, ops:[], areaLabel:"ゆいレール・沖縄本島バス", note:"全国相互利用の対象外。本データ収録範囲では利用できない" },
+      { id:"rapica", name:"RapiCa", issuer:"鹿児島市交通局・南国交通・鹿児島交通", mutual:false, passOk:true, ops:["kagoshima-tram"], areaLabel:"鹿児島市電・バス等", note:"全国相互利用の対象外。鹿児島市電で利用可" },
       { id:"ci-ca", name:"CI-CA", issuer:"奈良交通", mutual:false, passOk:false, ops:[], areaLabel:"奈良交通バス", note:"全国相互利用の対象外。本データ収録範囲では利用できない（奈良県内の鉄道はICOCA・PiTaPa等が利用可）" },
       { id:"hapica", name:"HapiCa", issuer:"福井県内事業者（要確認）", mutual:false, passOk:false, ops:[], areaLabel:"福井県内のバス等（要確認）", note:"全国相互利用の対象外。福井県内の鉄道（ハピラインふくい・えちぜん鉄道・福井鉄道）はICOCAエリアとして案内される場合がある（要確認）。本データでは鉄道での利用可否はICOCA側で判定" },
       { id:"ecomyca", name:"ecomyca", issuer:"富山地方鉄道", mutual:false, passOk:true, ops:["toyama-chitetsu"], areaLabel:"富山地鉄の電車・バス（富山）", note:"全国相互利用の対象外。本データでは富山地方鉄道でのみ利用可" },
@@ -1987,8 +1986,7 @@ real: {"nagoya": {"jrc-chuo": {"rev": "2025-03-15", "updated": "2026-12-08", "sr
       { id:"aopass", name:"AOPASS", issuer:"青森市企業局交通部等", mutual:false, passOk:false, ops:[], areaLabel:"青森市営バス等", note:"全国相互利用の対象外。本データ収録範囲では利用できない" },
       { id:"iguca", name:"iGUCA", issuer:"岩手県交通", mutual:false, passOk:false, ops:[], areaLabel:"岩手県内バス等", note:"全国相互利用の対象外。本データ収録範囲では利用できない" },
       { id:"meica", name:"MEICA", issuer:"愛媛県内事業者（要確認）", mutual:false, passOk:false, ops:[], areaLabel:"愛媛県内のバス等（要確認）", note:"全国相互利用の対象外。本データ収録範囲では利用できない" },
-      { id:"ic-ikad", name:"ICい〜カード", issuer:"伊予鉄道", mutual:false, passOk:true, ops:[], areaLabel:"伊予鉄電車・バス（松山）", note:"全国相互利用の対象外。本データ収録範囲では利用できない" },
-      { id:"desuka", name:"ですか", issuer:"ですか（高知県交通系IC）", mutual:false, passOk:false, ops:[], areaLabel:"とさでん交通等（高知）", note:"全国相互利用の対象外。本データ収録範囲では利用できない" },
+      { id:"ic-ikad", name:"ICい〜カード", issuer:"伊予鉄道", mutual:false, passOk:true, ops:["iyotetsu"], areaLabel:"伊予鉄電車・バス（松山）", note:"全国相互利用の対象外。伊予鉄道で利用可（市内電車が中心で、郊外線はICOCA等の扱いになる場合がある）" },
       { id:"odeca", name:"odeca", issuer:"気仙沼線・大船渡線BRT（JR東日本）", mutual:false, passOk:false, ops:[], areaLabel:"BRT区間専用", note:"2021年にサービス終了（要確認）", discontinued:true }
     ];
     /* ICエリア境界駅：エリアを跨ぐ通し乗車ができない主な境界。
