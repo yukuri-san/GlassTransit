@@ -677,7 +677,7 @@ border-radius:8px; font-size:11.5px; font-weight:700; vertical-align:2px;
           <div class="toggle-row">
             <span class="seg-label">新幹線を含める</span>
             <input type="checkbox" class="switch-input" id="skSwitch" aria-label="新幹線を含める" />
-            <span style="font-size:12.5px;color:var(--ink-3)">ONにすると新幹線を使う経路も候補に入ります（初期値OFF＝在来線のみ。設定は保存されます）。新幹線区間は乗車券＋特急料金で計算し、ICでは乗れません</span>
+            <span style="font-size:12.5px;color:var(--ink-3)">ONにすると新幹線を使う経路も候補に入ります（初期値OFF＝在来線のみ。設定は保存されます）。新幹線区間は乗車券＋特急料金で計算し、ICでは乗れません。種別は代表停車パターンで判定し、指定席料金は利用日の季節区分（閑散期・繁忙期等）で変わります</span>
           </div>
           <div class="seg-row" id="skSeatRow" style="display:none">
             <span class="seg-label">新幹線の座席</span>
@@ -1921,7 +1921,7 @@ local:"#636366", junkyu:"#5aa469", "kukan-junkyu":"#8bc34a", kyuko:"#e8890c", "k
 kaisoku:"#0071e3", "tokubetsu-kaisoku":"#5e5ce6", shinkaisoku:"#00418e", "kaisoku-kyuko":"#c2185b",
 "tsukin-kyuko":"#b26a00", "tsukin-kaisoku":"#2f6fb2", "tsukin-tokkyu":"#7d3c98", tokkyu:"#d92c2c",
 "kaisoku-tokkyu":"#a31545", "airport-kyuko":"#00a2a2", liner:"#8e6e00",
-nozomi:"#e60012", hikari:"#0072bc", kodama:"#5e5ce6", hayabusa:"#009944", yamabiko:"#5aa469", nasuno:"#8bc34a",
+nozomi:"#e60012", hikari:"#0072bc", kodama:"#5e5ce6", hayabusa:"#009944", hayate:"#00a2a2", yamabiko:"#5aa469", nasuno:"#8bc34a",
 kagayaki:"#b8860b", hakutaka:"#2f6fb2", asama:"#7d3c98", tsurugi:"#008a5a", toki:"#00a0a0", tanigawa:"#5aa4a4",
 tsubasa:"#e8890c", komachi:"#d92c2c", sakura:"#b03a5b", mizuho:"#8e44ad", tsubame:"#4a6fa5", kamome:"#c0392b"
 };
@@ -1930,7 +1930,7 @@ local:"各駅停車", junkyu:"準急", "kukan-junkyu":"区間準急", kyuko:"急
 kaisoku:"快速", "tokubetsu-kaisoku":"特別快速", shinkaisoku:"新快速", "kaisoku-kyuko":"快速急行",
 "tsukin-kyuko":"通勤急行", "tsukin-kaisoku":"通勤快速", "tsukin-tokkyu":"通勤特急", tokkyu:"特急",
 "kaisoku-tokkyu":"快速特急", "airport-kyuko":"エアポート急行", liner:"ライナー",
-nozomi:"のぞみ", hikari:"ひかり", kodama:"こだま", hayabusa:"はやぶさ", yamabiko:"やまびこ", nasuno:"なすの",
+nozomi:"のぞみ", hikari:"ひかり", kodama:"こだま", hayabusa:"はやぶさ", hayate:"はやて", yamabiko:"やまびこ", nasuno:"なすの",
 kagayaki:"かがやき", hakutaka:"はくたか", asama:"あさま", tsurugi:"つるぎ", toki:"とき", tanigawa:"たにがわ",
 tsubasa:"つばさ", komachi:"こまち", sakura:"さくら", mizuho:"みずほ", tsubame:"つばめ", kamome:"かもめ"
 };
@@ -2134,7 +2134,7 @@ const NOT_COVERED = [
     "東北・北海道（第1段階で収録済み）：JR東日本東北各線（東北本線・常磐線全線・奥羽本線・仙山線・仙石線ほか）、仙台市営地下鉄、IGRいわて銀河鉄道、青い森鉄道、三陸鉄道、秋田内陸縦貫鉄道、由利高原鉄道、山形鉄道、阿武隈急行、福島交通、会津鉄道、野岩鉄道、弘南鉄道、津軽鉄道、JR北海道全線、札幌市営地下鉄、札幌市電、函館市電、道南いさりび鉄道。一部の地方路線は主要駅のみの収録です",
  "北海道の留萌本線は石狩沼田〜留萌間が2023年に廃止済みのため、深川〜石狩沼田の残存区間を主対象とし、留萌までは参考収録としています。日高本線は苫小牧〜鵡川の現行区間のみ収録",
  "中国・四国・九州・沖縄の地方路線の一部は主要駅のみの収録、または未収録です：JR西日本 美祢線、JR九州 肥薩線（八代〜吉松は2020年の水害以来不通・代行バス運行中のため参考収録）、日田彦山線（添田〜夜明は2023年からBRTひこぼしラインのため鉄道としては未収録・添田まで収録）、三江線は2018年廃止のため対象外",
-  "新幹線の乗車券運賃・特急料金は公表料金に基づく近似値です。季節料金（閑散期・通常期・繁忙期の差額）、グリーン料金・グランクラス料金、紙のきっぷとeチケットの差額は対象外です"
+  "新幹線の乗車券運賃・特急料金は公表料金に基づく近似値です。種別は代表停車パターン（列車ごとの例外は追いません）で判定し、所要時間も停車駅数から近似します。指定席特急料金の季節料金（閑散期−200円／繁忙期+200円／最繁忙期+400円）は利用日から近似判定します（東日本系と東海道・山陽・九州系でカレンダーが違います）。グリーン料金・グランクラス料金、紙のきっぷとeチケットの差額は対象外です"
 ];
     /* 駅間徒歩連絡（徒歩で乗り換えられる別駅同士）：[駅A, 駅B, 徒歩分数, 距離m, 備考]
        徒歩分数・距離は概算。同名駅が同一ノードとして統合済みの駅間（京成船橋・京成成田・
@@ -3577,20 +3577,176 @@ Object.assign(DEFAULT_TT_CONFIG.real, {"th-sendai": {"tohoku-main": {"rev": "202
         if (opts.child) f = Math.ceil(f / 2 / 10) * 10;
         return f;
       }
+      /* 新幹線の種別ごとの代表停車パターン（列車ごとの例外は追わない近似）。
+         lines: 路線ID → 停車駅ID配列（"*" はその路線の全駅停車）。
+         直通する種別（のぞみ・みずほ・さくら・はやぶさ・こまち・つばさ等）は複数路線にまたがる */
+      const SK_SERVICES = [
+        { key:"nozomi", lines:{ "sk-tokaido":["tokyo","shinagawa","shin-yokohama","nagoya","kyoto","shin-osaka"],
+          "sk-sanyo":["shin-osaka","shin-kobe","himeji","cg-okayama","cg-fukuyama","cg-hiroshima","cg-shin-yamaguchi","ky-kokura","ky-hakata"] } },
+        { key:"mizuho", lines:{ "sk-sanyo":["shin-osaka","shin-kobe","cg-okayama","cg-hiroshima","ky-hakata"],
+          "sk-kyushu":["ky-hakata","ky-kumamoto","ky-kagoshima-chuo"] } },
+        { key:"hikari", lines:{ "sk-tokaido":["tokyo","shinagawa","shin-yokohama","atami","shizuoka","hamamatsu","nagoya","maibara","kyoto","shin-osaka"],
+          "sk-sanyo":["shin-osaka","shin-kobe","himeji","cg-okayama","cg-fukuyama","cg-hiroshima","cg-tokuyama","cg-shin-yamaguchi","ky-kokura","ky-hakata"] } },
+        { key:"sakura", lines:{ "sk-sanyo":["shin-osaka","shin-kobe","himeji","cg-okayama","cg-fukuyama","cg-hiroshima","cg-shin-yamaguchi","ky-kokura","ky-hakata"],
+          "sk-kyushu":["ky-hakata","ky-shin-tosu","ky-kurume","ky-kumamoto","ky-shin-yatsushiro","ky-sendai","ky-kagoshima-chuo"] } },
+        { key:"kodama", lines:{ "sk-tokaido":"*", "sk-sanyo":"*" } },
+        { key:"tsubame", lines:{ "sk-kyushu":"*" } },
+        { key:"kamome", lines:{ "sk-nishi-kyushu":"*" } },
+        { key:"hayabusa", lines:{ "sk-tohoku":["tokyo","ueno","omiya","th-sendai","th-morioka","th-hachinohe","th-shin-aomori"],
+          "sk-hokkaido":["th-shin-aomori","hk-shin-hakodate-hokuto"] } },
+        { key:"komachi", lines:{ "sk-tohoku":["tokyo","ueno","omiya","th-sendai","th-morioka"], "sk-akita":"*" } },
+        { key:"tsubasa", lines:{ "sk-tohoku":["tokyo","ueno","omiya","utsunomiya","th-koriyama","th-fukushima"], "sk-yamagata":"*" } },
+        { key:"hayate", lines:{ "sk-tohoku":["tokyo","ueno","omiya","oyama","utsunomiya","th-koriyama","th-fukushima","th-sendai","th-ichinoseki","th-kitakami","th-morioka","th-iwate-numakunai","th-ninohe","th-hachinohe","sk-shichinohe-towada","th-shin-aomori"],
+          "sk-hokkaido":"*" } },
+        { key:"yamabiko", lines:{ "sk-tohoku":["tokyo","ueno","omiya","oyama","utsunomiya","nasushiobara","th-shin-shirakawa","th-koriyama","th-fukushima","th-shiraishizao","th-sendai","th-furukawa","sk-kurikoma-kogen","th-ichinoseki","sk-mizusawa-esashi","th-kitakami","th-shin-hanamaki","th-morioka"] } },
+        { key:"nasuno", lines:{ "sk-tohoku":["tokyo","ueno","omiya","oyama","utsunomiya","nasushiobara","th-shin-shirakawa","th-koriyama"] } },
+        { key:"toki", lines:{ "sk-joetsu":["tokyo","ueno","omiya","takasaki","sk-echigo-yuzawa","nagaoka","niigata"] } },
+        { key:"tanigawa", lines:{ "sk-joetsu":["tokyo","ueno","omiya","kumagaya","sk-honjo-waseda","takasaki","sk-jomo-kogen","sk-echigo-yuzawa"], "sk-gala":"*" } },
+        { key:"kagayaki", lines:{ "sk-hokuriku":["tokyo","ueno","omiya","takasaki","nagano","toyama","kanazawa","fukui","tsuruga"] } },
+        { key:"hakutaka", lines:{ "sk-hokuriku":["tokyo","ueno","omiya","takasaki","karuizawa","sk-sakudaira","ueda","nagano","iiyama","sk-joetsumyoko","itoigawa","sk-kurobe-unazuki","toyama","sk-shin-takaoka","kanazawa","komatsu","kagaonsen","awaraonsen","fukui","sk-echizen-takefu","tsuruga"] } },
+        { key:"asama", lines:{ "sk-hokuriku":["tokyo","ueno","omiya","kumagaya","sk-honjo-waseda","takasaki","sk-annaka-haruna","karuizawa","sk-sakudaira","ueda","nagano"] } },
+        { key:"tsurugi", lines:{ "sk-hokuriku":["toyama","sk-shin-takaoka","kanazawa","komatsu","kagaonsen","awaraonsen","fukui","sk-echizen-takefu","tsuruga"] } }
+      ];
+      /* 所要時間モデル: 分 = a×km + b×途中停車駅数 + 3（路線ごとの速度水準で近似） */
+      const SK_LINE_PARAM = { "sk-tokaido":[0.217,6], "sk-sanyo":[0.195,4.5], "sk-tohoku":[0.185,5.5],
+        "sk-hokkaido":[0.48,5], "sk-joetsu":[0.20,5], "sk-gala":[0.22,5], "sk-hokuriku":[0.26,5.5],
+        "sk-yamagata":[0.40,5], "sk-akita":[0.55,5], "sk-kyushu":[0.23,5], "sk-nishi-kyushu":[0.25,3] };
+      function skServiceStops(svc, lineId){
+        const st = svc.lines[lineId];
+        if (!st) return null;
+        if (st === "*"){ const L = lineById.get(lineId); return L ? L.stops.map(x => x[0]) : []; }
+        return st;
+      }
+      function skLegMinutes(lineId, km, stopCount){
+        const prm = SK_LINE_PARAM[lineId] || [0.22, 5];
+        return Math.max(3, Math.round(prm[0] * km + prm[1] * Math.max(0, stopCount - 2) + 3));
+      }
+      /* 連続する新幹線レッグ（直通区間）ごとに、発着・経由駅に停まる種別から最速を選んで
+         leg.skType / leg.skStops（そのレッグ内の停車駅）/ leg.minutes を設定する */
+      function annotateSkLegs(legs, vias){
+        const viaSet = new Set(vias || []);
+        let i = 0;
+        while (i < legs.length){
+          const leg = legs[i];
+          if (!leg || leg.walk || !leg.lineId || leg.lineId.indexOf("sk-") !== 0){ i++; continue; }
+          const group = [leg];
+          let j = i + 1;
+          while (j < legs.length && !legs[j].walk && legs[j].lineId && legs[j].lineId.indexOf("sk-") === 0 &&
+                 isThrough(group[group.length-1].lineId, legs[j].lineId, legs[j].stations[0])){ group.push(legs[j]); j++; }
+          const required = group.map(l => {
+            const req = [l.stations[0], l.stations[l.stations.length-1]];
+            for (const id of l.stations) if (viaSet.has(id) && !req.includes(id)) req.push(id);
+            return req;
+          });
+          let best = null;
+          for (const svc of SK_SERVICES){
+            let ok = true, total = 0; const per = [];
+            for (let gi = 0; gi < group.length; gi++){
+              const stops = skServiceStops(svc, group[gi].lineId);
+              if (!stops || !required[gi].every(id => stops.includes(id))){ ok = false; break; }
+              const inLeg = group[gi].stations.filter(id => stops.includes(id));
+              const mins = skLegMinutes(group[gi].lineId, group[gi].km, inLeg.length);
+              per.push({ stops: inLeg, minutes: mins }); total += mins;
+            }
+            if (ok && (!best || total < best.total)) best = { svc, total, per };
+          }
+          if (!best){
+            /* 直通種別で賄えない場合はレッグごとに選び直す（乗換扱いの近似） */
+            for (let gi = 0; gi < group.length; gi++){
+              let b1 = null;
+              for (const svc of SK_SERVICES){
+                const stops = skServiceStops(svc, group[gi].lineId);
+                if (!stops || !required[gi].every(id => stops.includes(id))) continue;
+                const inLeg = group[gi].stations.filter(id => stops.includes(id));
+                const mins = skLegMinutes(group[gi].lineId, group[gi].km, inLeg.length);
+                if (!b1 || mins < b1.minutes) b1 = { key: svc.key, stops: inLeg, minutes: mins };
+              }
+              if (b1){ group[gi].skType = b1.key; group[gi].skStops = b1.stops; group[gi].minutes = b1.minutes; }
+            }
+          } else {
+            group.forEach((l, gi) => { l.skType = best.svc.key; l.skStops = best.per[gi].stops; l.minutes = best.per[gi].minutes; });
+          }
+          i = j;
+        }
+        return legs;
+      }
+      /* 季節料金カレンダー（近似・年によらず同じ月日で判定）。
+         東日本系（東北・上越・北陸・北海道・山形・秋田）と
+         東海道・山陽・九州系で区分が違う。西九州新幹線は閑散期なし */
+      const SK_EAST_LINES = ["sk-tohoku","sk-hokkaido","sk-joetsu","sk-gala","sk-hokuriku","sk-yamagata","sk-akita"];
+      function jpHolidayApprox(d){
+        const m = d.getMonth() + 1, day = d.getDate(), dow = d.getDay();
+        const fixed = [[1,1],[2,11],[2,23],[4,29],[5,3],[5,4],[5,5],[8,11],[11,3],[11,23]];
+        if (fixed.some(f => f[0] === m && f[1] === day)) return true;
+        if ((m === 3 && day === 20) || (m === 9 && day === 23)) return true; /* 春分・秋分（近似） */
+        const nthMon = Math.ceil(day / 7);
+        if (dow === 1 && ((m === 1 && nthMon === 2) || (m === 7 && nthMon === 3) ||
+            (m === 9 && nthMon === 3) || (m === 10 && nthMon === 2))) return true;
+        return false;
+      }
+      function skSeason(dateStr, lineIds){
+        let d = dateStr ? new Date(dateStr + "T00:00:00") : new Date();
+        if (isNaN(d.getTime())) d = new Date();
+        const ids = lineIds || [];
+        const east = ids.some(id => SK_EAST_LINES.includes(id));
+        const md = (d.getMonth() + 1) * 100 + d.getDate();
+        const inR = (a, b) => md >= a && md <= b;
+        const dow = d.getDay();
+        let label = "通常期", diff = 0;
+        if (east){
+          if (inR(101,106) || inR(427,506) || inR(810,819) || inR(1228,1231)){ label = "最繁忙期"; diff = 400; }
+          else if (inR(321,405) || inR(801,809)){ label = "繁忙期"; diff = 200; }
+          else if ([7,9,10,11].includes(d.getMonth() + 1)){
+            /* 3連休以上になる連休とその前日（近似） */
+            const isOff = t => { const x = new Date(d.getTime() + t * 86400000); return x.getDay() === 0 || x.getDay() === 6 || jpHolidayApprox(x); };
+            let run = 0; for (let t = -3; t <= 3; t++) if (isOff(t)) run = Math.max(run, 1);
+            let len = 0, maxLen = 0;
+            for (let t = -4; t <= 4; t++){ if (isOff(t)){ len++; maxLen = Math.max(maxLen, len); } else len = 0; }
+            if (maxLen >= 3 && (isOff(0) || isOff(1))){ label = "繁忙期"; diff = 200; }
+          }
+          if (!diff && dow >= 1 && dow <= 4 && !jpHolidayApprox(d) &&
+              !jpHolidayApprox(new Date(d.getTime() + 86400000)) &&
+              (inR(107,229) || inR(421,426) || inR(507,510) || inR(601,715) || inR(901,1010) || inR(1101,1227))){
+            label = "閑散期"; diff = -200;
+          }
+        } else {
+          if (inR(501,506) || inR(807,808) || inR(815,816) || inR(918,923) || inR(1229,1230) || inR(102,103)){ label = "最繁忙期"; diff = 400; }
+          else if (inR(717,720) || inR(724,726) || inR(731,802) || inR(805,806) || md === 809 ||
+                   inR(811,814) || md === 817 || inR(821,823) || inR(1225,1228) || md === 1231 || md === 104 || inR(319,331) ||
+                   (inR(1009,1129) && (dow === 5 || dow === 6 || dow === 0))){ label = "繁忙期"; diff = 200; }
+          else if (dow >= 1 && dow <= 4 && !jpHolidayApprox(d) &&
+                   (inR(106,229) || inR(301,304) || inR(406,423) || md === 507 || inR(601,716) ||
+                    inR(824,930) || md === 1001 || inR(1130,1224))){ label = "閑散期"; diff = -200; }
+          if (diff < 0 && ids.length && ids.every(id => id === "sk-nishi-kyushu")){ label = "通常期"; diff = 0; }
+        }
+        return { label, diff, system: east ? "JR東日本系" : "東海道・山陽・九州系" };
+      }
       function skExpressCalc(km, lineIds, opts){
         opts = opts || {};
         let free = SK_EXPRESS_TABLE[SK_EXPRESS_TABLE.length-1][1];
         for (const row of SK_EXPRESS_TABLE){ if (km <= row[0]){ free = row[1]; break; } }
         const ids = lineIds || [];
-        const allReserved = ids.some(id => SK_ALL_RESERVED.includes(id));
+        const types = opts.types || [];
+        const allReserved = ids.some(id => SK_ALL_RESERVED.includes(id)) ||
+          types.some(t => t === "hayabusa" || t === "kagayaki" || t === "komachi");
         let seat = opts.seat || "reserved";
         let note = "";
         if (allReserved && seat !== "reserved"){ seat = "reserved"; note = "。この区間を含む列車は全席指定のため指定席料金で計算"; }
         let fare = seat === "reserved" ? free + 530 : free;
-        if (seat === "reserved" && km > 300 && ids.some(id => id === "sk-tokaido" || id === "sk-sanyo")) fare += 320;
+        const nozomiLike = types.length ? types.some(t => t === "nozomi" || t === "mizuho")
+          : ids.some(id => id === "sk-tokaido" || id === "sk-sanyo");
+        if (seat === "reserved" && km > 300 && nozomiLike) fare += 320;
         if (ids.length && ids.every(id => id === "sk-hokuriku")) fare = Math.round(fare * 1.2 / 10) * 10;
+        const season = skSeason(opts.date, ids);
+        if (seat === "reserved"){
+          fare += season.diff;
+          note += "。季節区分：" + season.label + (season.diff ? "（指定席特急料金 " + (season.diff > 0 ? "+" : "−") + Math.abs(season.diff) + "円）" : "");
+        } else {
+          note += "。自由席は季節変動なし";
+        }
         if (opts.child) fare = Math.ceil(fare / 2 / 10) * 10;
-        return { fare, seatLabel: seat === "reserved" ? "指定席" : "自由席", note };
+        return { fare, seatLabel: seat === "reserved" ? "指定席" : "自由席", note,
+                 seasonLabel: seat === "reserved" ? season.label : "自由席（季節変動なし）", seasonDiff: seat === "reserved" ? season.diff : 0 };
       }
       function fareBreakdown(route, opts){
         opts = opts || {};
@@ -3605,15 +3761,16 @@ Object.assign(DEFAULT_TT_CONFIG.real, {"th-sendai": {"tohoku-main": {"rev": "202
             if (lastSk && lastSk.sk && !afterWalk){
               lastSk.km = round1(lastSk.km + leg.km); lastSk.to = leg.stations[leg.stations.length-1];
               if (!lastSk.lines.includes(leg.lineId)) lastSk.lines.push(leg.lineId);
+              if (leg.skType && !lastSk.types.includes(leg.skType)) lastSk.types.push(leg.skType);
             } else {
-              groups.push({ op: opOf(leg.lineId), sk: true, opName: "", from: leg.stations[0], to: leg.stations[leg.stations.length-1], km: leg.km, lines: [leg.lineId] });
+              groups.push({ op: opOf(leg.lineId), sk: true, opName: "", from: leg.stations[0], to: leg.stations[leg.stations.length-1], km: leg.km, lines: [leg.lineId], types: leg.skType ? [leg.skType] : [] });
             }
             afterWalk = false;
             continue;
           }
           const op = opOf(leg.lineId);
           const last = groups[groups.length-1];
-          if (last && last.op === op && !afterWalk){
+          if (last && !last.sk && last.op === op && !afterWalk){
             last.km = round1(last.km + leg.km); last.to = leg.stations[leg.stations.length-1];
             last.lines.push(leg.lineId);
           } else {
@@ -3626,7 +3783,8 @@ Object.assign(DEFAULT_TT_CONFIG.real, {"th-sendai": {"tohoku-main": {"rev": "202
         for (const g of groups){
           g.km = round1(g.km);
           if (g.sk){
-            const skf = skExpressCalc(g.km, g.lines, opts);
+            const skf = skExpressCalc(g.km, g.lines, Object.assign({}, opts, { types: g.types || [] }));
+            g.seasonLabel = skf.seasonLabel; g.seasonDiff = skf.seasonDiff;
             g.ticketFare = skTicketFare(g.km, opts);
             g.express = skf.fare;
             g.fare = g.ticketFare + g.express;
@@ -3773,6 +3931,8 @@ Object.assign(DEFAULT_TT_CONFIG.real, {"th-sendai": {"tohoku-main": {"rev": "202
           }
         }
         km = round1(km);
+        annotateSkLegs(legs, []);
+        minutes = legs.reduce((sum, l) => sum + l.minutes, 0);
         const railLegsArr = legs.filter(l => !l.walk);
         const railLegs = railLegsArr.length;
         let transfers = 0;
@@ -3811,10 +3971,11 @@ Object.assign(DEFAULT_TT_CONFIG.real, {"th-sendai": {"tohoku-main": {"rev": "202
               last.km = round1(last.km + leg.km); last.minutes += leg.minutes;
             } else {
               legs.push({ lineId:leg.lineId, walk:!!leg.walk, stations:leg.stations.slice(), km:leg.km,
-                          minutes:leg.minutes, meters:leg.meters });
+                          minutes:leg.minutes, meters:leg.meters, skType:leg.skType, skStops:leg.skStops });
             }
           }
         }
+        annotateSkLegs(legs, vias);
         const railLegs = legs.filter(l => !l.walk).length;
         const transfers = Math.max(0, railLegs - 1);
         const totalKm = round1(legs.reduce((s,l) => s + l.km, 0));
@@ -3912,12 +4073,12 @@ variants.kmT.push(dijkstra(points[s], points[s+1], "kmT", null, null, null, wopt
         }
         /* 各候補とも、その経路自身の legs から事業者別内訳を計算し、合計をその経路の運賃とする。
            経由指定でも同一事業者の連続区間は通算し、不当に分割しない */
-        const fareOpts = { type: options.fareType || "ic", child: !!options.child, seat: options.seat || "reserved" };
+        const fareOpts = { type: options.fareType || "ic", child: !!options.child, seat: options.seat || "reserved", date: options.date || null };
         for (const r of list){
           r.breakdown = fareBreakdown(r, fareOpts);
           r.fare = r.breakdown.total;
           if (options.passIds && options.passIds.length){
-            r.passApplied = applyPasses(r, options.passIds, { type: fareOpts.type, child: fareOpts.child, dayType: options.dayType || "weekday", commuter: options.commuter || null });
+            r.passApplied = applyPasses(r, options.passIds, { type: fareOpts.type, child: fareOpts.child, seat: fareOpts.seat, date: fareOpts.date, dayType: options.dayType || "weekday", commuter: options.commuter || null });
           }
         }
         /* 基準経路：最短距離の候補（大回りの据え置き運賃・定期差引の基準に使う） */
@@ -4713,7 +4874,7 @@ variants.kmT.push(dijkstra(points[s], points[s+1], "kmT", null, null, null, wopt
               for (const p of passes) if (passCoverageFor(p, op, leg.lineId, a, b)){ cover = p.name; break; }
               if (!cover && commuterEdges && commuterEdges.has(pairKey(a, b)) && !(leg.lineId && leg.lineId.indexOf("sk-") === 0)) cover = "マイ定期";
             }
-            segs.push({ op, km: e ? e.km : 0, cover, station: a, sk: !!(leg.lineId && leg.lineId.indexOf("sk-") === 0), lineId: leg.lineId });
+            segs.push({ op, km: e ? e.km : 0, cover, station: a, sk: !!(leg.lineId && leg.lineId.indexOf("sk-") === 0), lineId: leg.lineId, skType: leg.skType });
           }
         }
         const items = [];
@@ -4722,7 +4883,7 @@ variants.kmT.push(dijkstra(points[s], points[s+1], "kmT", null, null, null, wopt
           if (!run) return;
           if (run.cover) items.push({ op: run.op, opName: run.sk ? run.lines.map(id => (lineById.get(id) || {}).name || id).join("・") : (run.op ? opInfo(run.op).name : ""), from: run.from, to: endStation, km: round1(run.km), fare: 0, coveredBy: run.cover, sk: !!run.sk });
           else if (run.sk){
-            const skf = skExpressCalc(round1(run.km), run.lines, opts);
+            const skf = skExpressCalc(round1(run.km), run.lines, Object.assign({}, opts, { types: run.types || [] }));
             const tf = skTicketFare(round1(run.km), opts);
             items.push({ op: run.op, sk: true, opName: run.lines.map(id => (lineById.get(id) || {}).name || id).join("・"), from: run.from, to: endStation, km: round1(run.km), fare: tf + skf.fare, ticketFare: tf, express: skf.fare,
               note: "新幹線区間：乗車券 " + tf.toLocaleString("ja-JP") + "円 ＋ 特急料金 " + skf.fare.toLocaleString("ja-JP") + "円（" + skf.seatLabel + "）。パス・定期ではカバーされません" + (skf.note || "") });
@@ -4736,6 +4897,7 @@ variants.kmT.push(dijkstra(points[s], points[s+1], "kmT", null, null, null, wopt
           if (!run || run.key !== key){ flush(s.station); run = { key, op: s.op, cover: s.cover, from: s.station, km: 0, sk: !!s.sk, lines: [] }; }
           run.km += s.km;
           if (s.sk && s.lineId && !run.lines.includes(s.lineId)) run.lines.push(s.lineId);
+          if (s.sk && s.skType){ run.types = run.types || []; if (!run.types.includes(s.skType)) run.types.push(s.skType); }
         }
         flush(route.stations[route.stations.length-1]);
         let total = items.reduce((sum, g) => sum + g.fare, 0);
@@ -5995,9 +6157,11 @@ return '<div><button type="button" class="delay-badge" data-delaylink="1">' + la
       if (!leg || leg.walk || !leg.stations || leg.stations.length <= 2) return "";
       const line = lineInfo(leg.lineId);
       const last = leg.stations.length - 1;
+      const skStopSet = leg.skStops ? new Set(leg.skStops) : null;
       const rows = leg.stations.map((id, j) => {
         const edge = (j === 0 || j === last);
         let tag = "";
+        if (skStopSet && !edge && !skStopSet.has(id)) tag = "通過";
         if (j === 0) tag = legIndex === 0 ? "出発" : "乗換・乗車";
         else if (j === last) tag = legIndex === route.legs.length - 1 ? "到着" : "降車・乗換";
         if ((route.vias || []).includes(id)) tag = tag ? tag + "・経由" : "経由";
@@ -6006,7 +6170,7 @@ return '<div><button type="button" class="delay-badge" data-delaylink="1">' + la
           numBadgeFor(leg.lineId, id) +
           (tag ? '<span class="st-tag">' + tag + '</span>' : "") + '</li>';
       }).join("");
-      return '<details class="leg-stations"><summary>停車駅 ' + leg.stations.length + '駅</summary>' +
+      return '<details class="leg-stations"><summary>停車駅 ' + (leg.skStops ? leg.skStops.length : leg.stations.length) + '駅' + (leg.skStops && leg.stations.length > leg.skStops.length ? '（通過 ' + (leg.stations.length - leg.skStops.length) + '駅）' : '') + '</summary>' +
         '<ol class="leg-station-list" style="' + esc(lineListStyle(line)) + '">' + rows + '</ol></details>';
     }
     function routeCardHTML(route, opts){
@@ -6036,8 +6200,8 @@ return '<div><button type="button" class="delay-badge" data-delaylink="1">' + la
           const dark = isLightColor(line.color) ? " dark" : "";
           html += '<div class="leg"><div class="rail"><span class="dot'+(i===0?" start":"")+'"></span><span class="bar" style="'+esc(lineBarStyle(line))+'"></span></div>' +
             '<div class="body"><div class="st">'+esc(stName(from))+viaBadge+numBadgeFor(leg.lineId, from)+'</div>' +
-            '<span class="line-chip'+dark+'" style="'+esc(lineChipStyle(line))+'">'+esc(line.name)+'</span>' + (leg.lineId.indexOf("sk-") === 0 ? typeChipHTML(lineOpId(leg.lineId), skTypeKey(leg.lineId)) : typeChipHTML(lineOpId(leg.lineId), "local")) + vehicleChipHTML(leg.lineId) + directBadgeHTML(route, i) + delayBadgeHTML(route, i) +
-            '<div class="detail">'+(leg.stations.length-1)+' 駅 ・ '+leg.minutes+' 分 ・ '+kmFmt(leg.km)+'</div>' +
+            '<span class="line-chip'+dark+'" style="'+esc(lineChipStyle(line))+'">'+esc(line.name)+'</span>' + (leg.lineId.indexOf("sk-") === 0 ? typeChipHTML(lineOpId(leg.lineId), leg.skType || skTypeKey(leg.lineId)) : typeChipHTML(lineOpId(leg.lineId), "local")) + vehicleChipHTML(leg.lineId) + directBadgeHTML(route, i) + delayBadgeHTML(route, i) +
+            '<div class="detail">'+(leg.skStops ? '停車 '+leg.skStops.length+' 駅' + (leg.stations.length > leg.skStops.length ? '（通過 '+(leg.stations.length-leg.skStops.length)+' 駅）' : '') : (leg.stations.length-1)+' 駅')+' ・ '+leg.minutes+' 分 ・ '+kmFmt(leg.km)+'</div>' +
             legStationsHTML(route, leg, i) + '</div></div>';
         }
         if (i === legs.length-1){
@@ -6076,7 +6240,7 @@ return '<div><button type="button" class="delay-badge" data-delaylink="1">' + la
       const useCommuter = !!(commuterEl && commuterEl.checked && myPass);
       const selPasses = Array.from(selectedPassIds);
       const res = GlassTransitAPI.findRoutes(from, to, { sort: segSort.raw(), fareType: segFareType.raw(),
-        child: segRider.raw() === "child", vias, includeShinkansen: skIncluded(), seat: segSkSeat.raw(),
+        child: segRider.raw() === "child", vias, includeShinkansen: skIncluded(), seat: segSkSeat.raw(), date: useDateISO || null,
         walk: segWalk.raw() === "on", walkMaxMinutes: parseInt($("walkMaxSel").value, 10),
         passIds: selPasses, dayType: passDayType, commuter: useCommuter ? myPass : null });
       if (res.error){ box.innerHTML = '<div class="empty">'+esc(res.error)+'</div>'; return; }
@@ -7810,7 +7974,7 @@ drawLineChip(ctx, line, M + 18, y + 28, tw + 24, 24);
 ctx.fillStyle = isLightColor(line.color)? "#1c1c1e": "#ffffff";
 ctx.fillText(line.name, M + 30, y + 44);
 ctx.fillStyle = "#6e6e73"; ctx.font = "600 12.5px sans-serif";
-ctx.fillText("種別：" + (leg.lineId.indexOf("sk-") === 0 ? ((GlassTransitAPI.getTrainTypes(lineOpId(leg.lineId)).find(function(t){ return t.key === skTypeKey(leg.lineId); }) || {}).label || "新幹線") : "普通（代表表示）") + (veh? " ・ 車両：" + veh: "") + " ・ " + (leg.stations.length - 1) + "駅 ・ " + leg.minutes + "分 ・ " + kmFmt(leg.km), M + 18, y + 70);
+ctx.fillText("種別：" + (leg.lineId.indexOf("sk-") === 0 ? ((GlassTransitAPI.getTrainTypes(lineOpId(leg.lineId)).find(function(t){ return t.key === (leg.skType || skTypeKey(leg.lineId)); }) || {}).label || "新幹線") : "普通（代表表示）") + (veh? " ・ 車両：" + veh: "") + " ・ " + (leg.stations.length - 1) + "駅 ・ " + leg.minutes + "分 ・ " + kmFmt(leg.km), M + 18, y + 70);
 if (dit){
 const isStop = dit.status === "suspended" || dit.status === "partial";
 const label = (isStop? "運休情報有": "遅延情報有") + "（" + ((typeof DELAY_STATUS_LABEL!== "undefined" && DELAY_STATUS_LABEL[dit.status]) || "") + (dit.minutes? "・約" + dit.minutes + "分": "") + "）";
